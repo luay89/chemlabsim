@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: `2026-10-19`
+Last reviewed: `2026-12-01`
 
 ## High-Level Summary
 
@@ -200,6 +200,17 @@ Known limits:
 - **Predict (optional button beside Mix):** three questions (heat, new solid, gas) on a card over the controls; "Mix and check" presses Mix, and after 4 s the card compares each answer with the engine's data (`Engine/Assistant/Prediction`: calculated ΔT, else the sign of ΔH°, else the observed ΔT; solid/gas from the product states) and says why.
 - UI builders shared by the Tests and Learn tabs moved to `Views/Layout/UiKit`.
 - Verified: EditMode 364/364 (each guided experiment is followed against the engine); LinuxPreview tours on desktop and 20:9 phone, 91 screenshots each, 0 exceptions, 136/136 UI checks each (a full Learn experiment, Predict 3 of 3, beaker temperature held at 80.8 °C for Mg + HCl and 9.8 °C for the cold pack); Linux and Android builds. Not tested on a device.
+
+## Weak acid titration and indicator choice (2026-12-01, branch `claude/project-thread-mqn3ms`)
+
+- **Titration of a weak acid:** vinegar (CH3COOH, Ka 1.75 × 10⁻⁵, CRC) with a strong base (NaOH, KOH, LiOH, Ba(OH)2, Ca(OH)2), in either order. Before, it was refused.
+  - pH from the exact charge balance [H+] + c(base) = Kw/[H+] + c(HA)·Ka/(Ka + [H+]) (`PhModel.PhWeakAcidWithStrongBase`, bisection on log[H+]). One equation gives the start (pH 2.88 for 0.1 M), the buffer region, the half-equivalence point (pH = pKa = 4.76) and the basic equivalence point (8.73 for 0.1 M, 9.23 for the 1.0 M bench stock).
+  - The readout names the buffer region, the half-equivalence point and why the equivalence point is basic. The setup shows Ka, pKa and the half-equivalence volume.
+  - Heat: CH3COOH(aq) + OH−(aq), ΔH° = −56.065 kJ/mol by Hess's law (NBS 1982 p. 2-93 for CH3COOH(aq) and CH3COO−(aq); CODATA 1989 for H2O(l) and OH−(aq)).
+  - Points where either concentration is above 0.1 M are flagged approximate, so the bench stock always is.
+- **Indicator choice:** each indicator is marked suitable or a poor choice (changes before / after the equivalence point). It is suitable when the middle of its range lies on the steep part of the curve, taken as the pH from 0.5 % before to 0.5 % after the equivalence volume. For vinegar + NaOH only phenolphthalein is suitable; for HCl + NaOH all three are.
+- Still refused with a reason: weak bases (NH3 is a gas in the lab, with no stock solution), a weak acid with an acid, H2SO4.
+- Verified in the cloud session (no Unity there): the changed engine files and the titration tests compile with the .NET 8 SDK against small Unity stubs; `TitrationAndFlameTests` and the new `WeakAcidTitrationTests` pass (56/56). The readout texts were checked by compiling `LabTestsView.Readout`/`FitText` on their own. **Not run in Unity yet:** the full EditMode suite, the screenshot tour (its titration part was updated for vinegar: half-equivalence 4.76, equivalence 9.23, acid + acid refused) and the Android build.
 
 ## Data Status
 

@@ -28,15 +28,24 @@ namespace ChemLabSimV3.Engine.Chemistry
     public static class Calorimetry
     {
         public const double NeutralisationJPerMol = 55815.0;    // released per mol of water formed
+        // CH3COOH(aq) + OH−(aq) → CH3COO−(aq) + H2O(l), by Hess's law:
+        //   ΔfH° CH3COO−(aq) −486.01, CH3COOH(aq, un-ionised) −485.76 (NBS Tables 1982, p. 2-93);
+        //   H2O(l) −285.83, OH−(aq) −230.015 (CODATA Key Values 1989)
+        //   ΔH° = −486.01 − 285.83 + 485.76 + 230.015 = −56.065 kJ/mol.
+        public const double AceticAcidNeutralisationJPerMol = 56065.0;
         public const double SolutionDensityGPerMl = 1.00;       // assumption: like water
         public const double SpecificHeatJPerGK = 4.184;         // assumption: like water
         public const string Assumptions = "no heat loss, solution taken as water (1.00 g/mL, 4.184 J/g·K)";
 
         /// <summary>Temperature rise (K) when n mol of water form in a total volume (mL).</summary>
         public static double NeutralisationRiseK(double waterFormedMol, double totalMl)
+            => NeutralisationRiseK(waterFormedMol, totalMl, NeutralisationJPerMol);
+
+        /// <summary>Temperature rise (K) when n mol react, each releasing jPerMol, in a total volume (mL).</summary>
+        public static double NeutralisationRiseK(double reactedMol, double totalMl, double jPerMol)
         {
-            if (!(waterFormedMol >= 0) || !(totalMl > 0) || double.IsInfinity(totalMl)) return double.NaN;
-            return waterFormedMol * NeutralisationJPerMol / (totalMl * SolutionDensityGPerMl * SpecificHeatJPerGK);
+            if (!(reactedMol >= 0) || !(totalMl > 0) || double.IsInfinity(totalMl) || !(jPerMol >= 0)) return double.NaN;
+            return reactedMol * jPerMol / (totalMl * SolutionDensityGPerMl * SpecificHeatJPerGK);
         }
 
         /// <summary>

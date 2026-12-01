@@ -149,6 +149,33 @@ namespace ChemLabSimV3.Engine.Chemistry
         public static double PhFromNetStrongAcid(double netMolar)
             => netMolar >= 0 ? -Math.Log10(WithWater(netMolar)) : 14.0 + Math.Log10(WithWater(-netMolar));
 
+        /// <summary>Ka of a modelled weak monoprotic acid (NaN when it is not one).</summary>
+        public static double WeakAcidKa(string formula)
+            => formula == "CH3COOH" ? KaAceticAcid : double.NaN;
+
+        /// <summary>
+        /// pH of a weak monoprotic acid HA (total cA mol/L, acid and its anion together) with a
+        /// fully dissociated strong base (cB mol/L of OH− added; its cation is a spectator),
+        /// solved exactly from the charge balance
+        ///   [H+] + cB = Kw/[H+] + cA·Ka/(Ka + [H+]).
+        /// One equation covers the whole curve: the weak acid alone, the buffer, the equivalence
+        /// point (A− hydrolysis) and excess base. The left side minus the right side rises
+        /// monotonically with [H+], so bisection on log[H+] always converges.
+        /// </summary>
+        public static double PhWeakAcidWithStrongBase(double cA, double ka, double cB)
+        {
+            if (!(cA >= 0) || !(cB >= 0) || !(ka > 0) || double.IsInfinity(cA) || double.IsInfinity(cB)) return double.NaN;
+            double lo = -16.0, hi = 2.0;   // log10 [H+]
+            for (int i = 0; i < 200; i++)
+            {
+                double mid = 0.5 * (lo + hi);
+                double h = Math.Pow(10.0, mid);
+                double f = h + cB - Kw / h - cA * ka / (ka + h);
+                if (f > 0) hi = mid; else lo = mid;
+            }
+            return -0.5 * (lo + hi);
+        }
+
         // ── Equilibria ─────────────────────────────────────────────────
 
         /// <summary>[H+] of a weak acid HA, exact: x² / (C − x) = Ka.</summary>

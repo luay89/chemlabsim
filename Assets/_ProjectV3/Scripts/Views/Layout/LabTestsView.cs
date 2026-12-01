@@ -1,6 +1,7 @@
 // ChemLabSim v3 — "Tests" tab: titration and flame test (Stage 6)
 //
-// Titration   beaker = reagent A (its volume from the amount row, in mL), burette = reagent B;
+// Titration   strong acid / strong base, or a weak acid (vinegar, CH3COOH) with a strong base.
+//             beaker = reagent A (its volume from the amount row, in mL), burette = reagent B;
 //             concentrations are the configured bench-stock bottles. The student adds titrant in
 //             steps; every pH comes from TitrationModel, plotted on TitrationGraph. Unsupported
 //             pairs show the model's reason and no numbers.
@@ -67,7 +68,8 @@ namespace ChemLabSimV3.Views.Layout
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);
-            view.ClearTitration("Choose an acid as reagent A (with its volume in mL) and a base as reagent B, or the other way round, then press Set up.");
+            view.ClearTitration("Choose an acid as reagent A (with its volume in mL) and a base as reagent B, or the other way round, then press Set up. " +
+                                "Try HCl or vinegar (CH3COOH) with NaOH and compare the curves.");
             view.flameResult.text = "Choose a salt as reagent A, then hold it in the flame.";
             return view;
         }
@@ -112,7 +114,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private void BuildTitration(RectTransform parent)
         {
-            var panel = Panel(parent, "TitrationPanel", "TITRATION  ·  STRONG ACID / STRONG BASE");
+            var panel = Panel(parent, "TitrationPanel", "TITRATION  ·  ACID / BASE");
             titrationSetup = Text(panel, "Setup", 14f, LabTheme.TextColor);
 
             var row = Row(panel, "TitrationButtons");
@@ -140,7 +142,8 @@ namespace ChemLabSimV3.Views.Layout
 
             var note = Text(panel, "Scope", 11.5f, LabTheme.MutedText);
             note.text = "Model: complete reaction at 25 °C, ideal solution, volumes additive, Kw = 1.0 × 10⁻¹⁴. " +
-                        "y axis pH 0–14, dashed line = equivalence volume. Weak acids, buffers and H2SO4 are not modelled. " +
+                        "y axis pH 0–14, dashed line = equivalence volume. Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance. " +
+                        "Weak bases (NH3) and H2SO4 are not modelled. An indicator is marked suitable when the middle of its range lies on the steep part of the curve (±0.5 % of the equivalence volume). " +
                         "Indicator ranges: " + Indicators.Source + " (colours illustrative).";
         }
 
@@ -177,7 +180,11 @@ namespace ChemLabSimV3.Views.Layout
             titrationSetup.text =
                 $"Beaker: <b>{ChemText.Formula(s.Analyte)}</b> {N(s.AnalyteMl)} mL of {N(s.AnalyteMolar)} M (bench stock)\n" +
                 $"Burette: <b>{ChemText.Formula(s.Titrant)}</b> {N(s.TitrantMolar)} M (bench stock)\n" +
-                "Net ionic equation: H<sup>+</sup>(aq) + OH<sup>−</sup>(aq) → H<sub>2</sub>O(l)\n" +
+                (m.IsWeakAcid
+                    ? "Net ionic equation: CH<sub>3</sub>COOH(aq) + OH<sup>−</sup>(aq) → CH<sub>3</sub>COO<sup>−</sup>(aq) + H<sub>2</sub>O(l)\n" +
+                      $"Weak acid: K<sub>a</sub> = 1.75 × 10<sup>−5</sup>, pK<sub>a</sub> = {m.PKa.ToString("0.00", CultureInfo.InvariantCulture)}\n" +
+                      (m.AcidInBeaker ? $"Half-equivalence at <b>{m.HalfEquivalenceMl.ToString("0.00", CultureInfo.InvariantCulture)} mL</b> (pH = pK<sub>a</sub>)\n" : string.Empty)
+                    : "Net ionic equation: H<sup>+</sup>(aq) + OH<sup>−</sup>(aq) → H<sub>2</sub>O(l)\n") +
                 $"Equivalence point at <b>{m.EquivalenceMl.ToString("0.00", CultureInfo.InvariantCulture)} mL</b>" +
                 (m.EquivalenceMl > 50.0 ? "\n<color=#FFBD47>More than one 50 mL burette is needed (it would be refilled).</color>" : string.Empty);
             foreach (var b in addButtons) b.interactable = true;
@@ -222,7 +229,8 @@ namespace ChemLabSimV3.Views.Layout
             {
                 var ind = Indicators.All[indicator];
                 titrationReadout.text += $"\n{char.ToUpperInvariant(ind.Name[0])}{ind.Name.Substring(1)}: <b>{Indicators.ColourNameAt(ind, p.Ph)}</b>" +
-                                         $"  <size=85%>(changes at pH {N(ind.LowPh)}–{N(ind.HighPh)})</size>";
+                                         $"  <size=85%>(changes at pH {N(ind.LowPh)}–{N(ind.HighPh)})</size>" +
+                                         "\n" + FitText(model.Fit(ind));
             }
             EventBus.Publish(new TitrationUpdatedEvent
             {
@@ -232,12 +240,33 @@ namespace ChemLabSimV3.Views.Layout
             });
         }
 
+        public static string FitText(IndicatorFit fit)
+        {
+            switch (fit)
+            {
+                case IndicatorFit.Suitable:        return "<color=#7BD88F>Suitable: it changes on the steep part of this curve.</color>";
+                case IndicatorFit.ChangesTooEarly: return "<color=#FFBD47>Poor choice: it changes before the equivalence point.</color>";
+                default:                           return "<color=#FFBD47>Poor choice: it changes after the equivalence point.</color>";
+            }
+        }
+
         public static string Readout(TitrationPoint p, TitrationModel m)
         {
             string region;
             switch (p.Region)
             {
                 case TitrationRegion.Start:            region = "no titrant added yet"; break;
+                case TitrationRegion.HalfEquivalence:
+                    region = "<color=#FFBD47>half-equivalence point</color>: [CH<sub>3</sub>COOH] = [CH<sub>3</sub>COO<sup>−</sup>], so pH = pK<sub>a</sub> = " +
+                             m.PKa.ToString("0.00", CultureInfo.InvariantCulture);
+                    break;
+                case TitrationRegion.Equivalence when m.IsWeakAcid:
+                    region = "<color=#FFBD47>equivalence point</color>: only CH<sub>3</sub>COO<sup>−</sup> is left, and it makes the solution basic (pH above 7)";
+                    break;
+                case TitrationRegion.BeforeEquivalence when m.InBufferRegion(p.AddedMl):
+                case TitrationRegion.AfterEquivalence when m.InBufferRegion(p.AddedMl):
+                    region = "buffer region: CH<sub>3</sub>COOH and CH<sub>3</sub>COO<sup>−</sup> together keep the pH from changing quickly";
+                    break;
                 case TitrationRegion.Equivalence:      region = "<color=#FFBD47>equivalence point</color>: all the " + (m.AcidInBeaker ? "acid" : "base") + " is neutralised"; break;
                 case TitrationRegion.BeforeEquivalence: region = "before the equivalence point: excess " + (m.AcidInBeaker ? "acid" : "base"); break;
                 default:                               region = "after the equivalence point: excess " + (m.AcidInBeaker ? "base" : "acid"); break;
