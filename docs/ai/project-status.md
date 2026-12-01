@@ -201,6 +201,35 @@ Known limits:
 - UI builders shared by the Tests and Learn tabs moved to `Views/Layout/UiKit`.
 - Verified: EditMode 364/364 (each guided experiment is followed against the engine); LinuxPreview tours on desktop and 20:9 phone, 91 screenshots each, 0 exceptions, 136/136 UI checks each (a full Learn experiment, Predict 3 of 3, beaker temperature held at 80.8 °C for Mg + HCl and 9.8 °C for the cold pack); Linux and Android builds. Not tested on a device.
 
+## Real-device Android test — attempted, blocked (2026-11-30, on `main` after PR #12)
+
+PR #12 (`android/guided-learning`) is merged; `main` now contains everything through guided learning. The task "test on a real Android device" was attempted in an agent session and could not be executed:
+
+- the agent sandbox is limited to the repository folder; `adb` is not on PATH and probing
+  `/home/luay/Unity/...`, `~/Android/Sdk` and other outside paths was denied
+  (approval prompts could not be answered in the session);
+- the old editor path `/home/luay/Unity/Hub/Editor/2022.3.62f3` from `Builds/Android/build.log`
+  no longer resolves, so no fresh APK or EditMode run was possible either;
+- `Builds/Android/ChemLabSim.apk` is from 2026-10-14 (slice 4) and predates stages 5–6,
+  glassware, heating/periodic, element texts, enthalpies and guided learning —
+  do not use it to judge the current state.
+
+Done instead this session:
+
+- `tools/android/device_test.sh`: one-command device smoke test — optional fresh batch build
+  (`--build`, needs `UNITY_EDITOR_DIR`), `adb install -r`, launch, Unity-filtered logcat capture,
+  screenshot, and a summary of crashes / uncaught exceptions / ANRs / shader errors.
+  adb is found via PATH, `ANDROID_SDK_ROOT`/`ANDROID_HOME`, `~/Android/Sdk`, or the Unity-bundled SDK.
+- Static Android-readiness check of all code merged after the 2026-10-14 APK:
+  no raw mouse/touch APIs (all input is UGUI EventSystem, works with touch);
+  runtime-created materials still only use shaders covered by
+  `Resources/RuntimeShaders/*.mat` (BenchLit/Glass/Particle×2/Liquid + LabPostProcessing),
+  so no new shader-stripping risk was introduced.
+
+Next session (or the user) should run, with a device on USB debugging:
+`UNITY_EDITOR_DIR=<editor dir> tools/android/device_test.sh --build --seconds 300`
+then fix whatever the summary reports. Until then every "not tested on a device" note above stands.
+
 ## Weak acid titration and indicator choice (2026-12-01, branch `claude/project-thread-mqn3ms`)
 
 - **Titration of a weak acid:** vinegar (CH3COOH, Ka 1.75 × 10⁻⁵, CRC) with a strong base (NaOH, KOH, LiOH, Ba(OH)2, Ca(OH)2), in either order. Before, it was refused.
