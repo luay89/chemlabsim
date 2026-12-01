@@ -249,13 +249,31 @@ namespace ChemLabSimV3.DebugTools
             yield return Capture("titration_d_25ml");
             Verify("titration_25ml", "titr~pH <b>13.05</b>;titr~after the equivalence point;phv=13.05;titr~Phenolphthalein: <b>pink</b>;vol=45 mL");
 
-            // A weak acid is outside the model: no curve, a reason instead.
+            // Weak acid: 20 mL of 1.0 M vinegar (CH3COOH) with 1.0 M NaOH — buffer, pH = pKa at
+            // 10 mL, a basic equivalence point at 20 mL; phenolphthalein suits it.
             Select("ReagentA", "CH3COOH");
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
             yield return new WaitForSeconds(1.2f);
             yield return Capture("titration_e_weak_acid");
-            Verify("titration_weak_acid", "tsetup~Not supported;tsetup~weak acid;phv=--;phc~weak acid");
+            Verify("titration_weak_acid", "tsetup~Half-equivalence at <b>10.00 mL</b>;tsetup~Equivalence point at <b>20.00 mL</b>;titr~pH <b>2.38</b>;titr~Suitable");
+
+            for (int i = 0; i < 2; i++) Click(GameObject.Find("Add5")?.GetComponent<Button>());
+            yield return new WaitForSeconds(1.5f);
+            yield return Capture("titration_f_weak_half");
+            Verify("titration_weak_half", "titr~pH <b>4.76</b>;titr~half-equivalence point;phv=4.76");
+
+            for (int i = 0; i < 2; i++) Click(GameObject.Find("Add5")?.GetComponent<Button>());
+            yield return new WaitForSeconds(1.5f);
+            yield return Capture("titration_g_weak_equivalence");
+            Verify("titration_weak_equivalence", "titr~pH <b>9.23</b>;titr~basic (pH above 7);phv=9.23");
+
+            // Vinegar with an acid is refused with the reason.
+            Select("ReagentB", "HCl");
+            yield return new WaitForSeconds(0.8f);
+            Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
+            yield return new WaitForSeconds(1.2f);
+            Verify("titration_acid_acid", "tsetup~Not supported;tsetup~both solutions are acids;phv=--");
         }
 
         private IEnumerator FlameTour()

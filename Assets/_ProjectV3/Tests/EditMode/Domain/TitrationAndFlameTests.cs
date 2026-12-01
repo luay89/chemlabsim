@@ -88,7 +88,9 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(ba.EquivalenceMl, Is.EqualTo(25.0).Within(1e-9));   // 2 OH− per Ba(OH)2
         }
 
-        [TestCase("CH3COOH", "NaOH", "weak acid")]
+        [TestCase("CH3COOH", "HCl", "both solutions are acids")]
+        [TestCase("HCl", "CH3COOH", "both solutions are acids")]
+        [TestCase("CH3COOH", "NH3", "weak base")]
         [TestCase("H2SO4", "NaOH", "Ka2")]
         [TestCase("HCl", "HNO3", "both solutions are acids")]
         [TestCase("NaOH", "KOH", "both solutions are bases")]
