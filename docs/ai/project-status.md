@@ -212,6 +212,13 @@ Known limits:
 - Still refused with a reason: weak bases (NH3 is a gas in the lab, with no stock solution), a weak acid with an acid, H2SO4.
 - Verified in the cloud session (no Unity there): the changed engine files and the titration tests compile with the .NET 8 SDK against small Unity stubs; `TitrationAndFlameTests` and the new `WeakAcidTitrationTests` pass (56/56). The readout texts were checked by compiling `LabTestsView.Readout`/`FitText` on their own. **Not run in Unity yet:** the full EditMode suite, the screenshot tour (its titration part was updated for vinegar: half-equivalence 4.76, equivalence 9.23, acid + acid refused) and the Android build.
 
+## LabV3 is the default scene (2026-12-02)
+
+- Opening the legacy `Assets/_Project/Scenes/Menu.unity` in the editor looked like the project had lost the V3 lab; the V3 work was intact on `main`.
+- `LabV3` is now the first scene in Build Settings, so desktop player builds start in the V3 lab. The Android build already used LabV3 only.
+- `Editor/PlayFromLabV3.cs` sets `EditorSceneManager.playModeStartScene` so the editor's Play button always starts LabV3, whichever scene is open; the editor returns to the open scene after Play. Toggle: ChemLabSim V3 > Play Starts In LabV3 (on by default, per user).
+- Verified: the script compiles against the Unity 2022.3.62f3 editor assemblies; no code loads scenes by build index. Not run in the editor yet.
+
 ## Data Status
 
 Primary JSON content:
