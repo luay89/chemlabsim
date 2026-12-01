@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_ProjectV3/Scenes/LabV3.unity
+    guid: 172487f23278a73eca9168b6975a9dbb
+  - enabled: 1
     path: Assets/Boot.unity
     guid: 45e5a05e9c379fea2bd5346958d577a5
   - enabled: 1
@@ -14,7 +17,4 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Lab Scene.unity
     guid: aa6cf0662936f97c2833cd1ea7c3eb2e
-  - enabled: 1
-    path: Assets/_ProjectV3/Scenes/LabV3.unity
-    guid: 172487f23278a73eca9168b6975a9dbb
   m_configObjects: {}
