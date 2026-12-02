@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: `2026-12-01`
+Last reviewed: `2026-12-03`
 
 ## High-Level Summary
 
@@ -247,6 +247,18 @@ then fix whatever the summary reports. Until then every "not tested on a device"
 - `LabV3` is now the first scene in Build Settings, so desktop player builds start in the V3 lab. The Android build already used LabV3 only.
 - `Editor/PlayFromLabV3.cs` sets `EditorSceneManager.playModeStartScene` so the editor's Play button always starts LabV3, whichever scene is open; the editor returns to the open scene after Play. Toggle: ChemLabSim V3 > Play Starts In LabV3 (on by default, per user).
 - Verified: the script compiles against the Unity 2022.3.62f3 editor assemblies; no code loads scenes by build index. Not run in the editor yet.
+
+## Editor fix and first in-Unity verification of PR #14 (2026-12-03, branch `android/canvasrenderer-verify`)
+
+- **Fixed:** entering Play in LabV3 in the editor threw `MissingComponentException: There is no 'CanvasRenderer' attached to "TitrationGraph"` (twice) and `"HeatingGraph"`, from `MaskableGraphic.OnDisable` when `LabScreenLayout.ShowTab` hides the Tests tab (RectMask2D clipping).
+  - Cause: `TitrationGraph` is a custom `MaskableGraphic` with no `[RequireComponent(typeof(CanvasRenderer))]`. ugui 1.0.0 adds the renderer lazily only when `GetComponent` returns a real null; in the editor it returns a "fake null", so nothing is added. Players get a real null, which is why the tours and APKs never showed it.
+  - Fix: `TitrationGraph` now requires a CanvasRenderer (as Image/RawImage/TextMeshProUGUI do), and `LabTestsView` creates both graphs with `typeof(CanvasRenderer)`. `TitrationGraph` is the only custom Graphic in the project.
+  - Regression test `Tests/EditMode/Views/TitrationGraphTests` (the test asmdef now references `UnityEngine.UI`): without the fix, 2/2 fail with the same exception; with the fix, 2/2 pass.
+- **Tour fix:** the weak-acid part of `ScreenshotTour` (added in PR #14, never run in Unity until now) assumed 20 mL of vinegar, but selecting a new reagent resets its amount to the default 25 mL. The app was right (25 mL gives pH 4.58 at 10 mL and 5.36 at 20 mL); the tour now sets 20 mL after selecting vinegar.
+- **Verified (2026-12-03):** EditMode 383/383 (381 before + 2 new; includes `WeakAcidTitrationTests` and `TitrationAndFlameTests`). LinuxPreview build OK. Tours on desktop and with `-chemlab-phone`: 93 screenshots each, 0 exceptions, 145/145 TourChecks each (vinegar + NaOH: pH 2.38 at 0 mL, 4.76 at 10 mL, 9.23 at 20 mL, curve drawn, phenolphthalein pink).
+- **Play from a legacy scene:** batch check with `Menu.unity` open confirmed `PlayFromLabV3` sets `playModeStartScene` to LabV3. Batch mode cannot finish entering Play (stalls at ExitingEditMode), so pressing Play in the interactive editor is still to be confirmed.
+- **Real device:** not done. No Android device was visible on USB (`adb devices` empty; `lsusb` shows no phone).
+- Tooling note: batch Unity ignores SIGTERM. Use `timeout -k 20 <seconds>` so a hung run is killed (a plain `timeout` left one run hung for 10 hours).
 
 ## Data Status
 
