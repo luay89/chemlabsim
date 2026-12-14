@@ -138,6 +138,10 @@ namespace ChemLabSimV3.Views.Layout
             foreach (var name in ProgressPanels) Adopt(name, scrolls[ProgressTab].content);
             var amounts = StoichiometryPanelView.Create(scrolls[ResultTab].content);
             amounts.transform.SetSiblingIndex(1);   // right below the reaction result
+            // Molecules: a row in the Result tab (only for reactions with a molecular view) that opens
+            // a full-screen panel, like the periodic table.
+            var molecules = MoleculeLauncher.Create(scrolls[ResultTab].content, MoleculeView.Create(safeArea));
+            molecules.transform.SetSiblingIndex(2);
             assistantView = LabAssistantView.Create(scrolls[AssistantTab].content);
             assistantView.SetWidth(columnWidth);
             LabTestsView.Create(scrolls[TestsTab].content);

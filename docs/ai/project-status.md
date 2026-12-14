@@ -260,6 +260,23 @@ then fix whatever the summary reports. Until then every "not tested on a device"
 - **Real device:** not done. No Android device was visible on USB (`adb devices` empty; `lsusb` shows no phone).
 - Tooling note: batch Unity ignores SIGTERM. Use `timeout -k 20 <seconds>` so a hung run is killed (a plain `timeout` left one run hung for 10 hours).
 
+## Molecule view, first slice: rxn_308 (2026-12-13, branch `feature/molecular-lab`, uncommitted)
+
+- **What:** "View molecules" row in the Result tab, shown only for a reaction in `MolecularReactionCatalog` whose script matches the stored equation. Currently only rxn_308 (2 H2 + O2 → 2 H2O(g)). Opens `MoleculeView`, a full-screen panel with five stages (reactants, bonds break, atoms rearrange, bonds form, products), Play/Pause, Replay and Next stage, and the matching side of the equation highlighted.
+  - `Domain/MolecularSimulation/MolecularReactionScript.cs` (pure C#): broken, formed and kept bonds are computed from the structures. It validates atom conservation and the match with `reactions.json`. Geometry comes from NIST CCCBDB (H2, O2: Huber & Herzberg 1979; H2O: Hoy & Bunker 1979), with the page URLs in the code. Atom sizes and timing are labelled "not to scale"; the panel says it is not the mechanism.
+  - ΔH° shown at the Products stage is the stored value (−483.65 kJ, CODATA 1989). No reaction data was changed.
+  - When the lab did not run the reaction, the panel explains that 570 °C is only the lab model's stored threshold (no spark or flame), and that in reality a spark or flame ignites the mixture at room temperature. rxn_308 still stores `activationTempC: 570` and "Requires heating to about 570°C." without a source; left unchanged pending a source and the user's decision.
+- **Layout:** side by side (the app is landscape-only): molecules on the left, text and controls on the right. On dense screens, rows and text are raised to physical minimums (48 dp touch targets, 12 sp text) via `Screen.dpi` and the canvas scale. The molecule scale is refitted whenever the stage size changes.
+- **Fixed during emulator testing:** "Next stage" sometimes stayed on the same stage. `time` is a float and `(float)0.45 < 0.45`, so `PhaseAt` returned the previous stage. It now steps just past the boundary, with one stop per stage (products stop at the end). Regression test `Tests/EditMode/Views/MoleculeViewTests`.
+- **Verified (2026-12-13):**
+  - EditMode 395/395 in the live editor via Unity MCP (11 `MolecularReactionScriptTests` + 1 `MoleculeViewTests`).
+  - PlayMode: the project has no PlayMode tests (the run found none to start).
+  - In-editor Play: on-screen geometry measured H–H 0.7414 Å, O=O 1.2075 Å, O–H 0.958 Å, H–O–H 104.478°.
+  - Android emulator: API 34 google_apis x86_64 (Android 14), 1080×2340 at 440 dpi, ARM64 development APK running through the image's ARM translation. All five stages, Play/Pause/Replay/Next stage, Close, Home and resume, and the not-run case (374 °C) were tested by touch. The app stays landscape when the device is rotated to portrait (by design). No skipped frames were logged during a 10 s animation run. Screenshots are in `Logs/EmuShots/` (git-ignored).
+- **Found, not fixed (pre-existing):** the Android build logs `Can't add component because class 'CapsuleCollider' doesn't exist!` 64 times at startup. `GameObject.CreatePrimitive` in `Bench3D` adds colliders, and the build strips the physics module (`stripEngineCode: 1`). There is no visible effect.
+- **Emulator setup notes:** emulator 37.x and the API 34 image were installed by hand into Unity's embedded SDK (sdkmanager could not be used with a nearly full disk). The AVD is `chemlabsim_api34`, with a 2 GB ext4 `userdata-qemu.img` made with `mkfs.ext4`, because the emulator demanded 7.4 GB free otherwise. Run it with `-feature -Vulkan`: Vulkan on the host GPU crashed the emulator when Unity started.
+- **Not done yet:** physical phone test (kept as the final QA stage).
+
 ## Data Status
 
 Primary JSON content:
