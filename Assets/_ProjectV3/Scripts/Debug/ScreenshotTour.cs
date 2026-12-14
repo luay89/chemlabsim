@@ -252,6 +252,7 @@ namespace ChemLabSimV3.DebugTools
             // Weak acid: 20 mL of 1.0 M vinegar (CH3COOH) with 1.0 M NaOH — buffer, pH = pKa at
             // 10 mL, a basic equivalence point at 20 mL; phenolphthalein suits it.
             Select("ReagentA", "CH3COOH");
+            SetAmount("ReagentAAmountRow", "20");   // a new reagent starts at its default 25 mL
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
             yield return new WaitForSeconds(1.2f);

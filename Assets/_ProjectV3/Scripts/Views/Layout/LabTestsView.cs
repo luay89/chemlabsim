@@ -133,7 +133,7 @@ namespace ChemLabSimV3.Views.Layout
 
             titrationReadout = Text(panel, "Readout", 15f, LabTheme.TextColor);
 
-            var graphGo = new GameObject("TitrationGraph", typeof(RectTransform));
+            var graphGo = new GameObject("TitrationGraph", typeof(RectTransform), typeof(CanvasRenderer));
             graphGo.layer = panel.gameObject.layer;
             graphGo.transform.SetParent(panel, false);
             graphGo.AddComponent<LayoutElement>().preferredHeight = 170f;
@@ -336,7 +336,7 @@ namespace ChemLabSimV3.Views.Layout
 
             heatingReadout = Text(panel, "HeatingReadout", 15f, LabTheme.TextColor);
             heatingReadout.text = "Press Heat to start.";
-            var graphGo = new GameObject("HeatingGraph", typeof(RectTransform));
+            var graphGo = new GameObject("HeatingGraph", typeof(RectTransform), typeof(CanvasRenderer));
             graphGo.layer = panel.gameObject.layer;
             graphGo.transform.SetParent(panel, false);
             graphGo.AddComponent<LayoutElement>().preferredHeight = 130f;

@@ -3,7 +3,8 @@
     "rootNamespace": "",
     "references": [
         "ChemLabSimV3",
-        "ChemLabSim.Core"
+        "ChemLabSim.Core",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

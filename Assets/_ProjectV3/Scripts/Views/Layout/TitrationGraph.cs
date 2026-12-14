@@ -12,6 +12,10 @@ using UnityEngine.UI;
 
 namespace ChemLabSimV3.Views.Layout
 {
+    // ugui 1.0.0's Graphic adds a missing CanvasRenderer lazily, but in the editor GetComponent returns a
+    // "fake null" for a missing component, so the lazy add is skipped and the first clipping call throws
+    // MissingComponentException. Image/RawImage/TextMeshProUGUI declare this attribute for the same reason.
+    [RequireComponent(typeof(CanvasRenderer))]
     public class TitrationGraph : MaskableGraphic
     {
         private static readonly Color Frame = new Color(0.35f, 0.45f, 0.60f, 0.8f);
