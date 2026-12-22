@@ -1,0 +1,218 @@
+// ChemLabSim v3 — how much solid precipitates, and how it settles
+//
+// Amount: the theoretical yield (LimitingReactant) minus what stays dissolved at equilibrium.
+// For a salt M_a X_b with x mol dissolved in V litres and an excess of one ion left in solution:
+//     K_sp = ((a·x + n_M)/V)^a · ((b·x + n_X)/V)^b
+// If everything can dissolve before K_sp is reached, no precipitate forms.
+// K_sp at 25 °C: "Solubility Product Constants for Some Inorganic Compounds at 25 °C", Department of
+// Chemistry, University of Wisconsin–Madison, retrieved 2026-12-22. Ideal solution: activity,
+// complex ions, hydrolysis and acid effects are not modelled. A solid that is not in the table
+// (metals, sulfur, sulfides, CuI, Ag2O …) is taken as insoluble, and the result says so.
+//
+// Settling: crystals and metals sink fast into a thin layer; gelatinous hydroxides sink slowly
+// into a deep, loose one. While the solid settles, the liquid clears from the top down; the solid
+// still suspended plus the solid settled is always the whole precipitate.
+// Fidelity: the order of the four habits is real; settling times (time-lapsed) and the density of
+// the settled layers are illustrative.
+
+using System;
+using System.Collections.Generic;
+
+namespace ChemLabSimV3.Engine.Chemistry
+{
+    public enum PrecipitateHabit { Metal, Crystalline, Curdy, Gelatinous }
+
+    public class PrecipitateResult
+    {
+        public bool Known;                 // false: no amounts, so the layer is illustrative
+        public string Formula = string.Empty;
+        public PrecipitateHabit Habit = PrecipitateHabit.Crystalline;
+        public double FormedG;             // theoretical yield
+        public double SolidG;              // what is really solid
+        public double DissolvedG;          // stays in solution
+        public bool FromKsp;               // false: taken as insoluble
+        public double LayerMl;             // volume of the settled layer
+
+        public bool NothingForms => Known && SolidG <= 0;
+    }
+
+    public struct SettlingState
+    {
+        public double Formed;       // 0..1 of the precipitate that has formed
+        public double Suspended;    // 0..1 of the precipitate still in the liquid
+        public double Settled;      // 0..1 of the precipitate in the layer
+        public double CloudTop;     // 0..1 of the liquid's height: cloudy below, clear above
+    }
+
+    public static class PrecipitateModel
+    {
+        public const double FormationS = 0.8;
+
+        private struct Salt
+        {
+            public string Cation;
+            public int Cations, Anions;
+            public double Ksp;
+        }
+
+        private static Salt S(string cation, int cations, int anions, double ksp)
+            => new Salt { Cation = cation, Cations = cations, Anions = anions, Ksp = ksp };
+
+        private static readonly Dictionary<string, Salt> Salts = new Dictionary<string, Salt>
+        {
+            { "AgCl",       S("Ag", 1, 1, 1.8e-10) }, { "AgBr",       S("Ag", 1, 1, 3.3e-13) },
+            { "AgI",        S("Ag", 1, 1, 1.5e-16) }, { "AgSCN",      S("Ag", 1, 1, 1.0e-12) },
+            { "Ag2CO3",     S("Ag", 2, 1, 8.1e-12) }, { "Ag3PO4",     S("Ag", 3, 1, 8.9e-17) },
+            { "BaSO4",      S("Ba", 1, 1, 1.1e-10) }, { "BaCO3",      S("Ba", 1, 1, 8.1e-9) },
+            { "Ba3(PO4)2",  S("Ba", 3, 2, 1.3e-29) },
+            { "CaSO4",      S("Ca", 1, 1, 2.4e-5)  }, { "CaCO3",      S("Ca", 1, 1, 3.8e-9) },
+            { "Ca(OH)2",    S("Ca", 1, 2, 7.9e-6)  }, { "CaF2",       S("Ca", 1, 2, 3.9e-11) },
+            { "Ca3(PO4)2",  S("Ca", 3, 2, 1.0e-25) },
+            { "PbCl2",      S("Pb", 1, 2, 1.7e-5)  }, { "PbBr2",      S("Pb", 1, 2, 6.3e-6) },
+            { "PbI2",       S("Pb", 1, 2, 8.7e-9)  }, { "PbSO4",      S("Pb", 1, 1, 1.8e-8) },
+            { "PbCO3",      S("Pb", 1, 1, 1.5e-13) }, { "Pb(OH)2",    S("Pb", 1, 2, 2.8e-16) },
+            { "Pb3(PO4)2",  S("Pb", 3, 2, 3.0e-44) },
+            { "Cu(OH)2",    S("Cu", 1, 2, 1.6e-19) }, { "CuCO3",      S("Cu", 1, 1, 2.5e-10) },
+            { "Fe(OH)2",    S("Fe", 1, 2, 7.9e-15) }, { "Fe(OH)3",    S("Fe", 1, 3, 6.3e-38) },
+            { "Al(OH)3",    S("Al", 1, 3, 1.9e-33) }, { "Mn(OH)2",    S("Mn", 1, 2, 4.6e-14) },
+            { "Ni(OH)2",    S("Ni", 1, 2, 2.8e-16) }, { "NiCO3",      S("Ni", 1, 1, 6.6e-9) },
+            { "Zn(OH)2",    S("Zn", 1, 2, 4.5e-17) }, { "ZnCO3",      S("Zn", 1, 1, 1.5e-11) },
+            { "Zn3(PO4)2",  S("Zn", 3, 2, 9.1e-33) }, { "MgCO3",      S("Mg", 1, 1, 4.0e-5) },
+        };
+
+        public static bool HasKsp(string formula) => formula != null && Salts.ContainsKey(formula);
+
+        /// <summary>
+        /// The precipitate of a completed reaction in <paramref name="volumeMl"/> of solution. Several solid
+        /// products are added up; the formula and habit are those of the one that fills the most volume.
+        /// </summary>
+        public static PrecipitateResult Of(ReactionEntry reaction, LimitingReactantResult amounts, double volumeMl)
+        {
+            var total = new PrecipitateResult();
+            if (reaction?.products == null) return total;
+            foreach (var p in reaction.products)
+                if (p != null && p.state == "s") { total.Formula = p.formula.Trim(); total.Habit = HabitOf(total.Formula); break; }
+            if (amounts == null || !amounts.Success || !(volumeMl > 0) || double.IsInfinity(volumeMl)) return total;
+
+            double largest = -1;
+            foreach (var p in amounts.Products)
+            {
+                if (p.State != "s") continue;
+                if (double.IsNaN(p.TheoreticalGrams) || !(p.TheoreticalMol > 0)) return new PrecipitateResult { Formula = total.Formula, Habit = total.Habit };
+                double dissolved = 0;
+                bool ksp = Salts.TryGetValue(p.Formula, out var salt);
+                if (ksp)
+                {
+                    ExcessIons(reaction, amounts, p, salt, out double cation, out double anion);
+                    dissolved = DissolvedMol(salt.Ksp, salt.Cations, salt.Anions, p.TheoreticalMol, cation, anion, volumeMl / 1000.0);
+                }
+                double gramsPerMol = p.TheoreticalGrams / p.TheoreticalMol;
+                double solidG = (p.TheoreticalMol - dissolved) * gramsPerMol;
+                var habit = HabitOf(p.Formula);
+                double layer = solidG / LayerGramsPerMl(habit);
+                total.Known = true;
+                total.FormedG += p.TheoreticalGrams;
+                total.SolidG += solidG;
+                total.DissolvedG += dissolved * gramsPerMol;
+                total.LayerMl += layer;
+                if (layer > largest)
+                {
+                    largest = layer;
+                    total.Formula = p.Formula;
+                    total.Habit = habit;
+                    total.FromKsp = ksp;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>Moles of M_a X_b (at most <paramref name="formedMol"/>) that stay dissolved.</summary>
+        public static double DissolvedMol(double ksp, int a, int b, double formedMol, double excessCationMol, double excessAnionMol, double litres)
+        {
+            double Product(double x) => Math.Pow((a * x + excessCationMol) / litres, a) * Math.Pow((b * x + excessAnionMol) / litres, b);
+            if (!(formedMol > 0) || !(litres > 0)) return 0;
+            if (Product(formedMol) <= ksp) return formedMol;
+            double lo = 0, hi = formedMol;      // the product rises with x, so bisection always converges
+            for (int i = 0; i < 200; i++)
+            {
+                double mid = 0.5 * (lo + hi);
+                if (Product(mid) > ksp) hi = mid; else lo = mid;
+            }
+            return lo;
+        }
+
+        // A dissolved reactant left over still supplies its ion. Per mole of reactant that is the ion's
+        // count in the precipitate times ν(precipitate)/ν(reactant). Solids and gases are not dissolved.
+        private static void ExcessIons(ReactionEntry reaction, LimitingReactantResult amounts, ProductAmount product, Salt salt,
+                                       out double cation, out double anion)
+        {
+            cation = anion = 0;
+            for (int i = 0; i < amounts.Reactants.Count && i < reaction.reactants.Count; i++)
+            {
+                var r = amounts.Reactants[i];
+                if (reaction.reactants[i].state != "aq" || !(r.LeftOverMol > 0) || !(r.Coefficient > 0)) continue;
+                double perMol = product.Coefficient / r.Coefficient;
+                if (ContainsElement(r.Formula, salt.Cation)) cation += r.LeftOverMol * perMol * salt.Cations;
+                else anion += r.LeftOverMol * perMol * salt.Anions;
+            }
+        }
+
+        private static bool ContainsElement(string formula, string symbol)
+        {
+            for (int i = formula.IndexOf(symbol, StringComparison.Ordinal); i >= 0; i = formula.IndexOf(symbol, i + 1, StringComparison.Ordinal))
+            {
+                int next = i + symbol.Length;
+                if (next >= formula.Length || !char.IsLower(formula[next])) return true;
+            }
+            return false;
+        }
+
+        // ── Habit and settling ─────────────────────────────────────────
+
+        private static readonly HashSet<string> Metals = new HashSet<string> { "Cu", "Ag", "Pb", "Fe", "Zn", "Ni", "Sn" };
+
+        public static PrecipitateHabit HabitOf(string formula)
+        {
+            string f = formula ?? string.Empty;
+            if (Metals.Contains(f)) return PrecipitateHabit.Metal;
+            if (f == "AgCl" || f == "AgBr" || f == "AgI" || f == "AgSCN") return PrecipitateHabit.Curdy;
+            if (f.EndsWith("(OH)2", StringComparison.Ordinal) || f.EndsWith("(OH)3", StringComparison.Ordinal))
+                return f == "Ca(OH)2" ? PrecipitateHabit.Crystalline : PrecipitateHabit.Gelatinous;
+            return PrecipitateHabit.Crystalline;
+        }
+
+        /// <summary>Seconds on screen until the liquid is clear (illustrative, time-lapsed).</summary>
+        public static double SettlingS(PrecipitateHabit habit)
+            => habit switch
+            {
+                PrecipitateHabit.Metal => 3.0,
+                PrecipitateHabit.Crystalline => 5.0,
+                PrecipitateHabit.Curdy => 6.5,
+                _ => 12.0
+            };
+
+        /// <summary>Grams of solid in one mL of settled layer (illustrative): loose gels hold mostly water.</summary>
+        public static double LayerGramsPerMl(PrecipitateHabit habit)
+            => habit switch
+            {
+                PrecipitateHabit.Metal => 1.5,
+                PrecipitateHabit.Crystalline => 0.6,
+                PrecipitateHabit.Curdy => 0.25,
+                _ => 0.06
+            };
+
+        public static SettlingState Settling(PrecipitateHabit habit, double secondsSinceMixing)
+        {
+            double t = double.IsNaN(secondsSinceMixing) ? 0 : Math.Max(0, secondsSinceMixing);
+            double formed = Math.Min(1.0, t / FormationS);
+            double cloudTop = 1.0 - Math.Min(1.0, Math.Max(0, t - FormationS) / SettlingS(habit));
+            return new SettlingState
+            {
+                Formed = formed,
+                CloudTop = cloudTop,
+                Suspended = formed * cloudTop,
+                Settled = formed * (1.0 - cloudTop)
+            };
+        }
+    }
+}

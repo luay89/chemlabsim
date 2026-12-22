@@ -75,9 +75,51 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             AddWall(v, n, uv, t, radius, 0f, 1f, segments, false);
-            AddRing(v, n, uv, t, 0f, radius, 1f, segments, true);
+            AddCap(v, n, uv, t, radius, 1f, 14, segments);   // finely divided: the shader makes the surface move
             AddRing(v, n, uv, t, 0f, radius, 0f, segments, false);
             return Build("LiquidColumn", v, n, uv, t);
+        }
+
+        /// <summary>Disc facing up at height y, divided into <paramref name="rings"/> rings.</summary>
+        private static void AddCap(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
+                                   float radius, float y, int rings, int segments)
+        {
+            int start = v.Count, row = segments + 1;
+            for (int r = 0; r <= rings; r++)
+                for (int i = 0; i <= segments; i++)
+                {
+                    float a = i / (float)segments * Mathf.PI * 2f, k = r / (float)rings;
+                    var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    v.Add(dir * (radius * k) + Vector3.up * y);
+                    n.Add(Vector3.up);
+                    uv.Add(new Vector2(0.5f + dir.x * 0.5f * k, 0.5f + dir.z * 0.5f * k));
+                }
+            for (int r = 0; r < rings; r++)
+                for (int i = 0; i < segments; i++)
+                {
+                    int a = start + r * row + i, b = a + row, c = a + 1, d = b + 1;
+                    t.Add(a); t.Add(c); t.Add(b); t.Add(c); t.Add(d); t.Add(b);   // clockwise seen from above
+                }
+        }
+
+        /// <summary>
+        /// Top of a settled layer: an uneven surface of mean height 1 (scaled on Y to the layer's
+        /// thickness), a little deeper towards the middle.
+        /// </summary>
+        public static Mesh SedimentTop(float radius, int segments)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            AddCap(v, n, uv, t, radius, 0f, 16, segments);
+            for (int i = 0; i < v.Count; i++)
+            {
+                float k = new Vector2(v[i].x, v[i].z).magnitude / radius;
+                float bumps = Mathf.PerlinNoise(v[i].x * 9f + 20f, v[i].z * 9f + 20f) - 0.5f
+                            + 0.5f * (Mathf.PerlinNoise(v[i].x * 26f + 50f, v[i].z * 26f + 50f) - 0.5f);
+                v[i] = new Vector3(v[i].x, 1f + 0.18f * (0.5f - k * k) + 0.5f * bumps, v[i].z);
+            }
+            var mesh = Build("SedimentTop", v, n, uv, t);
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         // ── Materials ───────────────────────────────────────────────────

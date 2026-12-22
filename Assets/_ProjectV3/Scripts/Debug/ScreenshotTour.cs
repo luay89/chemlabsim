@@ -30,6 +30,8 @@ namespace ChemLabSimV3.DebugTools
         //                  phv=text    pH card value is exactly text      phc~text  pH caption contains text
         //                  tc~text     temperature caption contains text   tv=text  temperature value
         //                  labelA~text / labelB~text  reagent label caption contains text)
+        //                  prec~text / precc~text  precipitate card: amount / caption
+        //                  boil=text   liquid in the beaker and whether it boils
         //                  vol=text    volume tag next to the beaker
         //      | ready checks (optional, same syntax, read before Mix is pressed)
         //        Each check logs "[TourCheck] PASS|FAIL step: check"; the totals are logged at the end.
@@ -47,6 +49,7 @@ namespace ChemLabSimV3.DebugTools
                 // ΔH° = −467.0 kJ/mol; ξ = 5 mmol in 10 mL → 0.005 × 467 000 / (10 × 4.184) = 55.8 K.
                 "panel~ΔH° = −467 kJ per mol of reaction;panel~2.335 kJ given out;tc~calculated from ΔH° and your amounts;tv=80.8 °C;beaker=80.8 held",
             "silver_chloride|AgNO3|NaCl|Neutral|25|0.6|0.5|0|0|25|25|" +
+                "prec~0.36 g;prec~AgCl;" +
                 "panel~Exact proportions;panel~= 0.358 g;phv=--;phc~AgNO3 is not a strong acid or base;labelA~0.1 M bench stock;vol=50 mL;" +
                 // ΔH° = −65.72 kJ/mol; 2.5 mmol in 50 mL → +0.79 K.
                 "panel~ΔH° = −65.72 kJ per mol of reaction;panel~Sources: CODATA Key Values 1989;tc~calculated from ΔH° and your amounts;tv=25.8 °C",
@@ -54,6 +57,12 @@ namespace ChemLabSimV3.DebugTools
             "cold_pack|NH4NO3|H2O|Neutral|25|0.5|0.6|0|0|||tc~calculated from ΔH° and your amounts;panel~endothermic: takes in heat;beaker=9.8 held",
             "copper_hydroxide|CuSO4|NaOH|Basic|25|0.6|0.5|0",
             "lead_iodide|KI|Pb(NO3)2|Neutral|25|0.6|0.5|0",
+            // Lead chloride is slightly soluble: Ksp keeps part of it in solution (common ion: exact amounts, 50 mL).
+            "lead_chloride|Pb(NO3)2|NaCl|Neutral|25|0.6|0.5|0|0|25|25|precc~stays dissolved (from Ksp)",
+            // Same hot plate setting, different liquids: methanol (64.7 °C) boils, water does not.
+            "methanol_70C|CH3OH|H2O|Neutral|70|0.2|0|0|0|40|5||boil=CH3OH boiling",
+            "water_70C|H2O|NaCl|Neutral|70|0.2|0|0|0|40|||boil=H2O not boiling",
+            "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling",
             "zinc_acid|Zn|HCl|Acidic|25|0.6|0.6|0",
             "vinegar_soda|CH3COOH|NaHCO3|Acidic|25|0.6|0.5|0",
             "iron_copper|Fe|CuSO4|Neutral|25|0.6|0.6|0",
@@ -124,7 +133,7 @@ namespace ChemLabSimV3.DebugTools
                 if (p.Length > 12) Verify(p[0] + "_ready", p[12]);
 
                 Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
-                yield return new WaitForSeconds(1.2f);
+                yield return new WaitForSeconds(1.9f);   // the stream is landing and the colour spreads
                 yield return Capture(p[0] + "_b_early");
                 yield return new WaitForSeconds(4f);
                 yield return Capture(p[0] + "_c_late");
@@ -508,6 +517,9 @@ namespace ChemLabSimV3.DebugTools
                 case "ptopen": var pt = FindObjectOfType<PeriodicTableView>(true); return pt == null ? null : pt.IsOpen ? "yes" : "no";
                 case "ra":     return FindObjectsOfType<ReagentDropdownView>(true).FirstOrDefault(v => v.name.StartsWith("ReagentA"))?.GetSelectedValue();
                 case "volc":   return CardLine("VolumeTag", 2);
+                case "prec":   return CardLine("PrecipitateTag", 1);
+                case "precc":  return CardLine("PrecipitateTag", 2);
+                case "boil":   return FindObjectOfType<LabBench3D>()?.BoilingText;
                 case "learn":  return FindObjectOfType<LearnView>(true)?.StepText;
                 case "learnlist": return FindObjectOfType<LearnView>(true)?.ListText;
                 case "predict": return FindObjectOfType<PredictView>(true)?.CardText;
