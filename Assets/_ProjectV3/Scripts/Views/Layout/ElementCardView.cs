@@ -86,7 +86,7 @@ namespace ChemLabSimV3.Views.Layout
             badgesText = Text(heading, "Badges", 15f, LabTheme.TextColor);
             lookText = Text(heading, "Look", 15f, LabTheme.TextColor);
             originText = Text(heading, "Origin", 14f, LabTheme.MutedText);
-            // Fixed heights: heights measured from the text changed with the element shown before.
+            // Fixed heights, so the lines stay in place from one element to the next.
             OneLine(nameText, 34f);
             OneLine(badgesText, 22f);
             OneLine(lookText, 22f);
@@ -123,7 +123,7 @@ namespace ChemLabSimV3.Views.Layout
             sr.anchoredPosition = new Vector2(18f, 20f);
             sr.sizeDelta = new Vector2(120f, 18f);
             nextOrbital = AddButton(stage, "NextOrbital", LabTheme.ControlColor, NextOrbital, out var nextLabel);
-            ArabicText.Set(nextLabel, "المدار التالي");
+            SetArabic(nextLabel, "المدار التالي");
             var nr = (RectTransform)nextOrbital.transform;
             nr.anchorMin = nr.anchorMax = nr.pivot = new Vector2(1f, 0f);
             nr.anchoredPosition = new Vector2(-8f, 8f);
@@ -193,7 +193,7 @@ namespace ChemLabSimV3.Views.Layout
         private void Put(TextMeshProUGUI label, string text)
         {
             CardText += text + "\n";
-            ArabicText.Set(label, text);
+            SetArabic(label, text);
         }
 
         // ── Sample ─────────────────────────────────────────────────────
@@ -235,7 +235,7 @@ namespace ChemLabSimV3.Views.Layout
             LabelLamp();
         }
 
-        private void LabelLamp() => ArabicText.Set(lampLabel, glowTarget > 0f ? $"إطفاء المصباح ({card.lampAr})" : "تشغيل مصباح التفريغ");
+        private void LabelLamp() => SetArabic(lampLabel, glowTarget > 0f ? $"إطفاء المصباح ({card.lampAr})" : "تشغيل مصباح التفريغ");
 
         // ── Orbitals ───────────────────────────────────────────────────
 
@@ -248,7 +248,7 @@ namespace ChemLabSimV3.Views.Layout
             subshellGrid.gameObject.SetActive(shells.Count > 0);
             if (shells.Count == 0) return;
             var whole = AddButton(subshellGrid, "Subshell_atom", LabTheme.ControlColor, ShowWholeAtom, out var label);
-            ArabicText.Set(label, "الذرة");
+            SetArabic(label, "الذرة");
             wholeAtomButton = whole.GetComponent<Image>();
             foreach (var s in shells)
             {
@@ -285,7 +285,7 @@ namespace ChemLabSimV3.Views.Layout
         private void Describe(string name, string text)
         {
             OrbitalShown = name;
-            ArabicText.Set(orbitalText, text);
+            SetArabic(orbitalText, text);
             scaleText.text = cloud.ScaleBarPm.ToString("0.##", CultureInfo.InvariantCulture) + " pm";
             wholeAtomButton.color = name == "atom" ? LabTheme.Accent : LabTheme.ControlColor;
             foreach (var b in subshellButtons)
@@ -298,7 +298,7 @@ namespace ChemLabSimV3.Views.Layout
             OrbitalShown = string.Empty;
             scaleText.text = string.Empty;
             nextOrbital.gameObject.SetActive(false);
-            ArabicText.Set(orbitalText, "التوزيع الإلكتروني غير متاح لهذا العنصر.");
+            SetArabic(orbitalText, "التوزيع الإلكتروني غير متاح لهذا العنصر.");
         }
 
         // ── Animation ──────────────────────────────────────────────────
@@ -419,12 +419,19 @@ namespace ChemLabSimV3.Views.Layout
             t.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
         }
 
+        /// <summary>Arabic text in one complete font, so every line has the same height and letter style.</summary>
+        private static void SetArabic(TMP_Text label, string text)
+        {
+            if (SymbolFontFallback.Font != null && label.font != SymbolFontFallback.Font) label.font = SymbolFontFallback.Font;
+            ArabicText.Set(label, text);
+        }
+
         private static void Heading(RectTransform parent, string name, string text)
         {
             var t = Text(parent, name, 17f, LabTheme.TitleColor);
             t.fontStyle = FontStyles.Bold;
             t.margin = new Vector4(0f, 8f, 0f, 0f);
-            ArabicText.Set(t, text);
+            SetArabic(t, text);
         }
 
         private static Button AddButton(RectTransform parent, string name, Color colour, UnityEngine.Events.UnityAction onClick, out TextMeshProUGUI label)
