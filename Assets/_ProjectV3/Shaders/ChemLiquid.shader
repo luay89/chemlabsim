@@ -217,7 +217,7 @@ Shader "ChemLabSim/Liquid"
                 return saturate(max(head, jet));
             }
 
-            // Average share of the poured liquid along the view ray inside the beaker (0 old … 1 new).
+            // How much of the poured liquid shows along the view ray inside the beaker (0 old … 1 new).
             float MixAlongRay(float3 posWS, float3 dir, float surfaceY)
             {
                 float2 o = posWS.xz - _Container.xy;
@@ -237,7 +237,8 @@ Shader "ChemLabSim/Liquid"
                 float sum = 0;
                 [loop] for (int i = 0; i < MIX_STEPS; i++)
                     sum += MixCloud(posWS + dir * (stepLen * (i + 0.5)), surfaceY);
-                return sum / MIX_STEPS;
+                // Light is absorbed along the ray, so even a thin plume shows (Beer–Lambert).
+                return 1.0 - exp(-5.0 * sum / MIX_STEPS);
             }
 
             Varyings vert(Attributes IN)
@@ -277,16 +278,18 @@ Shader "ChemLabSim/Liquid"
                 half edge = max(0.001h, _BandSoftness);
                 // Each band is whole up to its top and gives way to the next over a short edge.
                 half solidMask = (1.0h - smoothstep(solidTop, solidTop + edge, yNorm)) * step(0.002h, _SolidHeight);
-                half liquidMask = (1.0h - solidMask) * (1.0h - smoothstep(liquidTop, liquidTop + edge, yNorm));
+                half liquidMask = (1.0h - solidMask)
+                                * (1.0h - _FoamAmount * smoothstep(liquidTop, liquidTop + edge, yNorm));   // no foam: liquid to the top
                 half foamMask = saturate(1.0h - solidMask - liquidMask);
 
                 // Smooth top fade instead of hard discard.
                 half coverage = 1.0h - smoothstep(foamTop - edge, foamTop + edge, yNorm);
+                coverage = lerp(1.0h, coverage, _FoamAmount);   // a calm surface ends where the mesh ends
 
                 // --- Bottom solid band (rough + opaque + settles) ---
                 half solidNoise = SimpleNoise(IN.uv * 22.0 + float2(time * _SolidAnimSpeed * 0.3, time * _SolidAnimSpeed * 0.1));
                 half4 solidCol = _SolidColor;
-                solidCol.rgb *= lerp(0.75h, 1.2h, solidNoise);
+                solidCol.rgb *= lerp(0.88h, 1.08h, solidNoise);
                 solidCol.a = saturate(_SolidColor.a + 0.15h);
 
                 // --- Middle liquid band (smooth + refractive-ish) ---
@@ -298,7 +301,7 @@ Shader "ChemLabSim/Liquid"
                     // The far wall only needs the average colour; the near wall looks into the cloud.
                     float cloud = isFront
                         ? MixAlongRay(IN.positionWS, -normalize(IN.viewDirWS), surfaceY) : 0.0;
-                    mixed = saturate(_MixUniformity + (1.0h - _MixUniformity) * saturate(cloud * 1.8));
+                    mixed = saturate(_MixUniformity + (1.0h - _MixUniformity) * cloud);
                     liquidCol = lerp(_LiquidColor, _MixColor, mixed);
                 }
                 half distToLiquidSurface = max(0.0h, liquidTop - yNorm);
