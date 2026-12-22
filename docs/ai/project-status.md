@@ -373,7 +373,8 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
 - `ChemLabSim/Flame` shader, kept in player builds by `Resources/RuntimeShaders/BenchFlame.mat`.
 - Tests: `BurnModelTests` (30 cases). `ScreenshotTour` has a `BurnTour`.
 - Verified in Unity 2022.3.62f3 at edeee997 (separate worktree): EditMode 425/425, Linux build OK, `ChemLabSim/Flame` compiles, tour 165 checks passed and 1 failed (the tour read the pool width after 14 simulated seconds of burning; it now reads it before lighting).
-- Second Unity check at 0e9302e2: EditMode 425/425, tour 166 passed and 1 failed (expected pool width 3.8 cm, the model gives 3.9; tour corrected), no exceptions on desktop or phone layout. Afterwards: the camera steps back on narrow screens so the ruler stays clear of the panel, hexane's smoke is lighter, the ethanol tip is yellower. **Android build not run.**
+- Second Unity check at 0e9302e2: EditMode 425/425, tour 166 passed and 1 failed (expected pool width 3.8 cm, the model gives 3.9; tour corrected), no exceptions on desktop or phone layout. Afterwards: the camera steps back on narrow screens so the ruler stays clear of the panel, hexane's smoke is lighter, the ethanol tip is yellower. Third Unity check at c3d352c1: EditMode 425/425, tour 167/167 on desktop and on the 16:9 phone layout, no exceptions. **Android build not run.**
+- Open cosmetic points: in the phone layout the HINT bar covers the feet of the stand and the burn text needs scrolling.
 - The tour saves like a normal play. Run it with `XDG_CONFIG_HOME` set to an empty folder, or it changes the player's real progress.
 - When a verification worktree starts from a copied `Library`, delete `Library/ilpp.pid` first: Unity stops the process it names, which belongs to the original editor.
 
