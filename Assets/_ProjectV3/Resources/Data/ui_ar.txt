@@ -640,7 +640,7 @@ The reagents or the volume changed.	تغيّرت المواد أو الحجم.
 Press Set up to start a new titration.	اضغط «تجهيز» لتبدأ معايرة جديدة.
 The beaker was used for a mix.	استُعملت الكأس في خلط.
 Press Set up to titrate again.	اضغط «تجهيز» للمعايرة من جديد.
-Model: complete reaction at 25 °C, ideal solution, volumes additive, {0}	النموذج: تفاعل كامل عند 25 °C، محلول مثالي، الحجوم تُجمع، {0}
+Model: complete reaction at 25 °C, ideal solution, volumes additive, {0}	النموذج: تفاعل كامل عند 25 °C، محلول مثالي، الحجوم تُجمع،\n{0}
 y axis pH 0–14, dashed line = equivalence volume.	المحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
 Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance.	الحمض الضعيف (CH3COOH، Ka = 1.75 × 10⁻⁵) محلول بدقة من توازن الشحنة.
 Weak bases (NH3) and H2SO4 are not modelled.	القواعد الضعيفة (NH3) و H2SO4 غير محسوبة.
@@ -1044,7 +1044,8 @@ added	مضاف
 {0} milligrams per liter	{0} مليغرام لكل لتر
 GHS symbols	رموز الخطر
 n/a	لا ينطبق
-Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	Kw = 1.0 × 10⁻¹⁴\nالمحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
+electrolysis needs DC power	التحليل الكهربائي يحتاج إلى تيار مستمر
+ions are discharged at the electrodes	تتفرّغ شحنات الأيونات عند الأقطاب
 Danger	خطر
 Warning	تحذير
 Hazard statements of each classified form (Annex VI note markers omitted).	عبارات الخطر لكل شكل مصنَّف (دون رموز ملاحظات الملحق السادس).

@@ -758,7 +758,6 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 framing.Foot = beakerRoot;
                 framing.FootPoint = new Vector3(0f, 0f, -OuterRadius);
-                framing.HeadPoint = new Vector3(0f, Height, OuterRadius);
             }
             LabAtmosphere.SetUp(Camera.main, transform, UnityEngine.Application.isMobilePlatform);
         }
@@ -1342,6 +1341,7 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 float tag = Mathf.Max(cards.ShareOfHeight(labelA), cards.ShareOfHeight(labelB));
                 framing.FootRoom = tag > 0f ? tag + 0.03f : 0f;
+                framing.HeadPoint = titrationShown ? LabTestRigs.BuretteTop : new Vector3(0f, Height, OuterRadius);
                 cards.Shown = !framing.FixedZoom;   // the burn bench has cards of its own
                 labelA.Covered = LabScreenLayout.HintOverTags;
                 labelB.Covered = LabScreenLayout.HintOverTags || pourFlask != null && pourFlask.Busy;   // its tag would cross the readings

@@ -232,6 +232,11 @@ namespace ChemLabSimV3.Data
             if (exact.TryGetValue(Key(core) + ".", out found)) { arabic = before + found.TrimEnd('.') + after; return true; }
             if (loose.TryGetValue(Key(core), out found)) { arabic = before + found + after; return true; }
             if (depth > MaxDepth) return false;
+            if (core.Length > 2 && core[0] == ':' && Known(core.Substring(1), depth + 1, out found))   // behind a bold name
+            {
+                arabic = before + ":" + found + after;
+                return true;
+            }
             if (core.Length > 2 && core[0] == '(' && core.IndexOf(')') == core.Length - 1 && Known(core.Substring(1, core.Length - 2), depth + 1, out found))
             {
                 arabic = before + "(" + found + ")" + after;

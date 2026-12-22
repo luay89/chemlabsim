@@ -24,10 +24,10 @@ namespace ChemLabSimV3.Views.Bench3D
         public Transform Foot { get; set; }
         public Vector3 FootPoint { get; set; }
         public float FootRoom { get; set; }
-        /// <summary>The far rim of the beaker, which stays below the headline.</summary>
+        /// <summary>The highest point: the far rim of the beaker, or the burette in a titration. It stays below the headline.</summary>
         public Vector3 HeadPoint { get; set; }
 
-        private const float SmallestFit = 0.72f, HeadGap = 0.015f, ChangePerSecond = 0.35f;
+        private const float SmallestFit = 0.62f, HeadGap = 0.03f, ChangePerSecond = 0.35f;
         private float fit = 1f, shift;
         private Camera cam;
 
