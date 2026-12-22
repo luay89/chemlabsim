@@ -66,7 +66,11 @@ namespace ChemLabSimV3.Views.Bench3D
         }
 
         private void OnEnable() => EventBus.Subscribe<BurnUpdatedEvent>(OnBurn);
-        private void OnDisable() => EventBus.Unsubscribe<BurnUpdatedEvent>(OnBurn);
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<BurnUpdatedEvent>(OnBurn);
+            Layout.LabScreenLayout.HintOff = false;
+        }
 
         private void OnBurn(BurnUpdatedEvent e)
         {
@@ -228,6 +232,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private void SetOpen(bool value)
         {
             open = value;
+            Layout.LabScreenLayout.HintOff = open;
             var cam = Camera.main;
             if (cam != null) BenchFraming.Of(cam).FixedZoom = open;   // this bench sets its own distance
             if (open)

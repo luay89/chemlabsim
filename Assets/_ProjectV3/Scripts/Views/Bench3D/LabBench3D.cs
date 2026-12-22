@@ -333,8 +333,8 @@ namespace ChemLabSimV3.Views.Bench3D
             var table = GameObject.CreatePrimitive(PrimitiveType.Cube);
             table.name = "BenchTop";
             table.transform.SetParent(transform, false);
-            table.transform.localScale = new Vector3(8f, 0.1f, 4f);
-            table.transform.position = new Vector3(0f, -0.05f - HotPlate.Height, 1f);   // the beaker stands on the hot plate
+            table.transform.localScale = new Vector3(12f, 0.1f, 10f);   // reaches behind the camera, so its front edge never shows
+            table.transform.position = new Vector3(0f, -0.05f - HotPlate.Height, -2f);   // the beaker stands on the hot plate
             // Epoxy-resin lab bench: charcoal, satin — a step lighter than the wall so the bench reads.
             table.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.085f, 0.09f, 0.10f), 0.6f);
             Destroy(table.GetComponent<Collider>());

@@ -58,6 +58,8 @@ namespace ChemLabSimV3.Views.Layout
         public static float FreeTop { get; private set; } = 1f;
         /// <summary>Lower edge of the headline (0…1 of the screen); the beaker stays below it.</summary>
         public static float HeadlineEdge { get; private set; } = 1f;
+        /// <summary>The hint speaks of the beaker; another bench that needs its place turns it off.</summary>
+        public static bool HintOff { get; set; }
         /// <summary>On a phone the hint lies over the reagent tags for a few seconds.</summary>
         public static bool HintOverTags { get; private set; }
 
@@ -456,7 +458,7 @@ namespace ChemLabSimV3.Views.Layout
         // On a phone the hint only has room beside the open controls, which is where it is needed.
         // There it covers the foot of the beaker, so it leaves again a few seconds after it was written.
         private const float PhoneHintSeconds = 5f;
-        private bool HintVisible => !fullView && !(materialPicker != null && materialPicker.IsOpen)
+        private bool HintVisible => !fullView && !HintOff && !(materialPicker != null && materialPicker.IsOpen)
                                     && (!Metrics.Phone || leftOpen && Time.unscaledTime < hintUntil);
         private float hintUntil;
         private bool hintShown, pickerShown;
