@@ -81,6 +81,38 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(BoilingModel.OfMixture(new List<BoilingPoint>()).Known, Is.False);
         }
 
+        private static BoilingPoint Bp(string formula, MatterState state, double ml, double density)
+        {
+            var bp = BoilingModel.Of(formula, state, new ChemicalMaterial { formula = formula, densityGPerMl = (float)density }, Water());
+            bp.Moles = BoilingModel.MolesIn(bp, ml);
+            return bp;
+        }
+
+        [Test]
+        public void MethanolWithALittleWater_BoilsSlightlyAboveMethanol()
+        {
+            var bp = BoilingModel.OfMixture(new[] { Bp("CH3OH", MatterState.Liquid, 40, 0.791), Bp("H2O", MatterState.Aqueous, 5, 1) });
+            // Mole fraction of methanol 0.78: measured about 69 °C.
+            Assert.That(bp.Celsius, Is.EqualTo(69).Within(2.5));
+            Assert.That(bp.Basis, Does.Contain("estimated"));
+        }
+
+        [Test]
+        public void BenzeneAndWater_BoilBelowBoth()
+        {
+            var bp = BoilingModel.OfMixture(new[] { Bp("C6H6", MatterState.Liquid, 20, 0.877), Bp("H2O", MatterState.Aqueous, 20, 1) });
+            Assert.That(bp.Celsius, Is.EqualTo(69.3).Within(2.5));   // measured heteroazeotrope: 69.3 °C
+        }
+
+        [Test]
+        public void LiquidTemperature_StopsAtTheBoilingPoint()
+        {
+            var water = Bp("NaCl", MatterState.Aqueous);
+            Assert.That(BoilingModel.LiquidTemperatureC(water, 120), Is.EqualTo(99.97).Within(0.01));
+            Assert.That(BoilingModel.LiquidTemperatureC(water, 60), Is.EqualTo(60));
+            Assert.That(BoilingModel.LiquidTemperatureC(BoilingPoint.Unknown("x"), 300), Is.EqualTo(300));
+        }
+
         [Test]
         public void SeventyDegrees_BoilsMethanolButNotWater()
         {
@@ -95,10 +127,13 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
         [Test]
         public void VapourPressure_FollowsClausiusClapeyron()
         {
-            Assert.That(BoilingModel.VapourFraction(99.97, 99.97), Is.EqualTo(1));
-            // Measured for water: 0.47 atm at 80 °C, 0.031 atm at 25 °C; Trouton's rule is a little high.
-            Assert.That(BoilingModel.VapourFraction(80, 99.97), Is.EqualTo(0.47).Within(0.1));
-            Assert.That(BoilingModel.VapourFraction(25, 99.97), Is.EqualTo(0.031).Within(0.05));
+            var water = Bp("NaCl", MatterState.Aqueous);
+            Assert.That(BoilingModel.VapourFraction(water.Celsius, water), Is.EqualTo(1));
+            // Measured for water: 0.467 atm at 80 °C, 0.031 atm at 25 °C.
+            Assert.That(BoilingModel.VapourFraction(80, water), Is.EqualTo(0.467).Within(0.02));
+            Assert.That(BoilingModel.VapourFraction(25, water), Is.EqualTo(0.031).Within(0.01));
+            // Methanol has no latent heat in the data (Trouton's rule): measured 0.167 atm at 25 °C.
+            Assert.That(BoilingModel.VapourFraction(25, Bp("CH3OH", MatterState.Liquid)), Is.EqualTo(0.167).Within(0.1));
         }
 
         [Test]

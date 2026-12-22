@@ -136,7 +136,7 @@ namespace ChemLabSimV3.Views.Bench3D
             float head = Mathf.Min(FallSeconds, Time.time - startedAt);
             float tail = flowing ? 0f : Time.time - stoppedAt;
             Landing = Time.time - startedAt >= FallSeconds && tail < FallSeconds;
-            if (tail >= head)
+            if (!flowing && tail >= head)   // on the first frame both are 0: nothing has fallen yet
             {
                 Landing = false;
                 Show(false);

@@ -60,9 +60,9 @@ namespace ChemLabSimV3.DebugTools
             // Lead chloride is slightly soluble: Ksp keeps part of it in solution (common ion: exact amounts, 50 mL).
             "lead_chloride|Pb(NO3)2|NaCl|Neutral|25|0.6|0.5|0|0|25|25|precc~stays dissolved (from Ksp)",
             // Same hot plate setting, different liquids: methanol (64.7 °C) boils, water does not.
-            "methanol_70C|CH3OH|H2O|Neutral|70|0.2|0|0|0|40|5||boil=CH3OH boiling",
+            "methanol_75C|CH3OH|H2O|Neutral|75|0.2|0|0|0|40|5||boil=CH3OH boiling",
             "water_70C|H2O|NaCl|Neutral|70|0.2|0|0|0|40|||boil=H2O not boiling",
-            "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling",
+            "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling;tv=100.0 °C",
             "zinc_acid|Zn|HCl|Acidic|25|0.6|0.6|0",
             "vinegar_soda|CH3COOH|NaHCO3|Acidic|25|0.6|0.5|0",
             "iron_copper|Fe|CuSO4|Neutral|25|0.6|0.6|0",

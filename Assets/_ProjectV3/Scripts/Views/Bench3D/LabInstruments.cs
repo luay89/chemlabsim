@@ -31,6 +31,10 @@ namespace ChemLabSimV3.Views.Bench3D
 
         // Thermometer state
         private float setPointC = 25f;
+        /// <summary>Boiling point of the liquid in the beaker, set by the bench: the liquid gets no hotter.</summary>
+        public BoilingPoint BoilingPoint { get; set; }
+        /// <summary>There is liquid in the beaker for the probe to measure.</summary>
+        public bool InLiquid { get; set; }
         private float simulatedC = float.NaN;
         private TemperatureBasis basis = TemperatureBasis.SetPoint;
         private bool reactionVisible;
@@ -261,10 +265,13 @@ namespace ChemLabSimV3.Views.Bench3D
             bool showCalc = !double.IsNaN(rise);
             bool showSim = !showCalc && !titrating && reactionVisible && basis != TemperatureBasis.SetPoint && !float.IsNaN(simulatedC);
             float target = showCalc ? setPointC + (float)rise : showSim ? simulatedC : setPointC;
+            bool boils = InLiquid && BoilingPoint.Known && target > BoilingPoint.Celsius + 0.05;
+            if (boils) target = (float)BoilingModel.LiquidTemperatureC(BoilingPoint, target);
             shownC = Mathf.Lerp(shownC, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f / ProbeResponseSeconds));
             tempCard.Value.text = $"{shownC:0.0} °C";
             var calcBasis = titrating ? TemperatureBasis.Calculated : calculatedBasis;
             tempCard.Caption.text = Thermometry.Label(showCalc ? calcBasis : showSim ? basis : TemperatureBasis.SetPoint);
+            if (boils) tempCard.Caption.text = "boiling: the liquid stays at its boiling point";
             UpdatePh();
         }
 

@@ -104,7 +104,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
         /// <summary>
         /// Top of a settled layer: an uneven surface of mean height 1 (scaled on Y to the layer's
-        /// thickness), a little deeper towards the middle.
+        /// thickness), a little deeper towards the middle. The shading of the bumps is baked into the
+        /// vertex colours, so an unlit material gives it the same brightness as the layer on the glass.
         /// </summary>
         public static Mesh SedimentTop(float radius, int segments)
         {
@@ -119,6 +120,13 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             var mesh = Build("SedimentTop", v, n, uv, t);
             mesh.RecalculateNormals();
+            var shade = new List<Color>();
+            foreach (var normal in mesh.normals)
+            {
+                float light = Mathf.Clamp(0.92f + 0.10f * (normal.y - 0.7f) - 0.10f * normal.x + 0.06f * normal.z, 0.75f, 1f);
+                shade.Add(new Color(light, light, light, 1f));
+            }
+            mesh.SetColors(shade);
             return mesh;
         }
 

@@ -368,11 +368,13 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
 Every effect reads one engine model; the bench only draws it.
 
 - `MixingModel` → the poured colour spreads as a cloud (`ChemLiquid.shader`, short ray march while the liquid is uneven); speed from stirring and from the viscosity of water at the liquid's temperature.
-- `BoilingModel` → boiling at the boiling point of the liquid in the beaker (methanol 64.7 °C, acetone 56.1 °C, solutions as water), small bubbles before it, vapour from Clausius–Clapeyron with Trouton's rule; the level drops on a plate hotter than the boiling point (latent heat, time ×20). No data → no boiling is shown. Mixtures of different liquids use the highest boiling point (stated in `Basis`).
+- `BoilingModel` → boiling at the boiling point of the liquid in the beaker (methanol 64.7 °C, acetone 56.1 °C, solutions as water), small bubbles before it, vapour from Clausius–Clapeyron; the level drops on a plate hotter than the boiling point (latent heat, time ×20). No data → no boiling is shown. The boiling point of a mixture is estimated from the vapour pressures (Raoult; separate phases for benzene or bromine with water). The liquid and the thermometer stop at the boiling point; the plate setting only makes it boil harder.
 - `PrecipitateModel` → solid = theoretical yield − what K_sp keeps dissolved (common-ion effect included; UW–Madison table); below K_sp no solid forms and the card says so. The liquid clears from the top while the layer grows; four habits (metal, crystalline, curdy, gelatinous) with illustrative settling times and layer densities.
 - `PourStream` → continuous stream on a free-fall path with splash and ripples; the level follows the volume that has arrived.
-- Tests: `VesselVisualModelTests` (20). New tour steps: `lead_chloride`, `methanol_70C`, `water_70C`, `water_120C`; new check keys `prec`, `precc`, `boil`.
-- Checked outside Unity only so far: the 20 model tests pass on .NET 8, the bench scripts compile against Unity 2021.1 reference assemblies, and the liquid shader was compiled and rendered in WebGL. EditMode suite, player build and tour in Unity 2022.3: pending.
+- A solid reactant is used up gradually and its excess stays on the bottom.
+- Tests: `VesselVisualModelTests` (23). New tour steps: `lead_chloride`, `methanol_75C`, `water_70C`, `water_120C`; new check keys `prec`, `precc`, `boil`.
+- First run in Unity 2022.3 (commit bb1c8e3a): EditMode 415/415, Linux build OK, tour 148 passed / 3 failed (`predict_result`, probably timing: the speed had changed to 3× during the run), 0 exceptions. It showed that the stream was never visible, the layer looked hollow, steam drifted through the glass and boiling water read 119 °C. Each has a code change since; none is confirmed in Unity yet (second run pending).
+- The tour writes to the player's normal save (`~/.config/unity3d/ChemLabSim`). Run it with a temporary `HOME`/`XDG_CONFIG_HOME`.
 - Known limits: the Result tab shows the theoretical yield, the precipitate card what is really solid; pour rate is not adjustable; no burner flame.
 
 ## Factual Constraints For Future Tasks
