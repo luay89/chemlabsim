@@ -194,7 +194,7 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             {
                 EmissionSpectrum.LinearRgb(nm, out double r, out double g, out double b);
                 Assert.That(r, Is.EqualTo(1).Within(1e-9), nm + " nm");
-                Assert.That(System.Math.Max(g, b), Is.LessThan(0.12), nm + " nm");
+                Assert.That(System.Math.Max(g, b), Is.LessThan(0.03), nm + " nm");
             }
         }
 

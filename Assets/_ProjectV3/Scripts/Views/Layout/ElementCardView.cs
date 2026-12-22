@@ -86,6 +86,11 @@ namespace ChemLabSimV3.Views.Layout
             badgesText = Text(heading, "Badges", 15f, LabTheme.TextColor);
             lookText = Text(heading, "Look", 15f, LabTheme.TextColor);
             originText = Text(heading, "Origin", 14f, LabTheme.MutedText);
+            // Fixed heights: heights measured from the text changed with the element shown before.
+            OneLine(nameText, 34f);
+            OneLine(badgesText, 22f);
+            OneLine(lookText, 22f);
+            originText.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;   // may wrap once
             var spacer = new GameObject("Spacer", typeof(RectTransform));
             spacer.transform.SetParent(heading, false);
             spacer.AddComponent<LayoutElement>().flexibleHeight = 1f;
@@ -402,6 +407,16 @@ namespace ChemLabSimV3.Views.Layout
             var t = UiKit.Text(parent, name, size, colour);
             t.alignment = arabic ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
             return t;
+        }
+
+        /// <summary>One line of a fixed height; a text too long for it shrinks to fit.</summary>
+        private static void OneLine(TextMeshProUGUI t, float height)
+        {
+            t.enableWordWrapping = false;
+            t.enableAutoSizing = true;
+            t.fontSizeMax = t.fontSize;
+            t.fontSizeMin = 9f;
+            t.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
         }
 
         private static void Heading(RectTransform parent, string name, string text)

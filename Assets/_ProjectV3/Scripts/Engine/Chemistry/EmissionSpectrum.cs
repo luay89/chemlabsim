@@ -51,8 +51,9 @@ namespace ChemLabSimV3.Engine.Chemistry
             r = 3.2406 * x - 1.5372 * y - 0.4986 * z;
             g = -0.9689 * x + 1.8758 * y + 0.0415 * z;
             b = 0.0557 * x - 0.2040 * y + 1.0570 * z;
-            double low = Math.Min(r, Math.Min(g, b));
-            if (low < 0) { r -= low; g -= low; b -= low; }      // add white until every channel is displayable
+            r = Math.Max(0, r);      // what the screen cannot show is cut off; adding white instead
+            g = Math.Max(0, g);      // would tint deep red with blue
+            b = Math.Max(0, b);
             double high = Math.Max(r, Math.Max(g, b));
             if (high > 0) { r /= high; g /= high; b /= high; }
         }
