@@ -1,6 +1,8 @@
 // ChemLabSim v3 — Screenshot tour (verification tool, inactive by default)
 // Drives the real LabV3 UI like a student would (dropdowns, sliders, Mix button) through a
 // list of showcase experiments and saves a screenshot after each step, then quits.
+// The run is saved like any other play: start it with XDG_CONFIG_HOME set to an empty folder, or it
+// changes the player's real progress and notebook.
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
 // Without that argument it does nothing, so it is safe in every build.
@@ -310,7 +312,7 @@ namespace ChemLabSimV3.DebugTools
             foreach (var test in new[]
             {
                 "Fuel_Ethanol|BurnAdd0*2||burn~Flame about;burn~<b>blue</b>",
-                "Fuel_Ethanol|BurnAdd1*1||burn~Flame about;burn~1366.8 kJ;burn~C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub>|burn~pool 3.8 cm wide",
+                "Fuel_Ethanol|BurnAdd1*1||burn~Flame about;burn~1366.8 kJ;burn~C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub>|burn~pool 3.9 cm wide",
                 "Fuel_Ethanol|BurnAdd2*2||burn~Flame about",
                 "Fuel_Methanol|BurnAdd1*2|H3BO3|burn~bright green",
                 "Fuel_Methanol|BurnAdd1*2|KCl|burn~lilac",

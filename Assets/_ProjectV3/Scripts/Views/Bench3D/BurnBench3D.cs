@@ -29,6 +29,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float QuadPoolShare = 0.62f;   // pool width / quad width in the flame shader
         private const float QuadHeadroom = 1.15f;    // the shader's flame ends below the quad's top
         private const float RulerCm = 35f;
+        private const float RulerRightEdge = 1.02f;   // with its numbers
         private const float MinViewHeight = 2.3f;    // smallest height in the picture; keeps the ruler clear of the panels
         private static readonly Vector3 StationPosition = new Vector3(-30f, 0f, 0f);
 
@@ -43,6 +44,8 @@ namespace ChemLabSimV3.Views.Bench3D
         private float flameHeight, flameWidth, strength;   // eased towards the state, scene units
         private float clock, viewHeight = MinViewHeight;
         private bool open;
+        private RectTransform infoColumn;
+        private readonly Vector3[] corners = new Vector3[4];
         private Vector3 returnPosition, lastSetPosition;
         private Quaternion returnRotation, lastSetRotation;
 
@@ -132,7 +135,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             tile = new GameObject("CeramicTile");
             tile.transform.SetParent(root, false);
-            Box(tile.transform, "Tile", new Vector3(0f, TileTop * 0.5f, 0f), new Vector3(1.1f, TileTop, 1.1f), Bench3DMeshes.Lit(new Color(0.34f, 0.33f, 0.31f), 0.2f));
+            Box(tile.transform, "Tile", new Vector3(0f, TileTop * 0.5f, 0f), new Vector3(1.1f, TileTop, 1.1f), Bench3DMeshes.Lit(new Color(0.46f, 0.45f, 0.42f), 0.2f));
             heapMat = Bench3DMeshes.Lit(Color.grey, 0.45f, 0.4f);
             var h = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Strip(h, "Sample", tile.transform, heapMat);
@@ -163,7 +166,7 @@ namespace ChemLabSimV3.Views.Bench3D
             shape.angle = 55f;
 
             whiteSmoke = Smoke(root, "WhiteSmoke", soft, new Color(0.88f, 0.89f, 0.92f, 0.20f));
-            soot = Smoke(root, "SootSmoke", soft, new Color(0.20f, 0.19f, 0.18f, 0.34f));
+            soot = Smoke(root, "SootSmoke", soft, new Color(0.46f, 0.43f, 0.40f, 0.42f));
         }
 
         private static ParticleSystem Smoke(Transform root, string name, Texture2D soft, Color colour)
@@ -313,7 +316,7 @@ namespace ChemLabSimV3.Views.Bench3D
             DrawFlame(fuel, flicker);
             Emit(sparks, lit && fuel.Sparks ? (fuel.Formula == "Fe" ? 160f : 50f) : 0f);
             Emit(whiteSmoke, lit && fuel.WhiteSmoke ? 14f : 0f);
-            Emit(soot, lit && fuel.IsLiquid && fuel.Soot > 0.8 ? 12f : 0f);
+            Emit(soot, lit && fuel.IsLiquid && fuel.Soot > 0.8 ? 20f : 0f);
         }
 
         private void DrawFlame(BurnFuel fuel, float flicker)
@@ -374,7 +377,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
 
             // Keep the whole flame in the picture; move slowly so that growing and shrinking still show.
-            float wanted = Mathf.Max(MinViewHeight, flameHeight + 0.9f);
+            float wanted = Mathf.Max(MinHeightInView(cam), flameHeight + 0.9f);
             viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 1.5f));
             float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var target = station.transform.position + Vector3.up * (viewHeight * 0.5f - 0.25f);
@@ -389,6 +392,21 @@ namespace ChemLabSimV3.Views.Bench3D
             if (facing.sqrMagnitude > 1e-4f) flameQuad.rotation = Quaternion.LookRotation(-facing);
             pane.transform.localPosition = new Vector3(0f, viewHeight * 0.45f, -0.75f);
             pane.transform.localScale = new Vector3(1.15f, viewHeight * 0.78f, 1f);
+        }
+
+        /// <summary>Smallest view height that keeps the ruler's numbers left of the info column (narrow screens).</summary>
+        private float MinHeightInView(Camera cam)
+        {
+            if (infoColumn == null)
+            {
+                var go = GameObject.Find("InfoColumn");
+                if (go == null) return MinViewHeight;
+                infoColumn = (RectTransform)go.transform;
+            }
+            infoColumn.GetWorldCorners(corners);   // overlay canvas: screen pixels
+            float freeShare = corners[0].x / Mathf.Max(1, Screen.width) * 2f - 1f;   // of the right half of the picture
+            if (freeShare < 0.1f) return MinViewHeight;
+            return Mathf.Clamp(2f * RulerRightEdge / (cam.aspect * freeShare), MinViewHeight, 4f);
         }
 
         // ── Helpers ────────────────────────────────────────────────────

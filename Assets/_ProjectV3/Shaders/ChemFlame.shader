@@ -103,10 +103,10 @@ Shader "ChemLabSim/Flame"
                 float3 clean = _CleanColor.rgb * sheet * (0.55 + 0.55 * base);
 
                 // Little soot glows only near the tip; a lot fills the flame from just above the base.
-                float sootStart = lerp(0.60, 0.04, saturate(_Soot * 2.0));
-                float sootZone = smoothstep(sootStart, sootStart + 0.34, y);
+                float sootStart = lerp(0.85, 0.04, saturate(_Soot * 2.0));
+                float sootZone = smoothstep(sootStart, sootStart + lerp(0.08, 0.34, saturate(_Soot * 2.0)), y);
                 float glow = body * sootZone * (0.75 + 0.5 * n);
-                float3 soot = _SootColor.rgb * glow * (0.25 + 1.35 * _Soot) * step(0.001, _Soot);
+                float3 soot = _SootColor.rgb * glow * (0.60 + 1.00 * _Soot) * step(0.001, _Soot);
 
                 float inner = lerp(sheet, body, 0.55) * smoothstep(-0.05, 0.22, y) * (0.85 + 0.5 * n);
                 float hot = smoothstep(0.35, 0.95, d) * (1.0 - 0.6 * y);   // the core burns out towards white
