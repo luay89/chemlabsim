@@ -8,6 +8,9 @@ Last reviewed: `2026-12-22`
 - `NumberField`: temperature, electrolysis current (0-10 A) and amounts are typed; Arabic digits are accepted. `ElectrolysisModel` turns current and time into amounts with Faraday's law (bench time x60).
 - Language: Arabic by default, switched with `LanguageButton`, stored in the save. Code and data stay in English; `UiLocalizer` translates each label just before it is drawn, using `ArabicUi` and `Resources/Data/ui_ar.txt`. A new English text needs a line there; the screenshot tour logs `[TourMissing]` for texts without one.
 - Names, observations, conditions and explanations of the 436 reactions are generated in Arabic from their data (`ReactionTextAr`, `ReactionWhyAr`), shorter than the authored English. Quoted source texts in the periodic table stay in English.
+- `BenchFraming` moves and shrinks the bench so that the beaker (or the burette) and the reagent tags fit between the headline and the buttons; `PinnedCards` keeps its cards inside `LabScreenLayout.FreeLeft/FreeRight/FreeBottom/FreeTop`.
+- Checked in Unity 2022.3.62f3 on Linux: 648 of 648 EditMode tests, player build, and the screenshot tour (209 checks) at phone (2400x1080), tablet (2048x1536) and desktop (1920x1080) sizes. Not run on a real phone or tablet; no Android or iOS build was made.
+- Known, cosmetic: in English the category bar, picker and beaker-contents card stay Arabic; on a phone the pH card covers the top of the measuring cylinder.
 
 ## High-Level Summary
 

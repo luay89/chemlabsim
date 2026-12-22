@@ -682,8 +682,8 @@ Reagent A (its amount) in the beaker on the hot plate, starting at the Temperatu
 Works for substances with sourced heat data: water and ethanol.	يعمل للمواد ذات البيانات الحرارية الموثقة: الماء والإيثانول.
 Heater off	أطفئ السخّان
 Reset	إعادة ضبط
-Press Heat to start.	اضغط «سخّن» للبدء.
-Press Heat to start again.	اضغط «سخّن» للبدء من جديد.
+Press Heat to start.	اضغط «الحرارة» للبدء.
+Press Heat to start again.	اضغط «الحرارة» للبدء من جديد.
 Start frozen: no	البدء متجمداً: لا
 Start frozen: yes (0 °C)	البدء متجمداً: نعم (0 °C)
 Simulated time runs {0}× faster than real time.	زمن المحاكاة أسرع {0} مرة من الزمن الحقيقي.
