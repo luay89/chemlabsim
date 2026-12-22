@@ -30968,6 +30968,1020 @@
     "enthalpyKJPerMol": 0.0,
     "enthalpySource": "Hess's law from standard enthalpies of formation at 25 \u00b0C: CODATA Key Values 1989; NBS Tables 1982",
     "enthalpyMissing": ""
+  },
+  {
+    "id": "rxn_432",
+    "name_en": "Citric Acid and Baking Soda",
+    "name_ar": "",
+    "reactionType": "Gas Evolution",
+    "reactants": [
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "NaHCO3",
+        "state": "s",
+        "stoich": 3
+      }
+    ],
+    "products": [
+      {
+        "formula": "Na3C6H5O7",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "H2O",
+        "state": "l",
+        "stoich": 3
+      },
+      {
+        "formula": "CO2",
+        "state": "g",
+        "stoich": 3
+      }
+    ],
+    "producesGas": true,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": false,
+      "gas": true,
+      "temperature_delta": 3,
+      "sound_id": "fizz",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "vigorous",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": false,
+      "precipitate_color": "",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "Brisk fizzing: colorless CO\u2082 gas bubbles out and the solid disappears, leaving a solution of sodium citrate.",
+    "explanation_en": "The acid protonates the carbonate to carbonic acid, which is unstable and breaks down at once into water and carbon dioxide gas (H\u2082CO\u2083 \u2192 H\u2082O + CO\u2082). The salt sodium citrate remains.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C6H8O7(aq), Na3C6H5O7(aq)"
+  },
+  {
+    "id": "rxn_433",
+    "name_en": "Citric Acid and Sodium Carbonate",
+    "name_ar": "",
+    "reactionType": "Gas Evolution",
+    "reactants": [
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "Na2CO3",
+        "state": "s",
+        "stoich": 3
+      }
+    ],
+    "products": [
+      {
+        "formula": "Na3C6H5O7",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "H2O",
+        "state": "l",
+        "stoich": 3
+      },
+      {
+        "formula": "CO2",
+        "state": "g",
+        "stoich": 3
+      }
+    ],
+    "producesGas": true,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": false,
+      "gas": true,
+      "temperature_delta": 3,
+      "sound_id": "fizz",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "vigorous",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": false,
+      "precipitate_color": "",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "Brisk fizzing: colorless CO\u2082 gas bubbles out and the solid disappears, leaving a solution of sodium citrate.",
+    "explanation_en": "The acid protonates the carbonate to carbonic acid, which is unstable and breaks down at once into water and carbon dioxide gas (H\u2082CO\u2083 \u2192 H\u2082O + CO\u2082). The salt sodium citrate remains.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C6H8O7(aq), Na3C6H5O7(aq)"
+  },
+  {
+    "id": "rxn_434",
+    "name_en": "Citric Acid and Calcium Carbonate",
+    "name_ar": "",
+    "reactionType": "Gas Evolution",
+    "reactants": [
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "CaCO3",
+        "state": "s",
+        "stoich": 3
+      }
+    ],
+    "products": [
+      {
+        "formula": "Ca3(C6H5O7)2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "H2O",
+        "state": "l",
+        "stoich": 3
+      },
+      {
+        "formula": "CO2",
+        "state": "g",
+        "stoich": 3
+      }
+    ],
+    "producesGas": true,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": true,
+      "temperature_delta": 2,
+      "sound_id": "fizz",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "mild",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFFFF",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "Steady fizzing: colorless CO\u2082 bubbles leave the solid, and white, sparingly soluble calcium citrate remains.",
+    "explanation_en": "The acid protonates the carbonate; carbonic acid breaks down into water and CO\u2082 gas. Citrate holds the calcium as calcium citrate, which hardly dissolves. This is how lemon juice dulls marble.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C6H8O7(aq), Ca3(C6H5O7)2(s)"
+  },
+  {
+    "id": "rxn_435",
+    "name_en": "Citric Acid and Sodium Hydroxide",
+    "name_ar": "",
+    "reactionType": "Neutralization",
+    "reactants": [
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "NaOH",
+        "state": "aq",
+        "stoich": 3
+      }
+    ],
+    "products": [
+      {
+        "formula": "Na3C6H5O7",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "H2O",
+        "state": "l",
+        "stoich": 3
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": false,
+      "gas": false,
+      "temperature_delta": 12,
+      "sound_id": "mix",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": false,
+      "precipitate_color": "",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "NaOH is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "No visible change: two colorless solutions give a colorless solution of sodium citrate. The mixture warms up.",
+    "explanation_en": "H\u207a from the acid and OH\u207b from the base combine to form water (H\u207a + OH\u207b \u2192 H\u2082O). The remaining ions stay dissolved as sodium citrate. The reaction is exothermic. Citric acid is a weak triprotic acid: it needs three OH\u207b per molecule, and the final solution is slightly basic.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "NaOH is corrosive.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C6H8O7(aq), Na3C6H5O7(aq)"
+  },
+  {
+    "id": "rxn_436",
+    "name_en": "Magnesium and Citric Acid",
+    "name_ar": "",
+    "reactionType": "Gas Evolution",
+    "reactants": [
+      {
+        "formula": "Mg",
+        "state": "s",
+        "stoich": 3
+      },
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 2
+      }
+    ],
+    "products": [
+      {
+        "formula": "Mg3(C6H5O7)2",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "H2",
+        "state": "g",
+        "stoich": 3
+      }
+    ],
+    "producesGas": true,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": false,
+      "gas": true,
+      "temperature_delta": 15,
+      "sound_id": "fizz",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "mild",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": false,
+      "precipitate_color": "",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS02"
+      ],
+      "warnings_en": [
+        "Burning magnesium is blinding; do not look directly at it.",
+        "Hydrogen gas is flammable; keep flames away."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "Magnesium dissolves with steady bubbling of colorless hydrogen gas; the tube warms up.",
+    "explanation_en": "Magnesium is above hydrogen in the reactivity series, so it reduces H\u207a to H\u2082 gas and is oxidized to its ion, which stays in solution as magnesium citrate.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Burning magnesium is blinding; do not look directly at it. Hydrogen gas is flammable; keep flames away.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C6H8O7(aq), Mg3(C6H5O7)2(aq)"
+  },
+  {
+    "id": "rxn_437",
+    "name_en": "Soap and Calcium Chloride (Hard Water)",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "CaCl2",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Ca(C18H35O2)2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "NaCl",
+        "state": "aq",
+        "stoich": 2
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#EDEBE0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "A greyish-white, flaky precipitate of calcium stearate forms immediately and the mixture turns cloudy. This is soap scum: in hard water the soap is used up as scum before it can lather or clean.",
+    "explanation_en": "A double displacement reaction: the ions swap partners. calcium stearate is insoluble in water, so it leaves the solution as a solid, while the other ions stay dissolved.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), Ca(C18H35O2)2(s)"
+  },
+  {
+    "id": "rxn_438",
+    "name_en": "Soap and Magnesium Chloride",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "MgCl2",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Mg(C18H35O2)2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "NaCl",
+        "state": "aq",
+        "stoich": 2
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#EDEBE0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "A greyish-white, flaky precipitate of magnesium stearate forms immediately and the mixture turns cloudy. This is soap scum: in hard water the soap is used up as scum before it can lather or clean.",
+    "explanation_en": "A double displacement reaction: the ions swap partners. magnesium stearate is insoluble in water, so it leaves the solution as a solid, while the other ions stay dissolved.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), Mg(C18H35O2)2(s)"
+  },
+  {
+    "id": "rxn_439",
+    "name_en": "Soap and Magnesium Sulfate (Epsom Salt)",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "MgSO4",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Mg(C18H35O2)2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "Na2SO4",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#EDEBE0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "A greyish-white, flaky precipitate of magnesium stearate forms immediately and the mixture turns cloudy. This is soap scum: in hard water the soap is used up as scum before it can lather or clean.",
+    "explanation_en": "A double displacement reaction: the ions swap partners. magnesium stearate is insoluble in water, so it leaves the solution as a solid, while the other ions stay dissolved.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), Mg(C18H35O2)2(s)"
+  },
+  {
+    "id": "rxn_440",
+    "name_en": "Soap and Calcium Hydroxide (Limewater)",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 2
+      },
+      {
+        "formula": "Ca(OH)2",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Ca(C18H35O2)2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "NaOH",
+        "state": "aq",
+        "stoich": 2
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#EDEBE0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "Calcium hydroxide irritates skin and eyes.",
+        "NaOH is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "A greyish-white, flaky precipitate of calcium stearate forms immediately and the mixture turns cloudy. This is soap scum: in hard water the soap is used up as scum before it can lather or clean.",
+    "explanation_en": "A double displacement reaction: the ions swap partners. calcium stearate is insoluble in water, so it leaves the solution as a solid, while the other ions stay dissolved.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Calcium hydroxide irritates skin and eyes. NaOH is corrosive.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), Ca(C18H35O2)2(s)"
+  },
+  {
+    "id": "rxn_441",
+    "name_en": "Soap and Hydrochloric Acid",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "HCl",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "C18H36O2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "NaCl",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFFFF",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "Hydrochloric acid is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "The soap solution turns cloudy and white flakes of stearic acid separate.",
+    "explanation_en": "The acid gives a proton to the stearate ion. The stearic acid that forms has a long hydrocarbon chain and no charge, so it does not dissolve in water; sodium chloride stays in solution. This is why soap stops working in acid.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Hydrochloric acid is corrosive.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), C18H36O2(s)"
+  },
+  {
+    "id": "rxn_442",
+    "name_en": "Soap and Vinegar",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "C18H35O2Na",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "CH3COOH",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "C18H36O2",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "CH3COONa",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFFFF",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "Concentrated acetic acid is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "The soap solution turns cloudy and white flakes of stearic acid separate.",
+    "explanation_en": "The acid gives a proton to the stearate ion. The stearic acid that forms has a long hydrocarbon chain and no charge, so it does not dissolve in water; sodium acetate stays in solution. This is why soap stops working in acid.",
+    "condition_notes": "Proceeds at room temperature.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Concentrated acetic acid is corrosive.",
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for C18H35O2Na(aq), C18H36O2(s)"
+  },
+  {
+    "id": "rxn_443",
+    "name_en": "Milk and Vinegar",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "Milk",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "CH3COOH",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Casein",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "Whey",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "#F3EFC8",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFDF0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "Concentrated acetic acid is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "The milk separates into white lumps (curds) and a thin, pale yellow liquid (whey).",
+    "explanation_en": "Casein micelles float in milk because their surface is negatively charged and they repel each other. Acid adds H\u207a and cancels that charge; near pH 4.6, the isoelectric point of casein, the particles stick together and settle. Milk is a mixture, so this is written in words, not as a balanced equation.",
+    "condition_notes": "Proceeds at room temperature once enough acid is added to bring the milk to about pH 4.6.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Concentrated acetic acid is corrosive.",
+    "skip_balance": true,
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for Milk(aq), Casein(s), Whey(aq)"
+  },
+  {
+    "id": "rxn_444",
+    "name_en": "Milk and Lemon Juice (Citric Acid)",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "Milk",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "C6H8O7",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Casein",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "Whey",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "#F3EFC8",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFDF0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [],
+      "warnings_en": [
+        "Wear goggles and gloves."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "The milk separates into white lumps (curds) and a thin, pale yellow liquid (whey).",
+    "explanation_en": "Casein micelles float in milk because their surface is negatively charged and they repel each other. Acid adds H\u207a and cancels that charge; near pH 4.6, the isoelectric point of casein, the particles stick together and settle. Milk is a mixture, so this is written in words, not as a balanced equation.",
+    "condition_notes": "Proceeds at room temperature once enough acid is added to bring the milk to about pH 4.6.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Wear goggles and gloves.",
+    "skip_balance": true,
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for Milk(aq), C6H8O7(aq), Casein(s), Whey(aq)"
+  },
+  {
+    "id": "rxn_445",
+    "name_en": "Milk and Hydrochloric Acid",
+    "name_ar": "",
+    "reactionType": "Precipitation",
+    "reactants": [
+      {
+        "formula": "Milk",
+        "state": "aq",
+        "stoich": 1
+      },
+      {
+        "formula": "HCl",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "products": [
+      {
+        "formula": "Casein",
+        "state": "s",
+        "stoich": 1
+      },
+      {
+        "formula": "Whey",
+        "state": "aq",
+        "stoich": 1
+      }
+    ],
+    "producesGas": false,
+    "activationTempC": 20,
+    "requiredMedium": "",
+    "catalystAllowed": false,
+    "catalystDeltaTempC": 0,
+    "visual_effects": {
+      "color_change": "#F3EFC8",
+      "precipitate": true,
+      "gas": false,
+      "temperature_delta": 0,
+      "sound_id": "plop",
+      "dissolution": false,
+      "crystallization": false,
+      "effervescence": "none",
+      "vortex": false,
+      "vapor": false,
+      "turbidity": true,
+      "precipitate_color": "#FFFDF0",
+      "electrical": false
+    },
+    "safety": {
+      "ghs_icons": [
+        "GHS05"
+      ],
+      "warnings_en": [
+        "Hydrochloric acid is corrosive."
+      ],
+      "warnings_ar": []
+    },
+    "validation": {
+      "require_acid_into_water_rule": false,
+      "min_moles_threshold": 0.001
+    },
+    "observation_en": "The milk separates into white lumps (curds) and a thin, pale yellow liquid (whey).",
+    "explanation_en": "Casein micelles float in milk because their surface is negatively charged and they repel each other. Acid adds H\u207a and cancels that charge; near pH 4.6, the isoelectric point of casein, the particles stick together and settle. Milk is a mixture, so this is written in words, not as a balanced equation.",
+    "condition_notes": "Proceeds at room temperature once enough acid is added to bring the milk to about pH 4.6.",
+    "requiresHeating": false,
+    "requiresCatalyst": false,
+    "safety_notes": "Hydrochloric acid is corrosive.",
+    "skip_balance": true,
+    "enthalpyKJPerMol": 0,
+    "enthalpySource": "",
+    "enthalpyMissing": "no sourced standard enthalpy of formation for Milk(aq), Casein(s), Whey(aq)"
   }
 ]
 }
