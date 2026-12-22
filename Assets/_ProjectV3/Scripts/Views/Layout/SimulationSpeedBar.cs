@@ -62,6 +62,10 @@ namespace ChemLabSimV3.Views.Layout
             var text = textGo.AddComponent<TextMeshProUGUI>();
             text.text = Speeds[index].label;
             text.fontSize = 15;
+            text.enableWordWrapping = false;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 9;
+            text.fontSizeMax = 15;
             text.fontStyle = FontStyles.Bold;
             text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;

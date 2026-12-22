@@ -1,7 +1,7 @@
 // ChemLabSim v3 — the interface in Arabic (pure, no Unity types)
 // Every text of the lab is written in English in the code and in the data; this class turns a
 // finished English text into Arabic just before it is shown. The dictionary is
-// Resources/Data/ui_ar.txt: one entry per line, English, a tab, Arabic. "{0}", "{1}" … stand for
+// Resources/Data/ui_ar.txt: one entry per line, English, a tab, Arabic ("\n" = a new line). "{0}", "{1}" … stand for
 // a part that changes ("Activation: {0}°C"); such parts are translated on their own when they can be.
 //
 // A text without an entry is taken apart: lines, tags around it, a symbol in front, " · " and " | "
@@ -28,6 +28,7 @@ namespace ChemLabSimV3.Data
         private const int CacheLimit = 6000, MaxDepth = 6, ShortTemplate = 8;
 
         private readonly Dictionary<string, string> exact = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> loose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<Template> templates = new List<Template>();
         private readonly Dictionary<string, string> cache = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly HashSet<string> missing = new HashSet<string>(StringComparer.Ordinal);
@@ -36,15 +37,18 @@ namespace ChemLabSimV3.Data
         private static readonly Regex Tag = new Regex(@"</?[a-z#][^<>]*>", RegexOptions.CultureInvariant);
         private static readonly Regex TagSplit = new Regex(@"(</?[a-z#][^<>]*>)", RegexOptions.CultureInvariant);
         private static readonly Regex Wrapped = new Regex(@"^(<([a-z]+)[^<>]*>)(.*)(</\2>)(\W*)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
-        private static readonly Regex Marked = new Regex(@"^([^A-Za-z<]+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
-        private static readonly Regex SentenceEnd = new Regex(@"(?<=[a-z0-9)>°⁰-₎][.!?:;])\s+(?=[A-Z<ΔΣ(])", RegexOptions.CultureInvariant);
+        private static readonly Regex Marked = new Regex(@"^([^A-Za-zΔΣξ<]+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex Bullet = new Regex(@"^([\s•⚠✓✗▸▶●–—\-]+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex Named = new Regex(@"^([^:]{2,60})(:\s+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex Noted = new Regex(@"^([^()]+?)(\s+)\((.+)\)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex SentenceEnd = new Regex(@"(?<=[a-z0-9)>°⁰-₎][.!?])\s+(?=[A-Z<ΔΣ(])", RegexOptions.CultureInvariant);
         private static readonly string[] Separators = { "  ·  ", " · ", "  |  ", " | ", "  —  ", "  -  ", ", " };
 
         // Words that belong to chemistry notation, not to a language.
         private static readonly HashSet<string> Neutral = new HashSet<string>(StringComparer.Ordinal)
         {
             "g", "mg", "kg", "mL", "L", "mol", "mmol", "M", "mM", "K", "C", "J", "kJ", "MJ", "kW", "W", "A", "V", "atm", "kPa", "nm", "cm", "mm",
-            "s", "min", "h", "pH", "pKa", "Ka", "Kb", "Kw", "Ksp", "Keq", "aq", "l", "x", "n", "m", "c", "T", "Q", "UV", "SDS", "pm", "eV", "u",
+            "s", "min", "h", "pH", "pKa", "Ka", "Kb", "Kw", "Ksp", "Keq", "aq", "l", "x", "n", "m", "c", "T", "Q", "UV", "SDS", "n/a", "GHS01", "GHS02", "GHS03", "GHS04", "GHS05", "GHS06", "GHS07", "GHS08", "GHS09", "g/cm³", "cm³", "pm", "eV", "u",
             "A:", "B", "D", "II", "III", "IV", "VI", "VII", "I"
         };
 
@@ -57,7 +61,7 @@ namespace ChemLabSimV3.Data
             {
                 if (raw.Length == 0 || raw[0] == '#') continue;
                 int tab = raw.IndexOf('\t');
-                if (tab > 0) Add(raw.Substring(0, tab), raw.Substring(tab + 1).Trim());
+                if (tab > 0) Add(raw.Substring(0, tab), raw.Substring(tab + 1).Trim().Replace("\\n", "\n"));
             }
             templates.Sort((a, b) => b.Literal.CompareTo(a.Literal));   // the most specific first
         }
@@ -67,7 +71,7 @@ namespace ChemLabSimV3.Data
         {
             english = (english ?? string.Empty).Trim();
             if (english.Length == 0 || string.IsNullOrEmpty(arabic)) return;
-            if (!Placeholder.IsMatch(english)) { exact[Key(english)] = arabic; return; }
+            if (!Placeholder.IsMatch(english)) { exact[Key(english)] = loose[Key(english)] = arabic; return; }
 
             string longest = string.Empty;
             int literal = 0, at = 0;
@@ -164,6 +168,9 @@ namespace ChemLabSimV3.Data
             if (wrapped.Success && wrapped.Groups[3].Value.IndexOf("</" + wrapped.Groups[2].Value + ">", StringComparison.Ordinal) < 0)
                 return wrapped.Groups[1].Value + Parts(wrapped.Groups[3].Value, depth + 1) + wrapped.Groups[4].Value + wrapped.Groups[5].Value;
 
+            var bullet = Bullet.Match(text);   // "• ", "✓ ", "▸ " in front of a text
+            if (bullet.Success) return bullet.Groups[1].Value + Parts(bullet.Groups[2].Value, depth + 1);
+
             string[] sentences = SentenceEnd.Split(text);
             if (sentences.Length > 1) return Join(sentences, " ", depth);
 
@@ -184,6 +191,13 @@ namespace ChemLabSimV3.Data
                     if (pieces[i].Length > 0 && pieces[i][0] != '<' && Known(pieces[i], depth, out string piece)) pieces[i] = piece;
                 return string.Concat(pieces);
             }
+
+            var named = Named.Match(text);     // "Density: 7.9 g"
+            if (named.Success && Known(named.Groups[1].Value, depth, out string name))
+                return name + named.Groups[2].Value + Parts(named.Groups[3].Value, depth + 1);
+            var noted = Noted.Match(text);     // "Reached  (25 °C / 20 °C)"
+            if (noted.Success && Known(noted.Groups[1].Value, depth, out name))
+                return name + noted.Groups[2].Value + "(" + Parts(noted.Groups[3].Value, depth + 1) + ")";
 
             var marked = Marked.Match(text);
             if (marked.Success) return marked.Groups[1].Value + Parts(marked.Groups[2].Value, depth + 1);
@@ -216,6 +230,7 @@ namespace ChemLabSimV3.Data
                 return true;
             }
             if (exact.TryGetValue(Key(core) + ".", out found)) { arabic = before + found.TrimEnd('.') + after; return true; }
+            if (loose.TryGetValue(Key(core), out found)) { arabic = before + found + after; return true; }
             if (depth > MaxDepth) return false;
             if (core.Length > 2 && core[0] == '(' && core.IndexOf(')') == core.Length - 1 && Known(core.Substring(1, core.Length - 2), depth + 1, out found))
             {

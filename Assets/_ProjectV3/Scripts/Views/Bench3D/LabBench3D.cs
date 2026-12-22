@@ -739,6 +739,7 @@ namespace ChemLabSimV3.Views.Bench3D
                                          new Vector3(0.18f, RodTop - 0.05f, 0f), new Vector2(0f, 0.5f), new Vector2(18f, -86f), 230f, 18f);
             electrolysisCard.Value.enableWordWrapping = true;
             electrolysisCard.Hidden = true;
+            electrolysisCard.Under = "TemperatureCard";
 
             // Labels of the selected reagents: A in the beaker, B in the pouring flask.
             var labelTint = new Color(0.07f, 0.1f, 0.16f, 0.9f);

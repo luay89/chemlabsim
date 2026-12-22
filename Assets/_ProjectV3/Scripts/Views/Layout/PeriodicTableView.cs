@@ -124,6 +124,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             if (table != null) return;
             table = ElementTable.Load();
+            grid.gameObject.AddComponent<UntranslatedText>();
             foreach (var e in table.All)
             {
                 var go = new GameObject("Cell_" + e.symbol, typeof(RectTransform), typeof(Image), typeof(Button));

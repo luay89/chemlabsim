@@ -288,7 +288,11 @@ namespace ChemLabSimV3.DebugTools
             Type("CurrentField", "٢٫٥");
             yield return new WaitForSeconds(0.3f);
             Verify("typed_current", "input=30 °C, 2.5 A");
+            var controls = GameObject.Find("ControlsDrawer")?.GetComponent<ScrollRect>();
+            if (controls != null) controls.verticalNormalizedPosition = 0f;   // the current is the last row
+            yield return new WaitForSeconds(0.3f);
             yield return Capture("typed_numbers");
+            if (controls != null) controls.verticalNormalizedPosition = 1f;
             Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
             yield return new WaitForSeconds(9f);
             yield return Capture("typed_electrolysis");
@@ -331,9 +335,10 @@ namespace ChemLabSimV3.DebugTools
                     yield return CaptureScrolled("ar_" + tab.ToLowerInvariant() + "_" + p[0]);
                 }
             }
+            Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.4f);
             foreach (string chip in new[] { "WhyThisResultChip", "WhatToChangeChip", "SafetyChip", "TryNextChip" })
                 Click(GameObject.Find(chip)?.GetComponent<Button>());
-            Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.8f);
             yield return CaptureScrolled("ar_assistant");
             Click(GameObject.Find("LearnTab")?.GetComponent<Button>());

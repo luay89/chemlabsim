@@ -20,6 +20,7 @@ namespace ChemLabSimV3.Views.Bench3D
             public Vector3 LocalPoint;     // point on the anchor that the card is pinned to
             public Vector2 Offset;         // in canvas units
             public bool Hidden;
+            public string Under;           // name of a card this one moves below instead of covering it
         }
 
         private RectTransform canvasRect;
@@ -93,6 +94,23 @@ namespace ChemLabSimV3.Views.Bench3D
             return tmp;
         }
 
+        /// <summary>Keeps a card between the open panels, over the hint and the materials, and off the card it belongs under.</summary>
+        private Vector2 Inside(Card card, Vector2 at)
+        {
+            const float gap = 6f;
+            Vector2 canvas = canvasRect.rect.size, size = card.Rect.rect.size, pivot = card.Rect.pivot;
+            float left = LabScreenLayout.FreeLeft * canvas.x + gap + pivot.x * size.x;
+            float right = LabScreenLayout.FreeRight * canvas.x - gap - (1f - pivot.x) * size.x;
+            float bottom = LabScreenLayout.FreeBottom * canvas.y + gap + pivot.y * size.y;
+            float top = LabScreenLayout.FreeTop * canvas.y - gap - (1f - pivot.y) * size.y;
+            if (left < right) at.x = Mathf.Clamp(at.x, left, right);
+            foreach (var other in cards)
+                if (other.Rect.name == card.Under && other.Rect.gameObject.activeSelf)
+                    at.y = Mathf.Min(at.y, other.Rect.anchoredPosition.y - other.Rect.pivot.y * other.Rect.rect.height - gap - (1f - pivot.y) * size.y);
+            if (bottom < top) at.y = Mathf.Clamp(at.y, bottom, top);
+            return at;
+        }
+
         private void LateUpdate()
         {
             var metrics = LabScreenLayout.Metrics;
@@ -107,7 +125,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 show &= screen.z > 0f;
                 if (card.Rect.gameObject.activeSelf != show) card.Rect.gameObject.SetActive(show);
                 if (show && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
-                    card.Rect.anchoredPosition = local + canvasRect.rect.size * 0.5f + card.Offset;
+                    card.Rect.anchoredPosition = Inside(card, local + canvasRect.rect.size * 0.5f + card.Offset);
             }
         }
     }

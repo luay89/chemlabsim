@@ -41,6 +41,7 @@ namespace ChemLabSimV3.Views.Layout
         private BottleChoice lastPick;
         private int lastSlot;
 
+        public event System.Action Opening;
         public bool IsOpen => sheet != null && sheet.gameObject.activeSelf;
         public int CardCount { get; private set; }
         public string InfoText { get; private set; } = string.Empty;
@@ -60,7 +61,8 @@ namespace ChemLabSimV3.Views.Layout
         }
 
         /// <summary>Bottom centre of the free space between the side columns.</summary>
-        public void Place(float centreX, float bottom, float width, float available)
+        /// <param name="sheetCentre">The cards may be wider than the bar, which shares its row with other buttons.</param>
+        public void Place(float centreX, float bottom, float width, float available, float sheetCentre, float sheetWidth)
         {
             var rect = (RectTransform)transform;
             rect.anchoredPosition = new Vector2(centreX, bottom);
@@ -68,7 +70,13 @@ namespace ChemLabSimV3.Views.Layout
             // A wide screen shares the space out; a narrow one scrolls.
             float chip = Mathf.Max(ChipWidth, (width - Gap * (chips.Count - 1)) / chips.Count);
             foreach (var image in chips.Values) image.GetComponent<LayoutElement>().minWidth = chip;
-            sheet.sizeDelta = new Vector2(0f, Mathf.Min(SheetHeight, available * 0.66f));
+            if (Mathf.Abs(width - barWidth) > 1f)
+            {
+                barWidth = width;
+                toFirst = 2;
+            }
+            sheet.anchoredPosition = new Vector2(sheetCentre - centreX, Gap);
+            sheet.sizeDelta = new Vector2(sheetWidth - width, Mathf.Min(SheetHeight, available * 0.66f));
         }
 
         private void Build(RectTransform root)
@@ -148,10 +156,13 @@ namespace ChemLabSimV3.Views.Layout
             Highlight();
         }
 
-        private void Start()
+        private float barWidth;
+        private int toFirst = 2;   // frames until the new width is laid out
+
+        // The first categories (water, acids) are at the right end; a new width starts there again.
+        private void LateUpdate()
         {
-            Canvas.ForceUpdateCanvases();
-            barScroll.horizontalNormalizedPosition = 1f;
+            if (toFirst > 0 && --toFirst == 0) barScroll.horizontalNormalizedPosition = 1f;
         }
 
         private void OnEnable()
@@ -182,6 +193,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             if (!IsOpen)
             {
+                Opening?.Invoke();
                 slot = 0;
                 dilution = 1;
                 lastPick = null;
@@ -329,7 +341,7 @@ namespace ChemLabSimV3.Views.Layout
             var foot = Line(card, "Range", 0.03f, 0.24f, 11f, LabTheme.MutedText);
             UiKit.SetArabic(foot, $"يتغير بين pH {indicator.LowPh:0.0} و {indicator.HighPh:0.0}");
             card.gameObject.AddComponent<Button>().onClick.AddListener(
-                () => SetInfo("الشريط من pH 0 في اليسار إلى pH 14 في اليمين. اختر الكاشف للمعايرة من تبويب Tests."));
+                () => SetInfo("الشريط من pH 0 في اليسار إلى pH 14 في اليمين. اختر الكاشف للمعايرة من تبويب «تجارب» (Tests)."));
         }
 
         private RectTransform Card(string name, Color stripe, string title)

@@ -102,6 +102,38 @@ namespace ChemLabSimV3.Tests.EditMode
             Assert.IsEmpty(ui.Missing, string.Join("\n", ui.Missing));
         }
 
+        // Texts as the panels put them together; found untranslated by the screenshot tour.
+        [TestCase("• A solid forms: AgCl (a precipitate) settles to the bottom.")]
+        [TestCase("• Bubbles: H<sub>2</sub> gas is released.")]
+        [TestCase("• It gives out heat (exothermic): ΔH° = −65.7 kJ per mol of reaction (Hess's law).")]
+        [TestCase("Temperature: ✓ Reached  (25°C / 20°C)")]
+        [TestCase("Contact: ●● Strong  (1.30)")]
+        [TestCase("Objective (Lv4): Perform one valid successful reaction.")]
+        [TestCase("<b>AgNO<sub>3</sub></b>  25 mL of 0.1 M bench stock  = 2.5 mmol  <color=#FF9F6B>limiting</color>")]
+        [TestCase("For your amounts (ξ = 2.5 mmol): 0.164 kJ given out")]
+        [TestCase("▸ Hint: This selection may need an extra reactant in slot 3 or 4.")]
+        [TestCase("<color=#FFBD47>The reaction did not proceed under these conditions. The numbers below are what it would give if it did.</color>")]
+        [TestCase("Equation: HCl(aq) + NaOH(aq) → NaCl(aq) + H2O(l)")]
+        public void EveryPartOfAComposedTextIsTranslated(string text)
+        {
+            var ui = Shipped();
+            string arabic = ui.Translate(text);
+            Assert.IsEmpty(ui.Missing, arabic + "\n" + string.Join("\n", ui.Missing));
+            Assert.AreNotEqual(text, arabic);
+        }
+
+        [Test]
+        public void AssistantAnswerIsFullyTranslated()
+        {
+            var ui = Shipped();
+            ui.Add("Silver Chloride Precipitation", "ترسيب كلوريد الفضة");
+            string arabic = ui.Translate("<b>Silver Chloride Precipitation</b> (precipitation)\nAgNO3 + NaCl → AgCl + NaNO3\n\n" +
+                "• A solid forms: AgCl (a precipitate) settles to the bottom.\n" +
+                "Nothing visible happened: <b>Silver Chloride Precipitation</b> did not start under these conditions. " +
+                "Ask <i>Why this result?</i> to see which condition was missing.");
+            Assert.IsEmpty(ui.Missing, arabic + "\n" + string.Join("\n", ui.Missing));
+        }
+
         [Test]
         public void EveryGuidedExperimentIsTranslated()
         {

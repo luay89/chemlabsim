@@ -18,6 +18,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             LanguageButton view = null;
             var button = UiKit.AddButton(row, "LanguageButton", string.Empty, LabTheme.ControlColor, () => view.Toggle());
+            button.gameObject.AddComponent<UntranslatedText>();
             view = button.gameObject.AddComponent<LanguageButton>();
             view.label = button.GetComponentInChildren<TextMeshProUGUI>();
             view.Show();

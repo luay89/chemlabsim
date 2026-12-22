@@ -16,7 +16,6 @@ using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Engine.Materials;
 using ChemLabSimV3.Events;
 using ChemLabSimV3.Services;
-using ChemLabSimV3.Views.Layout;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -135,7 +134,7 @@ namespace ChemLabSimV3.Views
 
         private void Track(TMP_Text label)
         {
-            if (!known.Add(label) || label.GetComponentInParent<LanguageButton>(true) != null) return;
+            if (!known.Add(label) || label.GetComponentInParent<UntranslatedText>(true) != null) return;
             var input = label.GetComponentInParent<TMP_InputField>(true);
             if (input != null && input.textComponent == label)
             {
@@ -163,7 +162,8 @@ namespace ChemLabSimV3.Views
                 }
                 var font = SymbolFontFallback.Font;
                 if (font != null && label.font != font) label.font = font;
-                if (entry.Alignment == HorizontalAlignmentOptions.Left) label.horizontalAlignment = HorizontalAlignmentOptions.Right;
+                // A reagent's label shares its row with the search box on the right, so it stays left.
+                if (entry.Alignment == HorizontalAlignmentOptions.Left && label.GetComponentInChildren<TMP_InputField>(true) == null) label.horizontalAlignment = HorizontalAlignmentOptions.Right;
                 label.characterSpacing = 0f;   // spacing would break the joined letters apart
                 entry.Source = text;
                 float size = label.enableAutoSizing ? label.fontSizeMax : label.fontSize;

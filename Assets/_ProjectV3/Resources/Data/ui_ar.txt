@@ -133,7 +133,7 @@ Reaction Type	نوع التفاعل
 Reaction Type {0}	نوع التفاعل: {0}
 Reaction Rate: {0}	سرعة التفاعل: {0}
 Equation:	المعادلة:
-Equation: {0}	المعادلة: {0}
+Equation: {0}	المعادلة:\n{0}
 Required Medium:	الوسط المطلوب:
 Required Medium: {0}	الوسط المطلوب: {0}
 Activation Temp:	حرارة البدء:
@@ -999,6 +999,50 @@ Bromine is HIGHLY TOXIC and corrosive.	البروم شديد السمية وأك
 BENZENE IS A CARCINOGEN.	البنزين العطري مادة مسرطنة.
 Nitrobenzene is toxic and absorbed through skin.	النيتروبنزين سام ويُمتص عبر الجلد.
 BENZENE IS A CARCINOGEN. Nitrobenzene is toxic and absorbed through skin.	البنزين العطري مادة مسرطنة. النيتروبنزين سام ويُمتص عبر الجلد.
+HINT	تلميح
+BURNING	الاحتراق
+acid	حمض
+base	قاعدة
+neutral	متعادل
+Challenge (Lv{0}): {1}	التحدي (المستوى {0}): {1}
+Objective (Lv{0}): {1}	الهدف (المستوى {0}): {1}
+Completed! +{0}	اكتمل! +{0}
+{0} of 118	{0} من 118
+approx., concentrated	تقريبي، مركّز
+This selection may need an extra reactant in slot 3 or 4.	قد يحتاج هذا الاختيار إلى مادة أخرى في الخانة C أو D.
+Very low stirring and grinding may reduce contact quality.	التحريك والطحن الضعيفان يقللان تلامس المواد.
+{0} of {1} bench stock  = {2}	{0} من محلول {1}  = {2}
+{0} of {1} bench stock	{0} من محلول {1}
+{0} of table vinegar, 5 % acetic acid  = {1}	{0} من خل المائدة، 5 % حمض الخليك  = {1}
+table vinegar, 5 % acetic acid	خل المائدة، 5 % حمض الخليك
+0.9 % w/v salt solution	محلول ملحي 0.9 %
+1 % w/v soap solution	محلول صابون 1 %
+10 % w/v citric acid	حمض الستريك 10 %
+3 % w/v hydrogen peroxide	بيروكسيد الهيدروجين 3 %
+hard water, 300 mg/L as CaCO3	ماء عسر، 300 mg/L من CaCO₃
+household bleach, 5.25 % NaClO	مبيّض منزلي، 5.25 % NaClO
+lemon juice, 48 g/L citric acid	عصير ليمون، 48 g/L حمض الستريك
+saturated limewater (1.73 g/L, 20 °C)	ماء الجير المشبع (1.73 g/L عند 20 °C)
+The reaction did not proceed under these conditions.	لم يجرِ التفاعل في هذه الظروف.
+The numbers below are what it would give if it did.	الأرقام أدناه هي ما كان سيعطيه لو جرى.
+For your amounts (ξ = {0}): {1} kJ given out	لكمياتك (ξ = {0}): ينطلق {1} kJ
+For your amounts (ξ = {0}): {1} kJ taken in	لكمياتك (ξ = {0}): يُمتص {1} kJ
+<b>{0}</b> did not start under these conditions.	لم يبدأ <b>{0}</b> في هذه الظروف.
+Nothing visible happened: {0}	لم يحدث شيء مرئي: {0}
+Illustration of the overall change: which bonds break and which form, with every atom kept.	عرض توضيحي للتغير الكلي: أي الروابط تنكسر وأيها تتكوّن، مع بقاء كل الذرات.
+It is not the mechanism: the real reaction goes through short-lived intermediates that are not shown.	ليس هذا آلية التفاعل: التفاعل الحقيقي يمر بمركبات وسطية قصيرة العمر لا تظهر هنا.
+Bond lengths and angles are measured gas-phase values; atom sizes and the timing are not to scale.	أطوال الروابط وزواياها قيم مقيسة في الحالة الغازية، وأحجام الذرات والتوقيت ليست بالمقياس.
+Structures	البنى
+Colours	الألوان
+Data	البيانات
+Indicator ranges	مجالات الكواشف
+colours illustrative	الألوان توضيحية
+Bubbles	فقاعات
+added	مضاف
+{0} medium	وسط {0}
+{0} milligrams per kilogram	{0} مليغرام لكل كيلوغرام
+{0} milligrams per liter	{0} مليغرام لكل لتر
+GHS symbols	رموز الخطر
 # ── Guided experiments
 Acid meets base	حمض يلتقي بقاعدة
 Mix hydrochloric acid with sodium hydroxide and watch the thermometer: neutralisation gives out heat.	اخلط حمض الهيدروكلوريك مع هيدروكسيد الصوديوم وراقب مقياس الحرارة: التعادل يطلق حرارة.

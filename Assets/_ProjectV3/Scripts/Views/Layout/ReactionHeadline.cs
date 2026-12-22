@@ -16,6 +16,10 @@ namespace ChemLabSimV3.Views.Layout
         private CanvasGroup group;
         private float targetAlpha;
 
+        public bool Visible => targetAlpha > 0f;
+        /// <summary>Height of the lines shown, before the headline is scaled.</summary>
+        public float Height => LayoutUtility.GetPreferredHeight((RectTransform)transform);
+
         public static ReactionHeadline Create(RectTransform parent)
         {
             var go = new GameObject("ReactionHeadline", typeof(RectTransform));
