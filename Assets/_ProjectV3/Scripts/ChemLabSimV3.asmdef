@@ -4,6 +4,7 @@
   "references": [
     "Unity.TextMeshPro",
     "ChemLabSim.Core",
+    "RTLTMPro",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ],

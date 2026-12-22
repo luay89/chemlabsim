@@ -180,6 +180,15 @@ Status: accepted (open to review)
 - The 3D bench follows the calculated temperature when there is one, so the picture and the thermometer agree; the observed ΔT stays the fallback.
 - "Predict" is optional and never blocks Mix; its answers come only from the engine's data.
 
+### 2026-12-22: Element card: what is data, what is model, what is illustration
+
+Status: accepted (open to review)
+
+- **Spectrum = data.** Lines come from the NIST Handbook of Basic Atomic Spectroscopic Data (SRD 108), wavelengths in air, neutral atom only. The ion's intensities are often from other light sources and not on the same scale. Fine-structure components closer than 0.1 nm are drawn as one line.
+- **Lamp colour = illustration.** It is a described colour, not computed: adding up the listed lines gives wrong lamps (neon came out pink), because the intensities do not come from one lamp. Molecular gases (N2, O2, F2, Cl2) get no lamp, since their tubes glow with molecular bands.
+- **Orbitals = model.** Angular parts are exact; radial parts are hydrogenic, scaled to the mean radius of Slater's rules. The card says the size is approximate, except for hydrogen, where it is exact.
+- **Samples = illustration of the listed state.** The state must agree with `elements.json` (tested). Elements never made in visible amounts are never drawn.
+
 ## Decision Update Rules
 
 - Add a new dated entry when a meaningful architectural or process choice changes.

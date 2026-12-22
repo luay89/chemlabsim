@@ -14,6 +14,13 @@ namespace ChemLabSimV3.Views
 
         private static TMP_FontAsset fallback;
 
+        /// <summary>
+        /// DejaVu Sans as a TMP font, for labels in Arabic (null in edit mode). As a mere fallback it comes
+        /// after NotoSansArabic-Regular SDF, which holds only some letter shapes: lines then mix two
+        /// fonts, and Noto's line height (2.1 em) doubles the height of the lines it appears in.
+        /// </summary>
+        public static TMP_FontAsset Font => fallback;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
