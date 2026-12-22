@@ -161,7 +161,8 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             // refer to an element the table does not have.
             string json = File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "_Project", "DataSrc", "materials.json"));
             var mats = JsonUtility.FromJson<MaterialList>("{\"items\":" + json + "}").items;
-            foreach (var m in mats)
+            // Milk is a mixture: its "formula" is a name, not a list of elements.
+            foreach (var m in mats.Where(m => m.formula != "Milk"))
             {
                 var symbols = ElementTable.SymbolsIn(m.formula).ToList();
                 Assert.That(symbols, Is.Not.Empty, m.formula);
