@@ -140,6 +140,7 @@ namespace ChemLabSimV3.DebugTools
 
             yield return TitrationTour();
             yield return FlameTour();
+            yield return BurnTour();
             yield return HeatingTour();
             yield return PeriodicTableTour();
             yield return LearnTour();
@@ -295,6 +296,61 @@ namespace ChemLabSimV3.DebugTools
                 yield return Capture("flame_" + p[0]);
                 Verify("flame_" + p[0], p[1]);
             }
+        }
+
+        // ── Burn bench (combustion on a watch glass) ──────────────────
+
+        private IEnumerator BurnTour()
+        {
+            Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
+            Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+
+            // fuel button | add button × times | salts | checks while burning
+            foreach (var test in new[]
+            {
+                "Fuel_Ethanol|BurnAdd0*2||burn~Flame about;burn~<b>blue</b>",
+                "Fuel_Ethanol|BurnAdd1*1||burn~pool 3.8 cm wide;burn~1366.8 kJ;burn~C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub>",
+                "Fuel_Ethanol|BurnAdd2*2||burn~Flame about",
+                "Fuel_Methanol|BurnAdd1*2|H3BO3|burn~bright green",
+                "Fuel_Methanol|BurnAdd1*2|KCl|burn~lilac",
+                "Fuel_Methanol|BurnAdd1*2|KCl,NaCl|burn~yellow-orange;burn~hides the other colours",
+                "Fuel_Methanol|BurnAdd1*2|CuCl2|burn~blue-green",
+                "Fuel_Hexane|BurnAdd2*1||burn~hot soot",
+                "Fuel_Magnesium|BurnAdd2*1||burn~2Mg + O<sub>2</sub>;burn~dazzling white",
+                "Fuel_Sulfur|BurnAdd2*1||burn~<b>blue</b>",
+                "Fuel_Iron_wool|BurnAdd2*1||burn~orange sparks",
+            })
+            {
+                var p = test.Split('|');
+                Click(GameObject.Find(p[0])?.GetComponent<Button>());
+                var add = p[1].Split('*');
+                for (int i = 0; i < int.Parse(add[1]); i++) Click(GameObject.Find(add[0])?.GetComponent<Button>());
+                foreach (var salt in p[2].Split(',').Where(s => s.Length > 0)) Click(GameObject.Find("Salt_" + salt)?.GetComponent<Button>());
+                Click(GameObject.Find("BurnLight")?.GetComponent<Button>());
+                yield return new WaitForSeconds(2.5f);
+                string name = "burn_" + p[0].Substring(5) + "_" + p[1].Replace("*", "x") + (p[2].Length > 0 ? "_" + p[2].Replace(',', '_') : string.Empty);
+                yield return Capture(name);
+                Verify(name, p[3]);
+
+                if (p[2] == "KCl,NaCl")
+                {
+                    Click(GameObject.Find("BurnCobalt")?.GetComponent<Button>());
+                    yield return new WaitForSeconds(0.6f);
+                    yield return Capture("burn_cobalt_glass");
+                    Verify("burn_cobalt_glass", "burn~lilac;burn~absorbs sodium's yellow");
+                    Click(GameObject.Find("BurnCobalt")?.GetComponent<Button>());
+                    Click(GameObject.Find("BurnAdd1")?.GetComponent<Button>());
+                    Verify("burn_refuses_refuelling", "burn~Never add fuel to a burning dish");
+                    Click(GameObject.Find("BurnCover")?.GetComponent<Button>());
+                    yield return new WaitForSeconds(0.6f);
+                    Verify("burn_cover", "burn~no oxygen reaches the fuel");
+                }
+            }
+            Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("burn_closed");
+            Verify("burn_closed", "burn=closed");
         }
 
         // ── Heating lab (physical change) ─────────────────────────────
@@ -500,6 +556,7 @@ namespace ChemLabSimV3.DebugTools
                 case "labelB": return CardLine("ReagentBLabel", 2);
                 case "titr":   return FindObjectOfType<LabTestsView>(true)?.TitrationText;
                 case "tsetup": return Texts("TitrationPanel", "Setup");
+                case "burn":   return FindObjectOfType<BurnLabView>(true)?.ShownText;
                 case "flame":  return FindObjectOfType<LabTestsView>(true)?.FlameText;
                 case "vol":    return CardLine("VolumeTag", 1);
                 case "heat":   return FindObjectOfType<LabTestsView>(true)?.HeatingText;

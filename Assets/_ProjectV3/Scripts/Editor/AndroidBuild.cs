@@ -115,6 +115,10 @@ namespace ChemLabSimV3.Editor
             if (liquid != null) Save("BenchLiquid", new Material(liquid));
             else Debug.LogWarning("[AndroidBuild] ChemLabSim/Liquid shader not found.");
 
+            var flame = Shader.Find("ChemLabSim/Flame");
+            if (flame != null) Save("BenchFlame", new Material(flame));
+            else Debug.LogWarning("[AndroidBuild] ChemLabSim/Flame shader not found.");
+
             AssetDatabase.SaveAssets();
         }
 
