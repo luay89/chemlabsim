@@ -46,6 +46,15 @@ namespace ChemLabSimV3.Engine.Chemistry
 
     public static class PrecipitateModel
     {
+        /// <summary>
+        /// General solubility rule: sodium, potassium and ammonium salts and all nitrates dissolve in water.
+        /// A yes/no rule, not a solubility limit; false means "not covered", not "insoluble".
+        /// </summary>
+        public static bool SolubleByRule(string formula)
+            => !string.IsNullOrEmpty(formula)
+            && (formula.Contains("NO3")
+                || System.Text.RegularExpressions.Regex.IsMatch(formula, @"^(Na|K|NH4|\(NH4\))\d*[A-Z(]"));
+
         public const double FormationS = 0.8;
 
         private struct Salt

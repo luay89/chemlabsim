@@ -88,6 +88,17 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             return bp;
         }
 
+        [TestCase("NaHCO3", true)]
+        [TestCase("K2CO3", true)]
+        [TestCase("(NH4)2SO4", true)]
+        [TestCase("Cu(NO3)2", true)]
+        [TestCase("Zn", false)]
+        [TestCase("Na", false)]
+        [TestCase("CaCO3", false)]
+        [TestCase("Ni", false)]
+        public void SolubleByRule_CoversOnlyTheGeneralRule(string formula, bool soluble)
+            => Assert.That(PrecipitateModel.SolubleByRule(formula), Is.EqualTo(soluble));
+
         [Test]
         public void MethanolWithALittleWater_BoilsSlightlyAboveMethanol()
         {

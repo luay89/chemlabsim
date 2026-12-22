@@ -103,7 +103,8 @@ namespace ChemLabSimV3.Views.Bench3D
         private StoichiometryEvaluatedEvent? mixAmounts;
         private SettlingState settling;
         private float reactantLayer, excessLayer;     // solid reactant: level at the start and what is left over
-        private const float ConsumeS = 2.5f;          // time constant of its disappearance (illustrative)
+        // Time constant of its disappearance: shorter the harder it fizzes (illustrative, no rate data).
+        private float ConsumeS => effervescence >= 3 ? 0.5f : effervescence == 2 ? 0.8f : 2.5f;
         private Transform sediment;
         private Material sedimentMat;
         private ParticleSystem flakes;
@@ -352,7 +353,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Bench3DMeshes.AddWall(v, n, uv, t, InnerRadius, BaseThick, Height, Segments, inward: true);
             Bench3DMeshes.AddRing(v, n, uv, t, 0f, InnerRadius, BaseThick, Segments, up: true);
             glassBackMat = Bench3DMeshes.Glass(GlassTint, 2990, CullMode.Back);
-            AddRenderer(beaker, "GlassInner", Bench3DMeshes.Build("GlassInner", v, n, uv, t), glassBackMat);
+            AddRenderer(beaker, "GlassInner", Bench3DMeshes.Build("GlassInner", v, n, uv, t), glassBackMat).layer = HotPlate.NoPlateLightLayer;
 
             // Front half: outer wall, rim and underside, drawn after the liquid.
             v.Clear(); n.Clear(); uv.Clear(); t.Clear();
@@ -360,7 +361,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Bench3DMeshes.AddRing(v, n, uv, t, InnerRadius, OuterRadius, Height, Segments, up: true);
             Bench3DMeshes.AddRing(v, n, uv, t, 0f, OuterRadius, 0f, Segments, up: false);
             glassFrontMat = Bench3DMeshes.Glass(GlassTint, 3010, CullMode.Back);
-            AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat);
+            AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat).layer = HotPlate.NoPlateLightLayer;
 
             // Printed volume scale on the side facing the camera: a 100 mL beaker, marks every
             // 10 mL, numbers every 20 mL. Beaker marks are approximate.
@@ -889,7 +890,8 @@ namespace ChemLabSimV3.Views.Bench3D
             levelAtPour = -1f;
             precipitate = null;
             settling = default;
-            if (flakes != null) flakes.Clear();
+            foreach (var ps in new[] { flakes, bubbles, simmerBubbles, vapourBubbles })
+                if (ps != null) ps.Clear();   // no bubble of the last experiment hangs in the new beaker
             RefreshBoilingPoint();
             SetPlating(0f);
             beakerVolume = VolumeOfReagentA();
@@ -1110,6 +1112,7 @@ namespace ChemLabSimV3.Views.Bench3D
             lastReaction = null;
             calculatedDeltaC = float.NaN;
             mixAmounts = null;
+            mixVolume = VolumeOfMix();   // the liquids still mix; without this the last experiment's volume stayed
         }
 
         private void OnStoichiometry(StoichiometryEvaluatedEvent e)
@@ -1270,7 +1273,8 @@ namespace ChemLabSimV3.Views.Bench3D
                 solidTarget += excessLayer + (reactantLayer - excessLayer) * Mathf.Exp(-reactionTime / ConsumeS);
             if (foamOn && reactionTime > 7f) foamTarget = 0.06f;
 
-            solidLevel  = Approach(solidLevel, solidTarget, 0.6f, dt);
+            // A solid that is being used up has its own time curve: follow it without a second delay.
+            solidLevel  = Approach(solidLevel, solidTarget, reacting && reactantLayer > 0f ? 5f : 0.6f, dt);
             // While the stream runs, the level follows the volume that has arrived.
             bool filling = levelAtPour >= 0f && pourFlask != null && pourFlask.Holds == PourFlask.Content.Liquid && pourFlask.PouredFraction < 1f;
             if (filling) liquidLevel = Mathf.Lerp(levelAtPour, liquidTarget, pourFlask.PouredFraction);
@@ -1323,7 +1327,9 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 if (lastReaction.reactants[i].state != "s") continue;
                 available += stoichiometry.Reactants[i].AvailableMol;
-                left += stoichiometry.Reactants[i].LeftOverMol;
+                // An excess of a soluble salt (baking soda) dissolves; metals and the like stay on the bottom.
+                if (!PrecipitateModel.SolubleByRule(lastReaction.reactants[i].formula))
+                    left += stoichiometry.Reactants[i].LeftOverMol;
             }
             return available > 0 ? Mathf.Clamp01((float)(left / available)) : 0f;
         }
@@ -1498,6 +1504,7 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidMat.SetColor("_SolidColor", solidColor);
             liquidMat.SetColor("_FoamColor", foamLevel > 0.01f ? new Color(0.86f, 0.9f, 0.95f, 0.7f) : shownLiquid);
             liquidMat.SetFloat("_FoamAmount", Mathf.Clamp01(foamLevel / 0.05f));   // no foam grain on a calm surface
+            liquidMat.SetFloat("_FoamGrain", heatingShown ? 0f : 1f);   // floating ice uses this band and is no foam
             liquidMat.SetFloat("_SolidSettle", precipitateOn && settling.Settled < 0.9 ? 0.2f : 0.9f);
 
             float agitation = effervescence * 0.004f + Mathf.Clamp01(stirSpin / 360f) * 0.02f;
@@ -1519,7 +1526,7 @@ namespace ChemLabSimV3.Views.Bench3D
             float bubbleRate = 0f;
             if (liquidHeight > 0.05f)
             {
-                bubbleRate = new[] { 0f, 35f, 110f, 260f }[Mathf.Clamp(effervescence, 0, 3)] * fade;
+                bubbleRate = new[] { 0f, 60f, 130f, 260f }[Mathf.Clamp(effervescence, 0, 3)] * fade;
                 if (heatingShown) bubbleRate = 0f;
                 var main = bubbles.main;
                 main.startLifetime = liquidHeight / 0.4f;

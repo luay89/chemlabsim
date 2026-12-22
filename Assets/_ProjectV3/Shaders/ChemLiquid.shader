@@ -52,6 +52,7 @@ Shader "ChemLabSim/Liquid"
         _FresnelPower ("Fresnel Power", Range(0.5, 5)) = 2.5
         _FoamWidth ("Foam Line Width", Range(0, 0.05)) = 0.015
         _FoamAmount ("Foam Amount (grain strength)", Range(0, 1)) = 1
+        _FoamGrain ("Foam Bubbles (0 = smooth, e.g. ice)", Range(0, 1)) = 1
 
         _MixColor ("Mixing Cloud Color", Color) = (0.32, 0.52, 0.72, 0.80)
         _MixUniformity ("Mixing Uniformity (1 = even)", Range(0, 1)) = 1
@@ -136,6 +137,7 @@ Shader "ChemLabSim/Liquid"
                 half   _FresnelPower;
                 half   _FoamWidth;
                 half   _FoamAmount;
+                half   _FoamGrain;
 
                 half4  _MixColor;
                 float4 _MixPoint;
@@ -169,6 +171,27 @@ Shader "ChemLabSim/Liquid"
                 p = frac(p * 0.3183099 + 0.1);
                 p *= 17.0;
                 return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+            }
+
+            // Froth: packed bubbles of uneven size and place (Voronoi cells). x = bright film between the
+            // bubbles, y = random shade of the bubble. wrapX > 0: the pattern repeats after wrapX cells,
+            // so the wall has no seam.
+            float2 Froth(float2 p, float wrapX, float time)
+            {
+                float2 cell = floor(p), f = p - cell;
+                float d1 = 8.0, d2 = 8.0, shade = 0.0;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float2 o = float2(x, y), id = cell + o;
+                        if (wrapX > 0.0) id.x -= wrapX * floor(id.x / wrapX);
+                        float a = Hash3(float3(id, 1.7)), b = Hash3(float3(id, 8.3));
+                        float2 q = o + 0.5 + 0.42 * float2(sin(time * 0.7 + a * 6.2832), cos(time * 0.6 + b * 6.2832)) - f;
+                        float d = length(q) - 0.25 * a;   // a: size of the bubble
+                        if (d < d1) { d2 = d1; d1 = d; shade = b; }
+                        else if (d < d2) d2 = d;
+                    }
+                return float2(1.0 - smoothstep(0.03, 0.22, d2 - d1), shade);
             }
 
             float ValueNoise(float3 p)
@@ -284,6 +307,7 @@ Shader "ChemLabSim/Liquid"
 
                 // Smooth top fade instead of hard discard.
                 half coverage = 1.0h - smoothstep(foamTop - edge, foamTop + edge, yNorm);
+                if (IN.normalWS.y > 0.5) coverage = 1.0h;   // the top of the mesh is the top of the foam
                 coverage = lerp(1.0h, coverage, _FoamAmount);   // a calm surface ends where the mesh ends
 
                 // --- Bottom solid band (rough + opaque + settles) ---
@@ -327,14 +351,18 @@ Shader "ChemLabSim/Liquid"
 
                 // --- Top foam band (noisy + fading) ---
                 half4 foamCol = _FoamColor;
-                float2 foamUV = IN.uv * 28.0;
-                foamUV.y -= time * _FoamAnimSpeed * 1.5;
-                // Foam = packed round bubbles: one bubble per cell, random size per cell.
-                half foamNoise = SimpleNoise(floor(foamUV));
-                half foamDist = length(frac(foamUV) - 0.5);
-                half foamGrain = smoothstep(0.30h + foamNoise * 0.18h, 0.16h, foamDist);
+                half foamGrain = 0.5h;
+                if (_FoamAmount * _FoamGrain > 0.01h)
+                {
+                    const float around = 120.0;   // bubbles around the wall
+                    float perUnit = around / (6.2832 * max(_Container.z, 1e-3));
+                    float2 froth = IN.normalWS.y > 0.5
+                        ? Froth((IN.positionWS.xz - _Container.xy) * perUnit + 200.0, 0.0, time)
+                        : Froth(float2(IN.uv.x * around, IN.restY * perUnit), around, time);
+                    foamGrain = lerp(0.5h, saturate(0.35h + 0.35h * froth.y + 0.4h * froth.x), _FoamGrain);
+                }
                 half foamFade = saturate(1.0h - (yNorm - liquidTop) / max(_FoamHeight, 0.001h));
-                foamCol.a *= lerp(1.0h, foamFade, _FoamAmount) * lerp(1.0h, lerp(0.45h, 1.0h, foamGrain), _FoamAmount);
+                foamCol.a *= lerp(1.0h, 0.7h + 0.3h * foamFade, _FoamAmount) * lerp(1.0h, lerp(0.75h, 1.25h, foamGrain), _FoamAmount);
                 foamCol.rgb += foamGrain * _BubbleIntensity * 0.20h * _FoamAmount;
 
                 half4 col = 0;
@@ -348,8 +376,11 @@ Shader "ChemLabSim/Liquid"
                 // Bubble overlay across liquid + foam
                 if (_BubbleIntensity > 0.01)
                 {
-                    float2 bubbleUV = IN.uv * 8.0;
-                    bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);
+                    // Round on the wall: the same number of cells per unit of length both ways, 40 around.
+                    float2 bubbleUV = IN.normalWS.y > 0.5
+                        ? (IN.positionWS.xz - _Container.xy) * 40.0 / (6.2832 * max(_Container.z, 1e-3)) + 200.0
+                        : float2(IN.uv.x * 40.0, IN.restY * 40.0 / (6.2832 * max(_Container.z, 1e-3)));
+                    if (IN.normalWS.y <= 0.5) bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);   // rising, not drifting across the top
                     half bubbleNoise = SimpleNoise(floor(bubbleUV));
                     // round bubble in ~10% of the cells, bright rim and darker centre
                     half bubbleDist = length(frac(bubbleUV) - 0.5);
