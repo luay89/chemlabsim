@@ -123,6 +123,27 @@ namespace ChemLabSimV3.Tests.EditMode
         }
 
         [Test]
+        public void EveryHazardStatementOfTheElementsIsTranslated()
+        {
+            var ui = Shipped();
+            string json = Read("Assets/_ProjectV3/Resources/Data/elements.json");
+            var statements = Regex.Matches(json, @"• H\d{3}[A-Za-z]*: [^\\""]+");
+            Assert.Greater(statements.Count, 50);
+            foreach (Match m in statements) ui.Translate(m.Value);
+            ui.Translate("<b>sodium</b> — Danger");
+            Assert.IsEmpty(ui.Missing, string.Join("\n", ui.Missing));
+        }
+
+        [TestCase("ΔH° = −65.72 kJ/mol")]
+        [TestCase("ΔH° = +25.45 kJ/mol")]
+        public void EnthalpyIsNotReportedAsMissing(string text)
+        {
+            var ui = Shipped();
+            ui.Translate(text);
+            Assert.IsEmpty(ui.Missing);
+        }
+
+        [Test]
         public void SuggestedReactionsAreFullyTranslated()
         {
             var ui = Shipped();

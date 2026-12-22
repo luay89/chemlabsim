@@ -1045,6 +1045,53 @@ added	مضاف
 GHS symbols	رموز الخطر
 n/a	لا ينطبق
 Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	Kw = 1.0 × 10⁻¹⁴. المحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
+Danger	خطر
+Warning	تحذير
+Hazard statements of each classified form (Annex VI note markers omitted).	عبارات الخطر لكل شكل مصنَّف (دون رموز ملاحظات الملحق السادس).
+Not a safety data sheet; classification can differ for other forms.	ليست صحيفة بيانات سلامة، وقد يختلف التصنيف لأشكال أخرى.
+No EU harmonised classification (CLP Annex VI) was found for this element's PubChem record.	لم يُعثر على تصنيف أوروبي موحّد (الملحق السادس من CLP) لهذا العنصر في سجل PubChem.
+That does not mean it is safe: check the safety data sheet of the actual substance.	هذا لا يعني أنه آمن: راجع صحيفة بيانات السلامة للمادة نفسها.
+Catches fire spontaneously if exposed to air	يشتعل تلقائياً عند التعرض للهواء
+Causes damage to organs through prolonged or repeated exposure	يسبب تلفاً للأعضاء عند التعرض الطويل أو المتكرر
+Causes serious eye irritation	يسبب تهيجاً شديداً للعين
+Causes severe skin burns and eye damage	يسبب حروقاً جلدية شديدة وتلفاً للعين
+Causes skin irritation	يسبب تهيج الجلد
+Fatal if inhaled	مميت إذا استُنشق
+Fatal if swallowed	مميت إذا ابتُلع
+Flammable solid	مادة صلبة قابلة للاشتعال
+Harmful to aquatic life with long lasting effects	ضار بالحياة المائية مع آثار طويلة الأمد
+In contact with water releases flammable gas	يطلق غازاً قابلاً للاشتعال عند ملامسة الماء
+In contact with water releases flammable gases which may ignite spontaneously	يطلق عند ملامسة الماء غازات قابلة للاشتعال قد تشتعل تلقائياً
+May cause allergy or asthma symptoms or breathing difficulties if inhaled	قد يسبب عند استنشاقه أعراض حساسية أو ربو أو صعوبات في التنفس
+May cause an allergic skin reaction	قد يسبب تفاعلاً تحسسياً في الجلد
+May cause cancer	قد يسبب السرطان
+May cause cancer by inhalation	قد يسبب السرطان عند الاستنشاق
+May cause harm to breast-fed children	قد يضر بالأطفال الذين يرضعون رضاعة طبيعية
+May cause long lasting harmful effects to aquatic life	قد يسبب آثاراً ضارة طويلة الأمد للحياة المائية
+May cause respiratory irritation	قد يسبب تهيج الجهاز التنفسي
+May causes damage to organs through prolonged or repeated exposure	قد يسبب تلفاً للأعضاء عند التعرض الطويل أو المتكرر
+May damage fertility	قد يضر بالخصوبة
+May damage the unborn child	قد يضر بالجنين
+May damage fertility; May damage the unborn child	قد يضر بالخصوبة، وقد يضر بالجنين
+Suspected of causing cancer	يُشتبه بأنه يسبب السرطان
+Suspected of causing genetic defects	يُشتبه بأنه يسبب عيوباً وراثية
+Suspected of damaging fertility	يُشتبه بأنه يضر بالخصوبة
+Suspected of damaging the unborn child	يُشتبه بأنه يضر بالجنين
+Toxic if inhaled	سام إذا استُنشق
+Toxic if swallowed	سام إذا ابتُلع
+Very toxic to aquatic life	شديد السمية للحياة المائية
+Very toxic to aquatic life with long lasting effects	شديد السمية للحياة المائية مع آثار طويلة الأمد
+aluminium powder (pyrophoric)	مسحوق الألومنيوم (تلقائي الاشتعال)
+aluminium powder (stabilised)	مسحوق الألومنيوم (مثبَّت)
+cadmium (non-pyrophoric)	الكادميوم (غير تلقائي الاشتعال)
+cadmium (pyrophoric)	الكادميوم (تلقائي الاشتعال)
+magnesium powder (pyrophoric)	مسحوق المغنيسيوم (تلقائي الاشتعال)
+zinc powder - zinc dust (pyrophoric)	مسحوق الزنك (تلقائي الاشتعال)
+zinc powder - zinc dust (stabilised)	مسحوق الزنك (مثبَّت)
+zirconium powder (pyrophoric)	مسحوق الزركونيوم (تلقائي الاشتعال)
+red phosphorus	الفوسفور الأحمر
+May damage the unborn child; Suspected of damaging fertility	قد يضر بالجنين، ويُشتبه بأنه يضر بالخصوبة
+Suspected of damaging fertility; Suspected of damaging the unborn child	يُشتبه بأنه يضر بالخصوبة، ويُشتبه بأنه يضر بالجنين
 # ── Guided experiments
 Acid meets base	حمض يلتقي بقاعدة
 Mix hydrochloric acid with sodium hydroxide and watch the thermometer: neutralisation gives out heat.	اخلط حمض الهيدروكلوريك مع هيدروكسيد الصوديوم وراقب مقياس الحرارة: التعادل يطلق حرارة.

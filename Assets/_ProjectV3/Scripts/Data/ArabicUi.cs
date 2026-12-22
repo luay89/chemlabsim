@@ -49,7 +49,7 @@ namespace ChemLabSimV3.Data
         {
             "g", "mg", "kg", "mL", "L", "mol", "mmol", "M", "mM", "K", "C", "J", "kJ", "MJ", "kW", "W", "A", "V", "atm", "kPa", "nm", "cm", "mm",
             "s", "min", "h", "pH", "pKa", "Ka", "Kb", "Kw", "Ksp", "Keq", "aq", "l", "x", "n", "m", "c", "T", "Q", "UV", "SDS", "GHS01", "GHS02", "GHS03", "GHS04", "GHS05", "GHS06", "GHS07", "GHS08", "GHS09", "g/cm³", "cm³", "pm", "eV", "u",
-            "A:", "B", "D", "II", "III", "IV", "VI", "VII", "I"
+            "ΔH", "ΔG", "ΔS", "A:", "B", "D", "II", "III", "IV", "VI", "VII", "I"
         };
 
         public int Count => exact.Count + templates.Count;
@@ -319,11 +319,12 @@ namespace ChemLabSimV3.Data
             {
                 string w = word.Trim('.', ':', ';', '=', '!', '?', '−', '+', '\u2009');
                 if (w.Length == 0 || Neutral.Contains(w) || !HasLetter(w)) continue;
-                if (!IsFormula(w)) return false;
+                if (!IsFormula(w) && !HazardCode.IsMatch(w)) return false;
             }
             return true;
         }
 
+        private static readonly Regex HazardCode = new Regex(@"^H\d{3}[A-Za-z]{0,2}$", RegexOptions.CultureInvariant);   // H314, H360FD
         private static readonly char[] Breaks = { ' ', '\n', '/', '·', '→', '⇌', '←', ',', '|', '×', '*', '\u00A0', '(', ')', '[', ']', '“', '”', '"', '%', '°' };
 
         private static bool HasLetter(string w)

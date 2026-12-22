@@ -338,8 +338,11 @@ namespace ChemLabSimV3.DebugTools
             Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.4f);
             foreach (string chip in new[] { "WhyThisResultChip", "WhatToChangeChip", "SafetyChip", "TryNextChip" })
+            {
                 Click(GameObject.Find(chip)?.GetComponent<Button>());
-            yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(0.8f);
+                yield return Capture("ar_assistant_" + chip.Replace("Chip", string.Empty));
+            }
             yield return CaptureScrolled("ar_assistant");
             Click(GameObject.Find("LearnTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.6f);
