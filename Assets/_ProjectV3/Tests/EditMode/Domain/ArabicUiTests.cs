@@ -116,6 +116,8 @@ namespace ChemLabSimV3.Tests.EditMode
         [TestCase("<color=#4DD980>✓</color> <b>Electric current</b>: on — ions are discharged at the electrodes")]
         [TestCase("<color=#FF6B6B>✗</color> <b>Catalyst</b>: this reaction needs one")]
         [TestCase("<color=#4DD980>✓</color> <b>Catalyst</b>: added")]
+        [TestCase("Model: complete reaction at 25 °C, ideal solution, volumes additive, Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume. " +
+                  "Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance. Weak bases (NH3) and H2SO4 are not modelled.")]
         [TestCase("Contact: ●● Strong  (1.30)")]
         [TestCase("Objective (Lv4): Perform one valid successful reaction.")]
         [TestCase("<b>AgNO<sub>3</sub></b>  25 mL of 0.1 M bench stock  = 2.5 mmol  <color=#FF9F6B>limiting</color>")]

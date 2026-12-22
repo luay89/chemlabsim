@@ -1046,6 +1046,7 @@ GHS symbols	رموز الخطر
 n/a	لا ينطبق
 electrolysis needs DC power	التحليل الكهربائي يحتاج إلى تيار مستمر
 ions are discharged at the electrodes	تتفرّغ شحنات الأيونات عند الأقطاب
+Model: complete reaction at 25 °C, ideal solution, volumes additive, Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	النموذج: تفاعل كامل عند 25 °C، محلول مثالي، الحجوم تُجمع،\nKw = 1.0 × 10⁻¹⁴\nالمحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
 Danger	خطر
 Warning	تحذير
 Hazard statements of each classified form (Annex VI note markers omitted).	عبارات الخطر لكل شكل مصنَّف (دون رموز ملاحظات الملحق السادس).
