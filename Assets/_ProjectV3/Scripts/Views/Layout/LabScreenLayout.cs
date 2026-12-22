@@ -228,7 +228,9 @@ namespace ChemLabSimV3.Views.Layout
             WatchHint();
             HintOverTags = Metrics.Phone && HintVisible;
             HeadlineEdge = headline != null && headline.Visible ? BelowTop(Metrics.Margin + headline.Height * HeadlineSize) : 1f;
-            FreeTop = Mathf.Min(BelowTop(Metrics.Margin + HandleHeight), Metrics.Phone ? HeadlineEdge : 1f);
+            // Below the edge buttons: one row, or two where "Full view" stands under "Controls".
+            float buttons = Metrics.Phone || fullView ? HandleHeight : 2f * HandleHeight + Gap;
+            FreeTop = Mathf.Min(BelowTop(Metrics.Margin + buttons), HeadlineEdge);
             if (hintGroup != null) hintGroup.alpha = HintVisible ? 1f : 0f;
 
             // "Think about it" repeats the quiz question; show it only when there is no quiz.
