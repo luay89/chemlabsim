@@ -399,6 +399,23 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
   - Views: `MaterialPickerView` (category bar above the hint), `ContentsPanelView` (first panel of the Result tab). Tour: `MaterialPickerTour`.
   - Data: `material_names_006.py` (Arabic names, 10 new records: 134 materials), `batch_006.py` (rxn_432–445: 436 reactions; the new ones have no sourced ΔH°), `solution_colours_008.py` (rxn_001, 012, 019, 105 give colourless solutions).
   - Checked outside Unity only: compiles against Unity reference assemblies, Domain tests run on .NET. Play Mode, the EditMode run in Unity and the layout on screen are pending.
+## Beaker realism (2026-12-22, branch `claude/project-thread-cn4k38`)
+
+Every effect reads one engine model; the bench only draws it.
+
+- `MixingModel` → the poured colour spreads as a cloud (`ChemLiquid.shader`, short ray march while the liquid is uneven); speed from stirring and from the viscosity of water at the liquid's temperature.
+- `BoilingModel` → boiling at the boiling point of the liquid in the beaker (methanol 64.7 °C, acetone 56.1 °C, solutions as water), small bubbles before it, vapour from Clausius–Clapeyron; the level drops on a plate hotter than the boiling point (latent heat, time ×20). No data → no boiling is shown. The boiling point of a mixture is estimated from the vapour pressures (Raoult; separate phases for benzene or bromine with water). The liquid and the thermometer stop at the boiling point; the plate setting only makes it boil harder.
+- `PrecipitateModel` → solid = theoretical yield − what K_sp keeps dissolved (common-ion effect included; UW–Madison table); below K_sp no solid forms and the card says so. The liquid clears from the top while the layer grows; four habits (metal, crystalline, curdy, gelatinous) with illustrative settling times and layer densities.
+- `PourStream` → continuous stream on a free-fall path with splash and ripples; the level follows the volume that has arrived.
+- A solid reactant is used up gradually and its excess stays on the bottom.
+- Tests: `VesselVisualModelTests` (31). New tour steps: `lead_chloride`, `methanol_75C`, `water_70C`, `water_120C`; new check keys `prec`, `precc`, `boil`.
+- First run in Unity 2022.3 (commit bb1c8e3a): EditMode 415/415, Linux build OK, tour 148 passed / 3 failed (`predict_result`, probably timing: the speed had changed to 3× during the run), 0 exceptions. It showed that the stream was never visible, the layer looked hollow, steam drifted through the glass and boiling water read 119 °C. All of these were confirmed fixed in the second run.
+- Second run (commit 401e000b): EditMode 418/418, build OK, tour 151 passed / 1 failed (`water_120C_ready` read the thermometer while it was still rising; the tour now waits). It showed: a white layer left after vinegar + baking soda, a red dot in the beaker (attributed to the hot plate's point light, not proven), foam as rows of dots, the previous experiment's volume after a mix without a reaction, a bubble left in a fresh beaker. All fixed in the third run except the bubble.
+- Third run (commit fb7977ad): EditMode 426/426, build OK, tour 153/153, 0 exceptions. It showed bubbles or flakes outside the glass, faint straight lines near the bottom, and the bubble in a fresh beaker still there. All fixed in the fourth run.
+- Fourth run (commit c279b3c3): EditMode 426/426, build OK without shader warnings, tour 153/153, 0 exceptions. It showed that the electrodes ended above the surface of 10 mL of water; they now reach almost to the bottom. Android and phone sizes: not tested.
+- An excess of a sodium, potassium or ammonium salt or a nitrate is taken as dissolved (general rule, no solubility limit).
+- The tour writes to the player's normal save (`~/.config/unity3d/ChemLabSim`). Run it with a temporary `HOME`/`XDG_CONFIG_HOME`.
+- Known limits: the Result tab shows the theoretical yield, the precipitate card what is really solid; pour rate is not adjustable; no burner flame.
 
 ## Factual Constraints For Future Tasks
 
