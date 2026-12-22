@@ -123,6 +123,18 @@ namespace ChemLabSimV3.Tests.EditMode
         }
 
         [Test]
+        public void SuggestedReactionsAreFullyTranslated()
+        {
+            var ui = Shipped();
+            ui.Add("Dissolution (Exothermic)", "إذابة: كلوريد الكالسيوم");
+            string arabic = ui.Translate("Reactions that use what you picked:\n" +
+                "• <b>CaCl<sub>2</sub> + H<sub>2</sub>O</b> — Dissolution (Exothermic)\n" +
+                "• <b>CaCl<sub>2</sub> + H<sub>2</sub>O</b> — Dissolution (Exothermic) (acidic medium, ≥ 80 °C)");
+            Assert.IsEmpty(ui.Missing, arabic + "\n" + string.Join("\n", ui.Missing));
+            StringAssert.DoesNotContain("Exothermic", arabic);
+        }
+
+        [Test]
         public void AssistantAnswerIsFullyTranslated()
         {
             var ui = Shipped();

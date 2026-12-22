@@ -24,6 +24,8 @@ namespace ChemLabSimV3.Views.Layout
     {
         public const float BarHeight = 44f;
         private const float SheetHeight = 370f, Gap = 6f;
+        private const float SheetFrame = 114f;   // header and description around the cards
+        private const float NextRow = 14f;       // edge of the row below, which shows that the cards scroll
         private const float ChipWidth = 92f;
         private static readonly Vector2 CardSize = new Vector2(168f, 92f);
 
@@ -76,7 +78,14 @@ namespace ChemLabSimV3.Views.Layout
                 toFirst = 2;
             }
             sheet.anchoredPosition = new Vector2(sheetCentre - centreX, Gap);
-            sheet.sizeDelta = new Vector2(sheetWidth - width, Mathf.Min(SheetHeight, available * 0.66f));
+            sheet.sizeDelta = new Vector2(sheetWidth - width, SheetHeightFor(available));
+        }
+
+        /// <summary>Whole rows of cards and the edge of the next one.</summary>
+        private static float SheetHeightFor(float available)
+        {
+            float row = CardSize.y + Gap, room = Mathf.Min(SheetHeight, available * 0.79f) - SheetFrame - NextRow;
+            return SheetFrame + NextRow + Mathf.Max(1f, Mathf.Floor(room / row)) * row;
         }
 
         private void Build(RectTransform root)

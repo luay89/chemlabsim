@@ -40,15 +40,15 @@ namespace ChemLabSimV3.Data
         private static readonly Regex Marked = new Regex(@"^([^A-Za-zΔΣξ<]+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
         private static readonly Regex Bullet = new Regex(@"^([\s•⚠✓✗▸▶●–—\-]+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
         private static readonly Regex Named = new Regex(@"^([^:]{2,60})(:\s+)(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
-        private static readonly Regex Noted = new Regex(@"^([^()]+?)(\s+)\((.+)\)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        private static readonly Regex Noted = new Regex(@"^(.+?)(\s+)\(([^()]+)\)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
         private static readonly Regex SentenceEnd = new Regex(@"(?<=[a-z0-9)>°⁰-₎][.!?])\s+(?=[A-Z<ΔΣ(])", RegexOptions.CultureInvariant);
-        private static readonly string[] Separators = { "  ·  ", " · ", "  |  ", " | ", "  —  ", "  -  ", ", " };
+        private static readonly string[] Separators = { "  ·  ", " · ", "  |  ", " | ", "  —  ", " — ", "  -  ", ", " };
 
         // Words that belong to chemistry notation, not to a language.
         private static readonly HashSet<string> Neutral = new HashSet<string>(StringComparer.Ordinal)
         {
             "g", "mg", "kg", "mL", "L", "mol", "mmol", "M", "mM", "K", "C", "J", "kJ", "MJ", "kW", "W", "A", "V", "atm", "kPa", "nm", "cm", "mm",
-            "s", "min", "h", "pH", "pKa", "Ka", "Kb", "Kw", "Ksp", "Keq", "aq", "l", "x", "n", "m", "c", "T", "Q", "UV", "SDS", "n/a", "GHS01", "GHS02", "GHS03", "GHS04", "GHS05", "GHS06", "GHS07", "GHS08", "GHS09", "g/cm³", "cm³", "pm", "eV", "u",
+            "s", "min", "h", "pH", "pKa", "Ka", "Kb", "Kw", "Ksp", "Keq", "aq", "l", "x", "n", "m", "c", "T", "Q", "UV", "SDS", "GHS01", "GHS02", "GHS03", "GHS04", "GHS05", "GHS06", "GHS07", "GHS08", "GHS09", "g/cm³", "cm³", "pm", "eV", "u",
             "A:", "B", "D", "II", "III", "IV", "VI", "VII", "I"
         };
 

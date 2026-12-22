@@ -20,6 +20,7 @@ namespace ChemLabSimV3.Views.Bench3D
             public Vector3 LocalPoint;     // point on the anchor that the card is pinned to
             public Vector2 Offset;         // in canvas units
             public bool Hidden;
+            public string Beside;          // name of a card this one moves to the right of instead of covering it
             public string Under;           // name of a card this one moves below instead of covering it
         }
 
@@ -108,8 +109,30 @@ namespace ChemLabSimV3.Views.Bench3D
                 if (other.Rect.name == card.Under && other.Rect.gameObject.activeSelf)
                     at.y = Mathf.Min(at.y, other.Rect.anchoredPosition.y - other.Rect.pivot.y * other.Rect.rect.height - gap - (1f - pivot.y) * size.y);
             if (bottom < top) at.y = Mathf.Clamp(at.y, bottom, top);
+            foreach (var other in cards)
+            {
+                if (other.Rect.name != card.Beside || !other.Rect.gameObject.activeSelf) continue;
+                Rect a = At(other.Rect.anchoredPosition, other.Rect), b = At(at, card.Rect);
+                if (!a.Overlaps(b)) continue;
+                at.x += a.xMax + gap - b.xMin;
+                float over = at.x - right;
+                if (over <= 0f || left >= right) continue;
+                // No room at the right: the other card makes way to the left, as far as it can.
+                at.x = right;
+                float otherLeft = LabScreenLayout.FreeLeft * canvas.x + gap + other.Rect.pivot.x * other.Rect.rect.width;
+                Vector2 moved = other.Rect.anchoredPosition;
+                moved.x = Mathf.Max(Mathf.Min(otherLeft, moved.x), moved.x - over);
+                other.Rect.anchoredPosition = moved;
+            }
             return at;
         }
+
+        private static Rect At(Vector2 position, RectTransform rect)
+            => new Rect(position - Vector2.Scale(rect.pivot, rect.rect.size), rect.rect.size);
+
+        /// <summary>Height of a card as a share of the screen.</summary>
+        public float ShareOfHeight(Card card)
+            => card.Rect.gameObject.activeSelf ? card.Rect.rect.height / Mathf.Max(1f, canvasRect.rect.height) : 0f;
 
         private void LateUpdate()
         {

@@ -1043,6 +1043,8 @@ added	مضاف
 {0} milligrams per kilogram	{0} مليغرام لكل كيلوغرام
 {0} milligrams per liter	{0} مليغرام لكل لتر
 GHS symbols	رموز الخطر
+n/a	لا ينطبق
+Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	Kw = 1.0 × 10⁻¹⁴. المحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
 # ── Guided experiments
 Acid meets base	حمض يلتقي بقاعدة
 Mix hydrochloric acid with sodium hydroxide and watch the thermometer: neutralisation gives out heat.	اخلط حمض الهيدروكلوريك مع هيدروكسيد الصوديوم وراقب مقياس الحرارة: التعادل يطلق حرارة.

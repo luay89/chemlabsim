@@ -44,6 +44,10 @@ namespace ChemLabSimV3.Tests.EditMode.Views
         }
 
         [Test]
+        public void EquationLineThatEndsInASign_KeepsItAtTheEnd()
+            => Assert.That(ArabicText.Shape("باب\nA + B → C +\nD"), Is.EqualTo("\uFE91\uFE8E\uFE8F\n+ C → B + A\nD"));
+
+        [Test]
         public void Lines_AreOrderedOneByOne()
             => Assert.That(ArabicText.Shape("باب 12\nباب"), Is.EqualTo("\uFE91\uFE8E\uFE8F 21\n\uFE91\uFE8E\uFE8F"));
 

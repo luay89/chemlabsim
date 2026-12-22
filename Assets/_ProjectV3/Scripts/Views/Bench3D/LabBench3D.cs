@@ -158,6 +158,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private PourFlask pourFlask;
         private LabInstruments instruments;
         private PinnedCards cards;
+        private BenchFraming framing;
         private PinnedCards.Card labelA, labelB;
         private Transform beakerRoot;
         private string shownReagentB;
@@ -748,6 +749,15 @@ namespace ChemLabSimV3.Views.Bench3D
             labelB = cards.Add("ReagentBLabel", string.Empty, labelTint, pourFlask.transform, new Vector3(0f, 0f, -0.17f),
                                new Vector2(0.5f, 1f), new Vector2(0f, -8f), 190f, 16f);
             labelA.Value.enableWordWrapping = labelB.Value.enableWordWrapping = true;   // long names stay inside
+            labelB.Beside = "ReagentALabel";
+            labelB.Rect.SetAsFirstSibling();   // the flask's tag moves with it: under the readings, not over them
+            labelA.Rect.SetAsFirstSibling();
+            framing = BenchFraming.Of(Camera.main);
+            if (framing != null)
+            {
+                framing.Foot = beakerRoot;
+                framing.FootPoint = new Vector3(0f, 0f, -OuterRadius);
+            }
             LabAtmosphere.SetUp(Camera.main, transform, UnityEngine.Application.isMobilePlatform);
         }
 
@@ -1323,6 +1333,13 @@ namespace ChemLabSimV3.Views.Bench3D
                 }
                 else
                     ApplyFx(fx, reaction);
+            }
+
+            // Room for the taller of the two reagent tags under the glassware, with the gaps around it.
+            if (framing != null && cards != null)
+            {
+                float tag = Mathf.Max(cards.ShareOfHeight(labelA), cards.ShareOfHeight(labelB));
+                framing.FootRoom = tag > 0f ? tag + 0.03f : 0f;
             }
 
             float dt = Time.deltaTime;

@@ -559,6 +559,7 @@ namespace ChemLabSimV3.Views.Layout
                 {
                     hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
                     hintGroup.blocksRaycasts = false;
+                    hint.sizeDelta += new Vector2(0f, 10f);   // the second line touched the edge
                 }
                 hintHeight = hint.sizeDelta.y;
                 hint.anchorMin = hint.anchorMax = hint.pivot = new Vector2(0.5f, 0f);
@@ -566,7 +567,7 @@ namespace ChemLabSimV3.Views.Layout
                 hint.sizeDelta = new Vector2(Mathf.Clamp(free, 200f, 720f), hintHeight);
             }
 
-            float top = above + (HintVisible ? hintHeight + Gap : 0f);
+            float top = above + (HintVisible && !Metrics.Phone ? hintHeight + Gap : 0f);   // on a phone the hint soon leaves
             FreeBottom = fullView ? 0f : (Screen.safeArea.yMin + top * scale) / Screen.height;
 
             // Headline between the edge buttons, smaller on a phone; the toast below the middle.
@@ -628,7 +629,8 @@ namespace ChemLabSimV3.Views.Layout
             var textRect = NewRect("Label", rect);
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+            textRect.offsetMin = new Vector2(5f, 0f);
+            textRect.offsetMax = new Vector2(-5f, 0f);
             var text = textRect.gameObject.AddComponent<TextMeshProUGUI>();
             text.text = label;
             text.fontSize = 18;
