@@ -22,10 +22,10 @@ namespace ChemLabSimV3.Views.Layout
 {
     public class MaterialPickerView : MonoBehaviour
     {
-        public const float BarHeight = 38f;
-        private const float SheetHeight = 330f, Gap = 6f;
-        private const float ChipWidth = 84f;
-        private static readonly Vector2 CardSize = new Vector2(164f, 84f);
+        public const float BarHeight = 44f;
+        private const float SheetHeight = 370f, Gap = 6f;
+        private const float ChipWidth = 92f;
+        private static readonly Vector2 CardSize = new Vector2(168f, 92f);
 
         private LabInputController input;
         private HouseholdCatalog household;
@@ -68,7 +68,7 @@ namespace ChemLabSimV3.Views.Layout
             // A wide screen shares the space out; a narrow one scrolls.
             float chip = Mathf.Max(ChipWidth, (width - Gap * (chips.Count - 1)) / chips.Count);
             foreach (var image in chips.Values) image.GetComponent<LayoutElement>().minWidth = chip;
-            sheet.sizeDelta = new Vector2(0f, Mathf.Min(SheetHeight, available * 0.55f));
+            sheet.sizeDelta = new Vector2(0f, Mathf.Min(SheetHeight, available * 0.66f));
         }
 
         private void Build(RectTransform root)
@@ -100,7 +100,7 @@ namespace ChemLabSimV3.Views.Layout
             var header = Rect("Header", sheet);
             header.anchorMin = new Vector2(0f, 1f);
             header.anchorMax = Vector2.one;
-            header.offsetMin = new Vector2(10f, -42f);
+            header.offsetMin = new Vector2(10f, -50f);
             header.offsetMax = new Vector2(-10f, -8f);
             var hl = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = Gap;
@@ -137,7 +137,7 @@ namespace ChemLabSimV3.Views.Layout
             var area = (RectTransform)cardScroll.transform;
             Fill(area);
             area.offsetMin = new Vector2(10f, 58f);
-            area.offsetMax = new Vector2(-10f, -48f);
+            area.offsetMax = new Vector2(-10f, -56f);
             var grid = cards.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = CardSize;
             grid.spacing = new Vector2(Gap, Gap);
@@ -185,7 +185,7 @@ namespace ChemLabSimV3.Views.Layout
                 slot = 0;
                 dilution = 1;
                 lastPick = null;
-                SetInfo("اختر المادة التي في الكأس (A)، ثم المادة التي تُصب عليها (B)، ثم اضغط Mix.");
+                SetInfo("اختر المادة التي في الكأس (A)، ثم المادة التي تُصب عليها (B)، ثم اضغط «اخلط» (Mix).");
             }
             shelf = chosen;
             sheet.gameObject.SetActive(true);
@@ -304,7 +304,7 @@ namespace ChemLabSimV3.Views.Layout
 
             var formula = Line(card, "Formula", 0.24f, 0.46f, 14f, LabTheme.TitleColor);
             formula.text = bottle.Formula == "Milk" ? string.Empty : Data.ChemText.Formula(bottle.Formula);
-            var foot = Line(card, "State", 0.03f, 0.24f, 11f, LabTheme.MutedText);
+            var foot = Line(card, "State", 0.03f, 0.26f, 12f, LabTheme.MutedText);
             string strength = m.stockConcentrationM > 0f ? " " + BottleChoice.Molar(m.stockConcentrationM) : string.Empty;
             string hazard = MaterialCatalog.HazardAr(m.hazardLevel);
             UiKit.SetArabic(foot, MaterialCatalog.StateAr(m.GetState()) + strength + (hazard.Length > 0 ? $"، <color={HazardColour(m.hazardLevel)}>{hazard}</color>" : string.Empty));
@@ -372,7 +372,7 @@ namespace ChemLabSimV3.Views.Layout
             t.rectTransform.offsetMax = new Vector2(-6f, 0f);
             t.alignment = TextAlignmentOptions.Center;
             t.enableAutoSizing = true;
-            t.fontSizeMin = 8f;
+            t.fontSizeMin = 9f;
             t.fontSizeMax = size;
             return t;
         }

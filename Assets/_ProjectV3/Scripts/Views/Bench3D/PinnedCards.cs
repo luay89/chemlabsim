@@ -23,6 +23,9 @@ namespace ChemLabSimV3.Views.Bench3D
         }
 
         private RectTransform canvasRect;
+        private CanvasScaler scaler;
+        // The same units as the panels; a little smaller on a phone, where the cards share the bench with the beaker.
+        private const float PhoneShare = 0.72f;
         private readonly System.Collections.Generic.List<Card> cards = new System.Collections.Generic.List<Card>();
 
         public static PinnedCards Create(Transform parent)
@@ -33,12 +36,10 @@ namespace ChemLabSimV3.Views.Bench3D
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = -1;   // under the lab panels
             var scaler = go.AddComponent<CanvasScaler>();
-            bool phone = UnityEngine.Application.isMobilePlatform;
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = phone ? new Vector2(1280f, 720f) : new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = phone ? 1f : 0.5f;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             var cards = go.AddComponent<PinnedCards>();
             cards.canvasRect = (RectTransform)go.transform;
+            cards.scaler = scaler;
             return cards;
         }
 
@@ -66,9 +67,9 @@ namespace ChemLabSimV3.Views.Bench3D
                 Anchor = anchor,
                 LocalPoint = localPoint,
                 Offset = offset,
-                Title = Label(rect, title, 11f, new Color(0.55f, 0.85f, 0.7f), FontStyles.Bold),
+                Title = Label(rect, title, 12f, new Color(0.55f, 0.85f, 0.7f), FontStyles.Bold),
                 Value = Label(rect, "--", valueSize, new Color(0.65f, 1f, 0.82f), FontStyles.Bold),
-                Caption = Label(rect, string.Empty, 11f, new Color(0.6f, 0.82f, 0.72f), FontStyles.Normal)
+                Caption = Label(rect, string.Empty, 13f, new Color(0.6f, 0.82f, 0.72f), FontStyles.Normal)
             };
             card.Title.characterSpacing = 4;
             card.Title.gameObject.SetActive(!string.IsNullOrEmpty(title));
@@ -94,6 +95,9 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private void LateUpdate()
         {
+            var metrics = LabScreenLayout.Metrics;
+            float scale = metrics.ScaleFactor * (metrics.Phone ? PhoneShare : 1f);
+            if (!Mathf.Approximately(scaler.scaleFactor, scale)) scaler.scaleFactor = scale;
             var cam = Camera.main;
             if (cam == null) return;
             foreach (var card in cards)

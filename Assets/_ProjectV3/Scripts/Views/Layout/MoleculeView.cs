@@ -355,7 +355,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             var canvas = GetComponentInParent<Canvas>();
             if (canvas == null || headerElement == null) return;
-            float dpi = Screen.dpi, scaleFactor = canvas.rootCanvas.scaleFactor;
+            float dpi = Screen.dpi, scaleFactor = transform.lossyScale.x;   // px per unit, with the host's own scale
             if (Mathf.Approximately(dpi, sizedForDpi) && Mathf.Approximately(scaleFactor, sizedForScale)) return;
             sizedForDpi = dpi;
             sizedForScale = scaleFactor;

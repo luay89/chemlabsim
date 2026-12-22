@@ -1,6 +1,13 @@
 # Project Status
 
-Last reviewed: `2026-12-03`
+Last reviewed: `2026-12-22`
+
+## Full screen, typed numbers and Arabic (2026-12-22)
+
+- `LabScreenLayout` / `LabScreenMetrics`: the bench fills the screen; controls and results are drawers sized in density-independent units for phone, tablet and desktop. `-chemlab-phone` and `-chemlab-tablet` preview those layouts on a desktop build.
+- `NumberField`: temperature, electrolysis current (0-10 A) and amounts are typed; Arabic digits are accepted. `ElectrolysisModel` turns current and time into amounts with Faraday's law (bench time x60).
+- Language: Arabic by default, switched with `LanguageButton`, stored in the save. Code and data stay in English; `UiLocalizer` translates each label just before it is drawn, using `ArabicUi` and `Resources/Data/ui_ar.txt`. A new English text needs a line there; the screenshot tour logs `[TourMissing]` for texts without one.
+- Names, observations, conditions and explanations of the 436 reactions are generated in Arabic from their data (`ReactionTextAr`, `ReactionWhyAr`), shorter than the authored English. Quoted source texts in the periodic table stay in English.
 
 ## High-Level Summary
 

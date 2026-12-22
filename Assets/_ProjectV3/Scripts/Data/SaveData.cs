@@ -16,6 +16,7 @@ namespace ChemLabSimV3.Data
         public ObjectiveSaveData objective = new ObjectiveSaveData();
         public NotebookSaveData notebook = new NotebookSaveData();
         public int languageIndex;
+        public bool languageChosen;   // false = the player never used the language button
     }
 
     // -- Progress ------------------------------------------

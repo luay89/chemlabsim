@@ -66,11 +66,10 @@ namespace ChemLabSimV3.Controllers
 
         protected override void OnInitialize()
         {
-            // Restore saved language preference
             var save = ServiceLocator.Get<SaveService>();
-            int restoredLang = (save != null && save.HasSave()) ? save.GetSaveData().languageIndex : 0;
-            currentLanguageIndex = restoredLang;
-            V3Labels.CurrentLanguage = restoredLang;
+            var language = ServiceLocator.Get<LanguageService>();
+            currentLanguageIndex = language != null ? (int)language.CurrentLanguage : 0;
+            V3Labels.CurrentLanguage = currentLanguageIndex;
 
             lastReactionResult = default;
             lastProgress = default;

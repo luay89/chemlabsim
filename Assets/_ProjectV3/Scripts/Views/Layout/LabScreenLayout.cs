@@ -1,11 +1,15 @@
-// ChemLabSim v3 — LabV3 screen layout (phone + desktop)
-// Keeps the 3D beaker in the middle of the screen:
-//   • left   : Lab Controls (scaled down if taller than the screen)
+// ChemLabSim v3 — LabV3 screen layout (phone, tablet, desktop)
+// The 3D bench fills the whole screen; the controls lie over it:
+//   • left   : Lab Controls, a scrolling drawer with Mix and the speed bar under it
 //   • centre : free for the beaker; the material picker's category bar at the bottom
 //   • right  : one column of tabs, each a vertical scroll list — "Learn" (guided
 //              experiments), "Result" (result, identity, details, explanation, safety,
 //              quiz), "Progress" (objective, challenge, progress, notebook), "Assistant"
 //              and "Tests"
+// Each column opens and closes with the button at its edge. On phones and most tablets
+// (LabScreenMetrics.Compact) only one is open at a time and Mix closes the controls, so the
+// reaction is seen; "Full view" clears everything off the bench on any screen. A closed column is
+// moved off the screen, not switched off, so its views keep following the experiment.
 // Everything sits inside a SafeArea rect (notches, rounded corners, nav bars).
 // It only re-parents the existing panels at runtime; views and controllers keep
 // their references, so no scene or controller changes are needed.
@@ -35,22 +39,30 @@ namespace ChemLabSimV3.Views.Layout
             "ObjectivePanel", "ChallengePanel", "ProgressPanel", "NotebookPanel"
         };
 
-        // ── Sizes (canvas reference units) ──────────────────────────────
-        private const float Margin    = 16f;
+        // ── Sizes (canvas units, see LabScreenMetrics) ──────────────────
         private const float TabHeight = 44f;
         private const float Gap       = 8f;
-        private const float SpeedBarHeight = 44f;
-        private static readonly Vector2 DesktopReference = new Vector2(1920f, 1080f);
-        private static readonly Vector2 PhoneReference   = new Vector2(1280f, 720f);
-        private const float DesktopColumnWidth = 480f;
-        private const float PhoneColumnWidth   = 400f;
-        private const float PhoneMaxDiagonalInches = 7f;
+        private const float BarRow    = 44f;    // speed bar
+        private const float MixHeight = 52f;
+        private const float HandleWidth = 96f, HandleHeight = 44f;
+        private const float SlideSeconds = 0.18f;
+        private const float OverlayMinHeight = 560f;   // the full-screen panels are designed for at least this
+
+        /// <summary>Sizes of the current screen (the bench cards use the same scale).</summary>
+        public static LabScreenMetrics Metrics { get; private set; } = LabScreenMetrics.For(1920f, 1080f, 0f, false);
+        /// <summary>The part of the screen the bench is seen in, between the open columns (0…1 of the width).</summary>
+        public static float FreeLeft { get; private set; }
+        public static float FreeRight { get; private set; } = 1f;
 
         private static readonly Color TabOn  = new Color(0.16f, 0.45f, 0.85f, 1f);
         private static readonly Color TabOff = new Color(0.12f, 0.14f, 0.20f, 0.92f);
 
         private RectTransform safeArea;
-        private RectTransform controlsPanel;
+        private RectTransform controlsPanel, controlsDrawer, column, mixRow, overlayHost;
+        private RectTransform controlsHandle, resultsHandle, fullHandle;
+        private CanvasGroup controlsGroup, columnGroup, mixGroup, speedGroup, pickerGroup, hintGroup, controlsHandleGroup, resultsHandleGroup;
+        private bool leftOpen, rightOpen, fullView;
+        private float leftSlide, rightSlide;     // 0 = off the screen, 1 = open
         private const int LearnTab = 0, ResultTab = 1, ProgressTab = 2, AssistantTab = 3, TestsTab = 4;
         private ScrollRect[] scrolls;
         private Image[] tabImages;
@@ -62,8 +74,11 @@ namespace ChemLabSimV3.Views.Layout
         private GameObject quizPanel, quizHintPanel;
         private Rect lastSafeArea;
         private Vector2 lastScreen;
-        private float columnWidth;
-        private int placeFrames;   // re-place floating panels for a few frames after the scaler changes
+        private int placeFrames;   // re-place the panels for a few frames after the scaler changes
+
+        public bool ControlsOpen => leftOpen && !fullView;
+        public bool ResultsOpen => rightOpen && !fullView;
+        public bool FullView => fullView;
 
         // ── Bootstrap ───────────────────────────────────────────────────
 
@@ -93,22 +108,17 @@ namespace ChemLabSimV3.Views.Layout
 
         private void Start()
         {
-            bool phone = IsPhone();
-            ApplyScaler(phone);
-
+            ApplyScaler();
             safeArea = CreateSafeArea();
-            columnWidth = phone ? PhoneColumnWidth : DesktopColumnWidth;
-
             controlsPanel = FindPanel("LabInputPanel");
+            materialPicker = MaterialPickerView.Create(safeArea);   // first, so the columns cover it
+            pickerGroup = materialPicker.gameObject.AddComponent<CanvasGroup>();
 
-            materialPicker = MaterialPickerView.Create(safeArea);   // first, so full-screen panels cover it
-
-            var column = NewRect("InfoColumn", safeArea);
+            column = NewRect("InfoColumn", safeArea);
             column.anchorMin = new Vector2(1f, 0f);
             column.anchorMax = new Vector2(1f, 1f);
             column.pivot = new Vector2(1f, 0.5f);
-            column.sizeDelta = new Vector2(columnWidth, -2f * Margin);
-            column.anchoredPosition = new Vector2(-Margin, 0f);
+            columnGroup = column.gameObject.AddComponent<CanvasGroup>();
 
             var tabs = NewRect("Tabs", column);
             tabs.anchorMin = new Vector2(0f, 1f);
@@ -122,11 +132,11 @@ namespace ChemLabSimV3.Views.Layout
 
             tabImages = new[]
             {
-                CreateTab(tabs, "Learn",     () => ShowTab(LearnTab)),
-                CreateTab(tabs, "Result",    () => ShowTab(ResultTab)),
-                CreateTab(tabs, "Progress",  () => ShowTab(ProgressTab)),
-                CreateTab(tabs, "Assistant", () => ShowTab(AssistantTab)),
-                CreateTab(tabs, "Tests",     () => ShowTab(TestsTab)),
+                CreateTab(tabs, "Learn",     () => OpenTab(LearnTab)),
+                CreateTab(tabs, "Result",    () => OpenTab(ResultTab)),
+                CreateTab(tabs, "Progress",  () => OpenTab(ProgressTab)),
+                CreateTab(tabs, "Assistant", () => OpenTab(AssistantTab)),
+                CreateTab(tabs, "Tests",     () => OpenTab(TestsTab)),
             };
             scrolls = new[]
             {
@@ -143,22 +153,33 @@ namespace ChemLabSimV3.Views.Layout
             amounts.transform.SetSiblingIndex(1);   // right below the reaction result
             // Molecules: a row in the Result tab (only for reactions with a molecular view) that opens
             // a full-screen panel, like the periodic table.
-            var molecules = MoleculeLauncher.Create(scrolls[ResultTab].content, MoleculeView.Create(safeArea));
+            overlayHost = NewRect("Overlays", safeArea);
+            overlayHost.anchorMin = overlayHost.anchorMax = overlayHost.pivot = new Vector2(0.5f, 0.5f);
+            var molecules = MoleculeLauncher.Create(scrolls[ResultTab].content, MoleculeView.Create(overlayHost));
             molecules.transform.SetSiblingIndex(2);
             ContentsPanelView.Create(scrolls[ResultTab].content).transform.SetSiblingIndex(0);   // the beaker, live
             assistantView = LabAssistantView.Create(scrolls[AssistantTab].content);
-            assistantView.SetWidth(columnWidth);
             LabTestsView.Create(scrolls[TestsTab].content);
             LearnView.Create(scrolls[LearnTab].content);
-            PredictView.Create(controlsPanel);
-            CreatePeriodicTableButton();
+            BuildControlsDrawer();
+            CreateMenuRow();
             speedBar = SimulationSpeedBar.Create(safeArea);
+            speedGroup = speedBar.gameObject.AddComponent<CanvasGroup>();
 
             quizPanel = FindPanel("QuizPanel")?.gameObject;
             quizHintPanel = FindPanel("QuizHintPanel")?.gameObject;
             headline = ReactionHeadline.Create(safeArea);
+            controlsHandle = CreateHandle("ControlsHandle", "Controls", ToggleControls, out controlsHandleGroup);
+            resultsHandle = CreateHandle("ResultsHandle", "Results", ToggleResults, out resultsHandleGroup);
+            fullHandle = CreateHandle("FullViewHandle", "Full view", ToggleFullView, out _);
+            overlayHost.SetAsLastSibling();
             LabTheme.Apply(transform);
 
+            // Start with the controls in view; a wide screen has room for the results as well.
+            leftOpen = true;
+            rightOpen = !Metrics.Compact;
+            leftSlide = leftOpen ? 1f : 0f;
+            rightSlide = rightOpen ? 1f : 0f;
             ShowTab(ResultTab);
             ApplySafeArea();
         }
@@ -180,14 +201,21 @@ namespace ChemLabSimV3.Views.Layout
             if (safeArea == null) return;
             if (Screen.safeArea != lastSafeArea || new Vector2(Screen.width, Screen.height) != lastScreen)
                 ApplySafeArea();
-            // The scaler applies the new reference size on its next update, so sizes that
-            // depend on the canvas width are set again once it has settled.
-            if (placeFrames > 0)
+
+            float step = Time.unscaledDeltaTime / SlideSeconds;   // also while the lab is paused
+            float left = Mathf.MoveTowards(leftSlide, ControlsOpen ? 1f : 0f, step);
+            float right = Mathf.MoveTowards(rightSlide, ResultsOpen ? 1f : 0f, step);
+            bool sliding = left != leftSlide || right != rightSlide;
+            leftSlide = left;
+            rightSlide = right;
+            // The canvas takes the new scale on its next update, so the sizes that depend on it are
+            // set again once it has settled.
+            if (sliding || placeFrames > 0)
             {
-                placeFrames--;
-                PlaceFloatingPanels();
+                placeFrames = Mathf.Max(0, placeFrames - 1);
+                PlacePanels();
             }
-            FitControlsPanel();
+            if (hintGroup != null) hintGroup.alpha = HintVisible ? 1f : 0f;
 
             // "Think about it" repeats the quiz question; show it only when there is no quiz.
             if (quizHintPanel != null && quizPanel != null && quizPanel.activeSelf && quizHintPanel.activeSelf)
@@ -198,27 +226,96 @@ namespace ChemLabSimV3.Views.Layout
         // tabs answer the new experiment by themselves, so they stay open).
         private void OnReactionEvaluated(ReactionEvaluatedEvent e) => OnNewExperiment();
         private void OnReactionNotFound(ReactionNotFoundEvent e) => OnNewExperiment();
-        private void OnNewExperiment() => ShowTab(activeTab == AssistantTab || activeTab == LearnTab ? activeTab : ResultTab);
+        private void OnNewExperiment()
+        {
+            ShowTab(activeTab == AssistantTab || activeTab == LearnTab ? activeTab : ResultTab);
+            if (!Metrics.Compact) return;
+            // Show the reaction, unless the answer to a prediction is being read …
+            if (predictCard == null || !predictCard.gameObject.activeSelf) leftOpen = false;
+            placeFrames = 2;
+            UpdateHandles();
+            if (!rightOpen) SetHandle(resultsHandle, "Results", LabTheme.Accent);   // … and that there is a result to read
+        }
+
+        // ── Opening and closing ─────────────────────────────────────────
+
+        public void ToggleControls() => SetOpen(!leftOpen, rightOpen && !(Metrics.Compact && !leftOpen));
+        public void ToggleResults() => SetOpen(leftOpen && !(Metrics.Compact && !rightOpen), !rightOpen);
+
+        public void SetOpen(bool controls, bool results)
+        {
+            fullView = false;
+            leftOpen = controls;
+            rightOpen = results;
+            placeFrames = 2;
+            UpdateHandles();
+        }
+
+        /// <summary>Clears the panels off the bench, or puts them back as they were.</summary>
+        public void ToggleFullView()
+        {
+            fullView = !fullView;
+            if (materialPicker != null) materialPicker.Close();
+            placeFrames = 2;
+            UpdateHandles();
+        }
+
+        private void OpenTab(int tab)
+        {
+            ShowTab(tab);
+            if (!ResultsOpen) SetOpen(leftOpen && !Metrics.Compact, true);
+        }
+
+        private void UpdateHandles()
+        {
+            SetHandle(controlsHandle, leftOpen ? "Hide" : "Controls", LabTheme.ControlColor);
+            SetHandle(resultsHandle, rightOpen ? "Hide" : "Results", LabTheme.ControlColor);
+            SetHandle(fullHandle, fullView ? "Show panels" : "Full view", LabTheme.ControlColor);
+        }
+
+        private static void SetHandle(RectTransform handle, string label, Color colour)
+        {
+            if (handle == null) return;
+            handle.GetComponent<Image>().color = colour;
+            var text = handle.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (handleLabels.TryGetValue(handle, out string shown) && shown == label) return;
+            handleLabels[handle] = label;
+            text.text = label;
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<RectTransform, string> handleLabels =
+            new System.Collections.Generic.Dictionary<RectTransform, string>();
+
+        private RectTransform CreateHandle(string name, string label, UnityEngine.Events.UnityAction onClick, out CanvasGroup group)
+        {
+            var button = UiKit.AddButton(safeArea, name, label, LabTheme.ControlColor, onClick);
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.sizeDelta = new Vector2(HandleWidth, HandleHeight);
+            handleLabels[rect] = label;
+            group = rect.gameObject.AddComponent<CanvasGroup>();
+            return rect;
+        }
 
         // ── Layout pieces ───────────────────────────────────────────────
 
-        private static bool IsPhone()
+        /// <summary>Sizes for the current window. "-chemlab-phone" and "-chemlab-tablet" preview those layouts on a desktop build.</summary>
+        private static LabScreenMetrics Measure()
         {
-            // "-chemlab-phone" previews the phone layout on a desktop build (screenshot checks).
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-chemlab-phone") >= 0) return true;
-            if (!UnityEngine.Application.isMobilePlatform) return false;
-            if (Screen.dpi <= 0f) return true;
-            float w = Screen.width / Screen.dpi, h = Screen.height / Screen.dpi;
-            return Mathf.Sqrt(w * w + h * h) < PhoneMaxDiagonalInches;
+            var args = System.Environment.GetCommandLineArgs();
+            float shortSide = Mathf.Min(Screen.width, Screen.height);
+            if (System.Array.IndexOf(args, "-chemlab-phone") >= 0) return LabScreenMetrics.For(Screen.width, Screen.height, shortSide / 2.6f, true);
+            if (System.Array.IndexOf(args, "-chemlab-tablet") >= 0) return LabScreenMetrics.For(Screen.width, Screen.height, shortSide / 6.2f, true);
+            return LabScreenMetrics.For(Screen.width, Screen.height, Screen.dpi, UnityEngine.Application.isMobilePlatform);
         }
 
-        private void ApplyScaler(bool phone)
+        private void ApplyScaler()
         {
+            Metrics = Measure();
             var scaler = GetComponent<CanvasScaler>();
             if (scaler == null) return;
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = phone ? PhoneReference : DesktopReference;
-            scaler.matchWidthOrHeight = phone ? 1f : 0.5f;   // phones: size by height, width is free
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = Metrics.ScaleFactor;
         }
 
         private RectTransform CreateSafeArea()
@@ -243,108 +340,238 @@ namespace ChemLabSimV3.Views.Layout
         {
             lastSafeArea = Screen.safeArea;
             lastScreen = new Vector2(Screen.width, Screen.height);
-            placeFrames = 2;
+            placeFrames = 3;
             if (Screen.width <= 0 || Screen.height <= 0) return;
+
+            bool wasCompact = Metrics.Compact;
+            ApplyScaler();
+            if (Metrics.Compact && !wasCompact && leftOpen && rightOpen) rightOpen = false;
+            assistantView.SetWidth(Metrics.ColumnWidth);
+            UpdateHandles();
 
             Rect area = Screen.safeArea;
             safeArea.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safeArea.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
         }
 
-        private void FitControlsPanel()
+        // ── Left drawer ────────────────────────────────────────────────
+
+        /// <summary>Puts Lab Controls in a scroll list; Mix and Predict stay in reach under it.</summary>
+        private void BuildControlsDrawer()
         {
+            controlsDrawer = NewRect("ControlsDrawer", safeArea);
+            controlsDrawer.anchorMin = new Vector2(0f, 0f);
+            controlsDrawer.anchorMax = new Vector2(0f, 1f);
+            controlsDrawer.pivot = new Vector2(0f, 1f);
+            controlsGroup = controlsDrawer.gameObject.AddComponent<CanvasGroup>();
             if (controlsPanel == null) return;
-            float available = safeArea.rect.height - 3f * Margin - SpeedBarHeight;
-            float needed = controlsPanel.rect.height;
-            float scale = needed > 0f && available > 0f ? Mathf.Min(1f, available / needed) : 1f;
-            if (!Mathf.Approximately(controlsPanel.localScale.x, scale))
-                controlsPanel.localScale = new Vector3(scale, scale, 1f);
+
+            var hit = controlsDrawer.gameObject.AddComponent<Image>();
+            LabTheme.Round(hit, LabTheme.PanelColor);
+            controlsDrawer.gameObject.AddComponent<RectMask2D>();
+            controlsPanel.SetParent(controlsDrawer, false);
+            controlsPanel.anchorMin = new Vector2(0f, 1f);
+            controlsPanel.anchorMax = new Vector2(1f, 1f);
+            controlsPanel.pivot = new Vector2(0.5f, 1f);
+            controlsPanel.sizeDelta = new Vector2(0f, controlsPanel.sizeDelta.y);
+            controlsPanel.anchoredPosition = Vector2.zero;
+            var scroll = controlsDrawer.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = controlsDrawer;
+            scroll.content = controlsPanel;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+
+            var mix = FindObjectOfType<MixButtonView>(true);
+            if (mix != null)
+            {
+                mixRow = (RectTransform)mix.transform;
+                mixRow.SetParent(safeArea, false);
+                mixRow.anchorMin = mixRow.anchorMax = mixRow.pivot = Vector2.zero;
+                mixGroup = mixRow.gameObject.AddComponent<CanvasGroup>();
+            }
+            // The questions cover the whole column, so they can be read without scrolling.
+            var predict = PredictView.Create(controlsPanel, safeArea);
+            if (predict != null) predict.Opening += () => { if (!ControlsOpen) SetOpen(true, rightOpen && !Metrics.Compact); };
+            predictCard = predict != null ? predict.Card : null;
+            EnlargeControls();
         }
 
-        private void PlaceFloatingPanels()
+        private RectTransform predictCard;
+
+        /// <summary>The scene's rows were drawn for a mouse; make them tall enough for a finger.</summary>
+        private void EnlargeControls()
         {
-            if (controlsPanel != null)
+            foreach (var text in controlsPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+                text.fontSize = Mathf.Round(text.fontSize * 1.15f);
+            foreach (Transform row in controlsPanel)
             {
-                controlsPanel.anchorMin = controlsPanel.anchorMax = controlsPanel.pivot = new Vector2(0f, 1f);
-                controlsPanel.anchoredPosition = new Vector2(Margin, -Margin);
+                var element = row.GetComponent<LayoutElement>();
+                if (element == null || element.ignoreLayout) continue;
+                var dropdown = row.GetComponentInChildren<TMP_Dropdown>(true);
+                if (dropdown != null)
+                {
+                    element.preferredHeight = 72f;
+                    SetHeight(row.Find("Label"), 28f);
+                    SetHeight(dropdown.transform, 42f);
+                    var item = dropdown.template != null ? dropdown.template.GetComponentInChildren<Toggle>(true) : null;
+                    if (item != null)   // the rows of the open list
+                    {
+                        var itemRect = (RectTransform)item.transform;
+                        itemRect.sizeDelta = new Vector2(itemRect.sizeDelta.x, 40f);
+                        var content = (RectTransform)itemRect.parent;
+                        content.sizeDelta = new Vector2(content.sizeDelta.x, 40f);
+                    }
+                }
+                else if (element.preferredHeight >= 24f)
+                {
+                    element.preferredHeight = Mathf.Max(40f, element.preferredHeight * 1.25f);
+                    var toggle = row.GetComponentInChildren<Toggle>(true);
+                    var box = toggle != null ? toggle.GetComponent<LayoutElement>() : null;
+                    if (box != null) box.preferredWidth = box.minWidth = 40f;
+                }
+            }
+        }
+
+        private static void SetHeight(Transform t, float height)
+        {
+            var element = t != null ? t.GetComponent<LayoutElement>() : null;
+            if (element != null) element.preferredHeight = height;
+        }
+
+        // ── Placing everything ─────────────────────────────────────────
+
+        // On a phone the hint only has room beside the open controls, which is where it is needed.
+        private bool HintVisible => !fullView && !(materialPicker != null && materialPicker.IsOpen) && (!Metrics.Phone || leftOpen);
+
+        private void PlacePanels()
+        {
+            float margin = Metrics.Margin, width = safeArea.rect.width, height = safeArea.rect.height;
+            const float left = LabScreenMetrics.ControlsWidth;
+            float right = Metrics.ColumnWidth;
+            float l = Mathf.SmoothStep(0f, 1f, leftSlide), r = Mathf.SmoothStep(0f, 1f, rightSlide);
+
+            // Columns. A closed one is out of the safe area by more than any notch.
+            bool speedUnderControls = leftOpen && !Metrics.Phone;
+            float leftX = Mathf.Lerp(-left - 200f, margin, l);
+            float mixY = margin + (speedUnderControls ? BarRow + Gap : 0f);
+            controlsDrawer.anchoredPosition = new Vector2(leftX, -margin);
+            controlsDrawer.sizeDelta = new Vector2(left, -(margin + mixY + MixHeight + Gap));
+            controlsGroup.blocksRaycasts = leftSlide > 0.5f;
+            if (predictCard != null)
+            {
+                predictCard.anchoredPosition = new Vector2(leftX, 0f);
+                predictCard.sizeDelta = new Vector2(left, -2f * margin);
+            }
+            column.anchoredPosition = new Vector2(Mathf.Lerp(right + 200f, -margin, r), 0f);
+            column.sizeDelta = new Vector2(right, -2f * margin);
+            columnGroup.blocksRaycasts = rightSlide > 0.5f;
+
+            // Free space between them.
+            float freeLeft = Mathf.Lerp(margin, left + margin + Gap, l);
+            float freeRight = width - Mathf.Lerp(margin, right + margin + Gap, r);
+            float scale = Metrics.ScaleFactor, offset = Screen.safeArea.xMin;
+            FreeLeft = Mathf.Lerp(0f, (offset + freeLeft * scale) / Screen.width, l);
+            FreeRight = Mathf.Lerp(1f, (offset + freeRight * scale) / Screen.width, r);
+
+            // Edge buttons.
+            controlsHandle.anchoredPosition = new Vector2(freeLeft, -margin);
+            fullHandle.anchoredPosition = new Vector2(freeLeft, -margin - (fullView ? 0f : HandleHeight + Gap));
+            resultsHandle.anchoredPosition = new Vector2(freeRight - HandleWidth, -margin);
+            Show(controlsHandleGroup, !fullView);
+            Show(resultsHandleGroup, !fullView);
+
+            // Bottom row: speed · materials · Mix. With the controls open, speed and Mix belong to that column.
+            float rowLeft = freeLeft, rowRight = freeRight;
+            var speed = (RectTransform)speedBar.transform;
+            float speedWidth = Metrics.Phone ? 190f : 260f, mixWidth = Metrics.Phone ? 200f : 260f;
+            Show(speedGroup, !fullView && !(Metrics.Phone && leftOpen));
+            speed.anchoredPosition = new Vector2(leftOpen ? leftX : freeLeft, margin);
+            speed.sizeDelta = new Vector2(leftOpen ? left : speedWidth, BarRow);
+            Show(mixGroup, !fullView);
+            if (mixRow != null)
+            {
+                mixRow.anchoredPosition = leftOpen ? new Vector2(leftX, mixY) : new Vector2(freeRight - mixWidth, margin);
+                mixRow.sizeDelta = new Vector2(leftOpen ? left : mixWidth, MixHeight);
+            }
+            if (!leftOpen)
+            {
+                rowLeft += speedWidth + Gap;
+                rowRight -= mixWidth + Gap;
             }
 
-            // Hint: bottom centre, never wider than the free space between the side columns.
+            float barWidth = Mathf.Max(160f, rowRight - rowLeft);
+            float bottom = margin;
+            if (barWidth < 260f && !Metrics.Phone)   // no room between them: one row up
+            {
+                rowLeft = freeLeft;
+                rowRight = freeRight;
+                barWidth = Mathf.Max(200f, rowRight - rowLeft);
+                bottom += MixHeight + Gap;
+            }
+            float barCentre = (rowLeft + rowRight) * 0.5f - width * 0.5f;
+            Show(pickerGroup, !fullView);
+            if (materialPicker != null) materialPicker.Place(barCentre, bottom, barWidth, height);
+
+            // Hint above the materials.
+            float free = freeRight - freeLeft, centre = (freeLeft + freeRight) * 0.5f - width * 0.5f;
+            float above = bottom + Mathf.Max(MaterialPickerView.BarHeight, leftOpen ? 0f : MixHeight) + Gap;
             var hint = FindPanel("GuidancePanel");
+            float hintHeight = 0f;
             if (hint != null)
             {
-                float leftWidth = controlsPanel != null ? controlsPanel.rect.width + Margin : 0f;
-                hint.anchorMin = hint.anchorMax = new Vector2(0f, 0f);
-                hint.pivot = new Vector2(0f, 0f);
-                hint.anchoredPosition = new Vector2(leftWidth + 2f * Margin, Margin);
-                hint.sizeDelta = new Vector2(
-                    Mathf.Max(240f, safeArea.rect.width - leftWidth - columnWidth - 5f * Margin),
-                    hint.sizeDelta.y);
+                if (hintGroup == null)
+                {
+                    hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
+                    hintGroup.blocksRaycasts = false;
+                }
+                hintHeight = hint.sizeDelta.y;
+                hint.anchorMin = hint.anchorMax = hint.pivot = new Vector2(0.5f, 0f);
+                hint.anchoredPosition = new Vector2(centre, above);
+                hint.sizeDelta = new Vector2(Mathf.Clamp(free, 200f, 720f), hintHeight);
             }
 
-            if (speedBar != null)
-            {
-                var bar = (RectTransform)speedBar.transform;
-                bar.anchoredPosition = new Vector2(Margin, Margin);
-                if (controlsPanel != null)
-                    bar.sizeDelta = new Vector2(controlsPanel.rect.width, SpeedBarHeight);
-            }
-
-            // Free space between the side columns: headline on top, picker bar above the hint, toast above the bar.
-            float leftEdge = controlsPanel != null ? controlsPanel.rect.width * controlsPanel.localScale.x + 2f * Margin : Margin;
-            float rightEdge = safeArea.rect.width - columnWidth - 2f * Margin;
-            float centreX = (leftEdge + rightEdge) * 0.5f - safeArea.rect.width * 0.5f;
-            float freeWidth = Mathf.Max(240f, rightEdge - leftEdge - 2f * Margin);
-
+            // Headline between the edge buttons, smaller on a phone; the toast below the middle.
             if (headline != null)
             {
                 var rect = (RectTransform)headline.transform;
-                rect.anchoredPosition = new Vector2(centreX, -Margin);
-                rect.sizeDelta = new Vector2(freeWidth, rect.sizeDelta.y);
+                float size = Metrics.Phone ? 0.68f : 0.9f;
+                rect.localScale = new Vector3(size, size, 1f);
+                rect.anchoredPosition = new Vector2(centre, -margin);
+                rect.sizeDelta = new Vector2(Mathf.Max(200f, free - 2f * (HandleWidth + Gap)) / size, rect.sizeDelta.y);
             }
-
-            float hintHeight = hint != null ? hint.sizeDelta.y : 0f;
-            if (materialPicker != null)
-                materialPicker.Place(centreX, hintHeight + 2f * Margin, freeWidth, safeArea.rect.height);
-
             var toast = FindPanel("AchievementToastPanel");
             if (toast != null)
             {
                 toast.anchorMin = toast.anchorMax = toast.pivot = new Vector2(0.5f, 0f);
-                toast.anchoredPosition = new Vector2(centreX, hintHeight + 3f * Margin + MaterialPickerView.BarHeight);
+                toast.anchoredPosition = new Vector2(centre, above + (HintVisible ? hintHeight + Gap : 0f));
             }
+
+            // Full-screen panels keep their design size and are drawn smaller on a phone.
+            float fit = Mathf.Min(1f, height / OverlayMinHeight);
+            overlayHost.localScale = new Vector3(fit, fit, 1f);
+            overlayHost.sizeDelta = new Vector2(width, height) / fit;
         }
 
-        // Periodic Table & Element Explorer: a full-screen panel over the lab, opened from a small
-        // button in the corner of Lab Controls (beside the panel title).
+        private static void Show(CanvasGroup group, bool on)
+        {
+            if (group == null) return;
+            group.alpha = on ? 1f : 0f;
+            group.blocksRaycasts = group.interactable = on;
+        }
+
+        // Periodic Table & Element Explorer (a full-screen panel over the lab) and the language,
+        // side by side at the top of Lab Controls.
         private PeriodicTableView periodicTable;
 
-        private void CreatePeriodicTableButton()
+        private void CreateMenuRow()
         {
-            periodicTable = PeriodicTableView.Create(safeArea, null);
-            var host = controlsPanel != null ? controlsPanel : safeArea;
-            var rect = NewRect("PeriodicTableButton", host);
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
-            rect.sizeDelta = new Vector2(124f, 24f);
-            rect.anchoredPosition = new Vector2(-8f, -6f);
-            var image = rect.gameObject.AddComponent<Image>();
-            LabTheme.Round(image, LabTheme.Accent, 2f);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(() => periodicTable.Open());
-            var label = NewRect("Label", rect);
-            label.anchorMin = Vector2.zero;
-            label.anchorMax = Vector2.one;
-            label.offsetMin = label.offsetMax = Vector2.zero;
-            var text = label.gameObject.AddComponent<TextMeshProUGUI>();
-            text.text = "Periodic Table";
-            text.fontSize = 13;
-            text.fontStyle = FontStyles.Bold;
-            text.alignment = TextAlignmentOptions.Center;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            var element = rect.gameObject.AddComponent<LayoutElement>();
-            element.ignoreLayout = true;   // the panel's own layout must not move it
+            periodicTable = PeriodicTableView.Create(overlayHost, null);
+            var row = UiKit.Row(controlsPanel != null ? controlsPanel : scrolls[TestsTab].content, "MenuRow");
+            row.SetSiblingIndex(1);   // below the panel's title
+            row.GetComponent<LayoutElement>().preferredHeight = 42f;
+            UiKit.AddButton(row, "PeriodicTableButton", "Periodic Table", LabTheme.Accent, () => periodicTable.Open());
+            LanguageButton.Create(row);
         }
 
         private Image CreateTab(RectTransform parent, string label, UnityEngine.Events.UnityAction onClick)

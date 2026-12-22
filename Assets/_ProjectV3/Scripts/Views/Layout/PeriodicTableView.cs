@@ -225,6 +225,12 @@ namespace ChemLabSimV3.Views.Layout
         {
             if (table == null) return;
             var matches = new HashSet<int>(table.Search(search.text, category).Select(e => e.z));
+            if (ArabicText.HasArabic(search.text))   // the Arabic names are on the element cards
+            {
+                string name = ArabicUi.Fold(search.text.Trim());
+                matches = new HashSet<int>(table.Search(string.Empty, category).Select(e => e.z)
+                    .Where(z => ElementCardData.Load().TryGet(z, out var card) && ArabicUi.Fold(card.nameAr).Contains(name)));
+            }
             foreach (var kv in cells)
             {
                 bool on = matches.Contains(kv.Key);

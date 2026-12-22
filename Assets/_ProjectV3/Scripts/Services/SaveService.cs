@@ -158,6 +158,7 @@ namespace ChemLabSimV3.Services
             snap.notebook.entryCounter = notebookEntryCounter;
 
             snap.languageIndex = languageIndex;
+            snap.languageChosen = true;
             return snap;
         }
 
@@ -223,6 +224,7 @@ namespace ChemLabSimV3.Services
         private void OnLanguageChanged(LanguageChangedEvent evt)
         {
             data.languageIndex = evt.LanguageIndex;
+            data.languageChosen = true;
             SaveGame();
         }
 

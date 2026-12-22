@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using ChemLabSimV3.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,7 @@ namespace ChemLabSimV3.Views
         // Every selectable entry (incl. the optional "-" row) and the subset currently
         // listed in the dropdown after the search filter is applied.
         private readonly List<string> allLabels      = new List<string>();
+        private readonly List<string> allOtherNames  = new List<string>();   // Arabic names, for the search box
         private readonly List<string> allFormulas    = new List<string>();
         private readonly List<string> displayOptions = new List<string>();
         private readonly List<string> formulaValues  = new List<string>();
@@ -70,15 +72,18 @@ namespace ChemLabSimV3.Views
         }
 
         /// <summary>Populate with display labels and underlying formula values.</summary>
-        public void SetOptions(List<string> labels, List<string> formulas, bool allowEmpty)
+        /// <param name="otherNames">Names that also find an entry in the search box (Arabic).</param>
+        public void SetOptions(List<string> labels, List<string> formulas, bool allowEmpty, List<string> otherNames = null)
         {
             allLabels.Clear();
             allFormulas.Clear();
+            allOtherNames.Clear();
 
             if (allowEmpty)
             {
                 allLabels.Add("-");
                 allFormulas.Add(string.Empty);
+                allOtherNames.Add(string.Empty);
             }
 
             int count = Math.Min(labels != null ? labels.Count : 0,
@@ -87,6 +92,7 @@ namespace ChemLabSimV3.Views
             {
                 allLabels.Add(labels[i] ?? string.Empty);
                 allFormulas.Add(formulas[i] ?? string.Empty);
+                allOtherNames.Add(otherNames != null && i < otherNames.Count ? ArabicUi.Fold(otherNames[i]) : string.Empty);
             }
 
             if (searchField != null)
@@ -183,13 +189,14 @@ namespace ChemLabSimV3.Views
         private bool ShowEntries(string query)
         {
             var matches = new List<int>();
+            string folded = ArabicUi.Fold(query);
             if (query != null)
             {
                 for (int rank = 0; rank < 3; rank++)
                 {
                     for (int i = 0; i < allFormulas.Count; i++)
                     {
-                        if (allFormulas[i].Length > 0 && MatchRank(allLabels[i], allFormulas[i], query) == rank)
+                        if (allFormulas[i].Length > 0 && MatchRank(allLabels[i], allFormulas[i], allOtherNames[i], query, folded) == rank)
                             matches.Add(i);
                     }
                 }
@@ -221,12 +228,14 @@ namespace ChemLabSimV3.Views
         }
 
         /// <summary>0 = formula equals the query, 1 = formula or name starts with it, 2 = contains it, -1 = no match.</summary>
-        private static int MatchRank(string label, string formula, string query)
+        private static int MatchRank(string label, string formula, string otherName, string query, string folded)
         {
             const StringComparison cmp = StringComparison.OrdinalIgnoreCase;
             if (string.Equals(formula, query, cmp)) return 0;
             if (formula.StartsWith(query, cmp) || label.StartsWith(query, cmp)) return 1;
             if (label.IndexOf(query, cmp) >= 0 || formula.IndexOf(query, cmp) >= 0) return 2;
+            if (otherName.StartsWith(folded, StringComparison.Ordinal)) return 1;
+            if (otherName.IndexOf(folded, StringComparison.Ordinal) >= 0) return 2;
             return -1;
         }
 

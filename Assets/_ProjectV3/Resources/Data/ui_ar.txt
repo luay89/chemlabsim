@@ -1,0 +1,1513 @@
+# ChemLabSim v3: the interface in Arabic (UTF-8). One entry per line: English, a tab, Arabic.
+# {0}, {1} ... are the parts that change. Read by Data/ArabicUi.cs; lines with # are comments.
+# ── Controls ─────────────────────────────────────────────
+LAB CONTROLS	أدوات المختبر
+Reagents	المواد
+Reagent A	المادة A
+Reagent B	المادة B
+Reagent C (opt.)	المادة C (اختيارية)
+Reagent D (opt.)	المادة D (اختيارية)
+Conditions	الظروف
+Medium	الوسط
+Temperature °C	الحرارة °C
+Stirring	التحريك
+Grinding	الطحن
+Use Catalyst	استعمال حفّاز
+Electric current (DC)	تيار كهربائي مستمر
+Current in amperes (0–10)	شدة التيار بالأمبير (0–10)
+▶  Mix	▶  اخلط
+Mix	اخلط
+Mix Reagents	اخلط المواد
+Predict	توقّع
+Search name or formula	ابحث بالاسم أو الصيغة
+Neutral	متعادل
+Acidic	حمضي
+Basic	قاعدي
+Neutral medium	وسط متعادل
+Acidic medium	وسط حمضي
+Basic medium	وسط قاعدي
+Controls	الأدوات
+Results	النتائج
+Hide	إخفاء
+Full view	عرض كامل
+Show panels	إظهار اللوحات
+Pause	إيقاف
+Periodic Table	الجدول الدوري
+Learn	تعلّم
+Result	النتيجة
+Progress	التقدّم
+Assistant	المساعد
+Tests	تجارب
+Close	إغلاق
+Hint	تلميح
+no bottle concentration	تركيز العبوة غير معروف
+density unknown	الكثافة غير معروفة
+amount in mol	الكمية بالمول
+no molar mass	لا كتلة مولية
+{0} bench stock	{0} محلول المختبر
+diluted 1:{0}	مخفف 1:{0}
+{0} ({1}, diluted 1:{2})	{0} ({1}، مخفف 1:{2})
+# ── Guidance ─────────────────────────────────────────────
+Select reactants and press Mix (one reactant alone tests a decomposition).	اختر المواد ثم اضغط «اخلط» (مادة واحدة وحدها تختبر التفكك).
+Guided Mode	الوضع الموجّه
+Ready — press Mix to evaluate the reaction.	جاهز. اضغط «اخلط» لترى التفاعل.
+Hint: This selection may need an extra reactant in slot 3 or 4.	تلميح: قد يحتاج هذا الاختيار إلى مادة أخرى في الخانة C أو D.
+Tip: Very low stirring and grinding may reduce contact quality.	نصيحة: التحريك والطحن الضعيفان يقللان تلامس المواد.
+Tip: Consider increasing stirring for better reagent contact.	نصيحة: زد التحريك ليتحسن تلامس المواد.
+Tip: Consider increasing grinding for better reagent contact.	نصيحة: زد الطحن ليتحسن تلامس المواد.
+Tip: Low temperature may prevent some reactions from activating.	نصيحة: الحرارة المنخفضة قد تمنع بدء بعض التفاعلات.
+Choose a reactant to begin: two to react them, or one alone to heat or electrolyse it.	اختر مادة لتبدأ: مادتين ليتفاعلا، أو مادة واحدة لتسخينها أو تحليلها كهربائياً.
+Each chosen reactant must be different from the others.	يجب أن تختلف كل مادة عن الأخرى.
+Welcome to the Chemistry Lab!	أهلاً بك في مختبر الكيمياء!
+Pick reactants, set the conditions and press Mix.	اختر المواد واضبط الظروف ثم اضغط «اخلط».
+One reactant on its own can be heated or electrolysed.	يمكن تسخين مادة واحدة وحدها أو تحليلها كهربائياً.
+On	مفعّل
+Off	متوقف
+# ── Progress ─────────────────────────────────────────────
+PROGRESS	التقدّم
+NOTEBOOK	دفتر التجارب
+Notebook	دفتر التجارب
+CHALLENGE	التحدي
+OBJECTIVE	الهدف
+Challenge	التحدي
+Objective	الهدف
+Score:	النقاط:
+Score: {0}	النقاط: {0}
+Level	المستوى
+Level {0}	المستوى {0}
+Lv.{0}	المستوى {0}
+Experiments:	التجارب:
+Experiments: {0}	التجارب: {0}
+Best: {0}	الأفضل: {0}
+Level Up!	مستوى جديد!
+In Progress	قيد التنفيذ
+Completed!	اكتمل!
+{0} pts	{0} نقطة
+Achievement Unlocked!	إنجاز جديد!
+Recent Experiments	آخر التجارب
+No experiments yet.	لا توجد تجارب بعد.
+Basic Reactions	التفاعلات الأساسية
+Medium and Temperature	الوسط والحرارة
+Catalyst and Contact	الحفّاز والتلامس
+Advanced Reaction Conditions	ظروف التفاعل المتقدمة
+First Successful Reaction	أول تفاعل ناجح
+Reach Level 2	بلوغ المستوى 2
+Complete 5 Experiments	إكمال 5 تجارب
+Complete First Challenge	إكمال أول تحدٍّ
+Reach 100 Score	بلوغ 100 نقطة
+Use Catalyst Correctly	استعمال الحفّاز بشكل صحيح
+Complete a successful reaction without catalyst	أكمل تفاعلاً ناجحاً بدون حفّاز
+Use the correct medium in one attempt	استعمل الوسط الصحيح من أول محاولة
+Reach a strong contact factor (>=1.2)	حقق معامل تلامس قوياً (1.2 أو أكثر)
+Complete two successful reactions in a row	أكمل تفاعلين ناجحين متتاليين
+Complete a successful reaction	أكمل تفاعلاً ناجحاً
+Perform one valid successful reaction.	نفّذ تفاعلاً صحيحاً ناجحاً واحداً.
+Complete a reaction using the correct medium.	أكمل تفاعلاً في الوسط الصحيح.
+Complete a reaction with strong contact or proper catalyst use.	أكمل تفاعلاً بتلامس قوي أو باستعمال صحيح للحفّاز.
+Complete an advanced successful reaction under correct conditions.	أكمل تفاعلاً متقدماً ناجحاً في الظروف الصحيحة.
+# ── Result ───────────────────────────────────────────────
+Reaction Successful	نجح التفاعل
+Partial Reaction	تفاعل جزئي
+No Reaction Observed	لم يحدث تفاعل
+Invalid Input	اختيار غير صالح
+Unknown Combination	مزيج غير معروف
+REACTION	تفاعل
+PARTIAL REACTION	تفاعل جزئي
+NO REACTION	لا تفاعل
+NO REACTION UNDER THESE CONDITIONS	لا تفاعل في هذه الظروف
+Reaction Status	حالة التفاعل
+REACTION STATUS	حالة التفاعل
+REACTION RESULT	نتيجة التفاعل
+REACTION IDENTITY	هوية التفاعل
+REACTION DETAILS	تفاصيل التفاعل
+SCIENTIFIC EXPLANATION	التفسير العلمي
+SAFETY NOTE	تنبيه السلامة
+SAFETY NOTES	تنبيهات السلامة
+THINK ABOUT IT	فكّر
+QUIZ	سؤال
+Products	النواتج
+Observations	المشاهدات
+Explanation	التفسير
+Safety Notes	تنبيهات السلامة
+Reaction Type	نوع التفاعل
+Reaction Type {0}	نوع التفاعل: {0}
+Reaction Rate: {0}	سرعة التفاعل: {0}
+Equation:	المعادلة:
+Equation: {0}	المعادلة: {0}
+Required Medium:	الوسط المطلوب:
+Required Medium: {0}	الوسط المطلوب: {0}
+Activation Temp:	حرارة البدء:
+Activation Temp: {0}	حرارة البدء: {0}
+Catalyst:	الحفّاز:
+Catalyst: {0}	الحفّاز: {0}
+Produces Gas:	ينتج غازاً:
+Produces Gas: {0}	ينتج غازاً: {0}
+Yes	نعم
+No	لا
+Any	أي وسط
+Allowed	مسموح
+Not Allowed	غير مسموح
+Medium:	الوسط:
+Medium: {0}	الوسط: {0}
+Temperature:	الحرارة:
+Temperature: {0}	الحرارة: {0}
+Contact:	التلامس:
+Contact: {0}	التلامس: {0}
+Rate:	السرعة:
+Rate: {0}	السرعة: {0}
+Correct	صحيح
+Mismatch	غير مناسب
+Reached	تحققت
+Not Reached	لم تتحقق
+Strong	قوي
+Adequate	كافٍ
+Weak	ضعيف
+Applied	مستعمل
+Not Applied	غير مستعمل
+Scientific Explanation	التفسير العلمي
+Safety Note	تنبيه السلامة
+No safety data.	لا بيانات سلامة.
+Think About It	فكّر
+Unknown	غير معروف
+Unknown Reaction	تفاعل غير معروف
+No verified equation available	لا معادلة موثقة
+The selected combination does not match a verified reaction in the current database.	المزيج المختار لا يطابق تفاعلاً موثقاً في قاعدة البيانات.
+Try a different pair of reactants.	جرّب مادتين أخريين.
+No specific safety data available for this combination.	لا بيانات سلامة خاصة بهذا المزيج.
+Some required conditions were not met.	لم تتحقق بعض الشروط المطلوبة.
+Check medium, temperature, and contact quality.	راجع الوسط والحرارة وجودة التلامس.
+Gas bubbles evolved	تصاعدت فقاعات غاز
+Precipitate formed	تكوّن راسب
+Color change observed	تغيّر اللون
+Exothermic heat released	انطلقت حرارة
+Catalyst accelerated reaction	سرّع الحفّاز التفاعل
+No visible change	لا تغير مرئي
+Activation: {0}°C	حرارة البدء: {0} °C
+Catalyst lowers threshold by {0}°C	الحفّاز يخفض حرارة البدء {0} °C
+Medium mismatch detected	الوسط غير مناسب
+Temperature {0}°C below threshold	الحرارة {0} °C أقل من المطلوب
+Low contact quality ({0})	تلامس ضعيف ({0})
+The selected medium is incompatible with this reaction.	الوسط المختار لا يناسب هذا التفاعل.
+Chemical reactions require a specific medium environment to proceed.	بعض التفاعلات لا تجري إلا في وسط معيّن.
+Current temperature ({0}°C) is {1}°C below the activation threshold ({2}°C).	الحرارة الحالية ({0} °C) أقل بمقدار {1} °C من حرارة البدء ({2} °C).
+Molecules lack sufficient energy to overcome the activation barrier.	لا تملك الجزيئات طاقة كافية لتخطي حاجز التنشيط.
+The reaction occurred partially due to suboptimal conditions.	جرى التفاعل جزئياً لأن الظروف ليست مثالية.
+Contact quality ({0}) is low — consider increasing stirring or grinding.	جودة التلامس ({0}) منخفضة. زد التحريك أو الطحن.
+Contact quality ({0}) is low — try more stirring or grinding.	جودة التلامس ({0}) منخفضة. زد التحريك أو الطحن.
+Temperature ({0}°C) is near but below the activation threshold.	الحرارة ({0} °C) قريبة من حرارة البدء لكنها أقل منها.
+The reaction succeeded under suitable conditions.	نجح التفاعل في ظروف مناسبة.
+The catalyst lowered the activation temperature by {0}°C.	خفض الحفّاز حرارة البدء بمقدار {0} °C.
+Thorough mixing improved contact between reactants.	حسّن الخلط الجيد تلامس المواد.
+The selected medium does not match this reaction's requirements.	الوسط المختار لا يطابق ما يتطلبه التفاعل.
+Temperature ({0}°C) is below the activation threshold ({1}°C).	الحرارة ({0} °C) أقل من حرارة البدء ({1} °C).
+Reaction database is unavailable.	قاعدة بيانات التفاعلات غير متاحة.
+Choose at least one reactant.	اختر مادة واحدة على الأقل.
+Each selected reactant must be different.	يجب أن تختلف المواد المختارة.
+The selected set ({0}) looks incomplete.	المجموعة المختارة ({0}) تبدو ناقصة.
+The selected set looks incomplete.	المجموعة المختارة تبدو ناقصة.
+Some reactions need 3 or 4 reactants.	بعض التفاعلات يحتاج إلى 3 أو 4 مواد.
+No valid reaction matches the selected set ({0}).	لا يوجد تفاعل يطابق المجموعة المختارة ({0}).
+No matching reaction found for the selected reagents.	لا يوجد تفاعل يطابق المواد المختارة.
+No known reaction for this combination.	لا تفاعل معروفاً لهذا المزيج.
+Temperature value is outside the supported range.	قيمة الحرارة خارج المجال المدعوم.
+# Reaction types
+Precipitation	ترسيب
+Neutralization	تعادل
+Redox	أكسدة واختزال
+Gas Evolution	إطلاق غاز
+Thermal	تفاعل حراري
+Synthesis	اتحاد
+Combustion	احتراق
+Single Displacement	إحلال بسيط
+Addition	إضافة
+Reduction	اختزال
+Oxidation	أكسدة
+Decomposition	تفكك
+Complexation	تكوين معقد
+Substitution	استبدال
+Catalytic Decomposition	تفكك بحفّاز
+Thermal Decomposition	تفكك حراري
+Catalytic	تفاعل محفّز
+Esterification	أسترة
+Hydrolysis	تحلل مائي
+Electrochemistry	كيمياء كهربائية
+Indicator	كاشف
+Elimination	حذف
+Polymerization	بلمرة
+Dissociation	تأيّن
+Equilibrium	اتزان
+Acid-Base	حموض وقواعد
+Gas	غازات
+Energy	الطاقة
+Rate	سرعة التفاعل
+# Notebook outcomes
+Success	نجاح
+Partial	جزئي
+Fail	لم يحدث
+Invalid	غير صالح
+NotFound	غير معروف
+# ── Quiz ─────────────────────────────────────────────────
+Correct!	صحيح!
+Well done.	أحسنت.
+Not quite.	ليس تماماً.
+Think about which conditions affect this reaction.	فكّر في الظروف التي تؤثر في هذا التفاعل.
+Why was the selected medium unsuitable for this reaction?	لماذا لم يناسب الوسط المختار هذا التفاعل؟
+What condition must change for this reaction to start?	أي شرط يجب أن يتغير ليبدأ هذا التفاعل؟
+What role did the catalyst play in this reaction?	ما دور الحفّاز في هذا التفاعل؟
+How would better grinding or stirring affect the yield?	كيف يؤثر الطحن أو التحريك الأفضل في التفاعل؟
+What single change would push this to a complete reaction?	أي تغيير واحد يجعل التفاعل كاملاً؟
+Which factors made this reaction succeed?	أي العوامل أنجحت هذا التفاعل؟
+What conditions would help this reaction proceed?	أي ظروف تساعد هذا التفاعل على الحدوث؟
+Why does this combination not form a valid known reaction?	لماذا لا يعطي هذا المزيج تفاعلاً معروفاً؟
+The reaction requires a specific medium that wasn't selected.	يحتاج التفاعل إلى وسط معيّن لم يُختر.
+The temperature was too low for the selected medium.	كانت الحرارة منخفضة جداً للوسط المختار.
+The medium has no effect on chemical reactions.	لا يؤثر الوسط في التفاعلات الكيميائية.
+The temperature must reach the activation threshold for molecules to react.	يجب أن تبلغ الحرارة حد التنشيط كي تتفاعل الجزيئات.
+The medium must be changed to acidic.	يجب تغيير الوسط إلى حمضي.
+More stirring is always enough to start any reaction.	زيادة التحريك تكفي دائماً لبدء أي تفاعل.
+It lowered the activation energy, allowing the reaction at a lower temperature.	خفض طاقة التنشيط فجرى التفاعل عند حرارة أقل.
+It increased the total amount of product.	زاد الكمية الكلية للناتج.
+It changed the type of products formed.	غيّر نوع النواتج.
+Better contact increases the reaction rate and yield.	التلامس الأفضل يزيد سرعة التفاعل ومردوده.
+Grinding changes the chemical composition of reactants.	الطحن يغيّر التركيب الكيميائي للمواد.
+Stirring only affects the temperature of the mixture.	التحريك يؤثر في حرارة المزيج فقط.
+Improve contact quality through more stirring or grinding.	تحسين التلامس بمزيد من التحريك أو الطحن.
+Add a completely different medium.	إضافة وسط مختلف تماماً.
+Remove all catalysts from the reaction.	إزالة كل الحفّازات من التفاعل.
+Correct medium, sufficient temperature, and good contact quality.	وسط صحيح وحرارة كافية وتلامس جيد.
+Only the temperature determines reaction success.	الحرارة وحدها تحدد نجاح التفاعل.
+Reactions always succeed if reagents are mixed.	تنجح التفاعلات دائماً إذا خُلطت المواد.
+Ensure medium, temperature, and contact all match the reaction's needs.	أن يناسب الوسط والحرارة والتلامس ما يحتاجه التفاعل.
+Only increasing the temperature will fix everything.	زيادة الحرارة وحدها تحل كل شيء.
+This reaction cannot proceed under any conditions.	لا يمكن أن يجري هذا التفاعل في أي ظروف.
+# ── Condition reports ────────────────────────────────────
+Reaction failed: {0}	لم يحدث التفاعل: {0}
+Reaction failed.	لم يحدث التفاعل.
+Reaction partially occurred: {0}	جرى التفاعل جزئياً: {0}
+Reaction partially occurred due to {0} limiting factors.	جرى التفاعل جزئياً بسبب {0} عوامل محدِّدة.
+Reaction proceeded successfully.	جرى التفاعل بنجاح.
+All conditions met.	تحققت كل الشروط.
+Reaction proceeds successfully.	يجري التفاعل بنجاح.
+This is electrolysis: it only runs while an electric current flows.	هذا تحليل كهربائي: لا يجري إلا مع مرور تيار كهربائي.
+Switch on the DC power.	شغّل التيار المستمر.
+Electric current is flowing: ions move to the electrodes and are discharged there.	التيار يمر: تتحرك الأيونات إلى القطبين وتفقد شحنتها هناك.
+No specific medium required.	لا يلزم وسط معيّن.
+Medium '{0}' matches the required environment.	الوسط «{0}» مناسب.
+Reaction requires '{0}' medium but '{1}' was provided.	يحتاج التفاعل إلى وسط «{0}» والمختار «{1}».
+Excellent reactant contact (factor {0}).	تلامس ممتاز (المعامل {0}).
+Stirring and grinding are strong.	التحريك والطحن قويان.
+Adequate reactant contact (factor {0}).	تلامس كافٍ (المعامل {0}).
+Weak reactant contact (factor {0}).	تلامس ضعيف (المعامل {0}).
+Increase stirring or grinding.	زد التحريك أو الطحن.
+Temperature {0}°C meets activation threshold ({1}°C).	الحرارة {0} °C تحقق حد التنشيط ({1} °C).
+Temperature {0}°C is slightly below activation threshold ({1}°C).	الحرارة {0} °C أقل قليلاً من حد التنشيط ({1} °C).
+Temperature {0}°C is too low.	الحرارة {0} °C منخفضة جداً.
+Activation requires {0}°C.	يحتاج البدء إلى {0} °C.
+This reaction requires a catalyst to proceed.	يحتاج هذا التفاعل إلى حفّاز.
+Catalyst applied — activation threshold lowered by {0}°C.	الحفّاز مستعمل: انخفض حد التنشيط {0} °C.
+Catalyst added but this reaction does not benefit from it.	أضيف حفّاز لكن هذا التفاعل لا يستفيد منه.
+No catalyst used.	لا حفّاز.
+# ── Amounts panel ────────────────────────────────────────
+AMOUNTS & LIMITING REACTANT	الكميات والمادة المحدِّدة
+<color=#FFBD47>The reaction did not proceed under these conditions.	<color=#FFBD47>لم يجرِ التفاعل في هذه الظروف.
+The numbers below are what it would give if it did.</color>	الأرقام أدناه هي ما كان سيعطيه لو جرى.</color>
+Exact proportions: every reactant is used up.	النسب مضبوطة: تُستهلك كل المواد.
+Limiting reactant: {0}	المادة المحدِّدة: {0}
+Limiting reactant: {0}.	المادة المحدِّدة: {0}.
+<b>Theoretical yield</b> (if the reaction goes to completion)	<b>المردود النظري</b> (إذا اكتمل التفاعل)
+{0}  (no molar mass)	{0}  (لا كتلة مولية)
+The 3D beaker animates the reaction in stoichiometric proportions; the numbers above use your amounts.	الكأس المجسّمة تعرض التفاعل بالنسب المتكافئة، والأرقام أعلاه من كمياتك.
+Reaction heat	حرارة التفاعل
+ΔH° not available: {0}	ΔH° غير متاحة: {0}
+{0} kJ per mol of reaction  {1}	{0} kJ لكل مول من التفاعل  {1}
+{0} kJ per mol of reaction	{0} kJ لكل مول من التفاعل
+exothermic: gives out heat	طارد للحرارة: يطلق حرارة
+endothermic: takes in heat	ماص للحرارة: يأخذ حرارة
+For your amounts (ξ = {0}): <b>{1} kJ given out</b>	لكمياتك (ξ = {0}): <b>ينطلق {1} kJ</b>
+For your amounts (ξ = {0}): <b>{1} kJ taken in</b>	لكمياتك (ξ = {0}): <b>يُمتص {1} kJ</b>
+Temperature change: <b>{0} °C</b> (calculated, no heat loss)	تغيّر الحرارة: <b>{0} °C</b> (محسوب بلا فقد حرارة)
+Temperature change not calculated: {0}	لم يُحسب تغيّر الحرارة: {0}
+From 25 °C {0}	من 25 °C {0}
+Hess's law: ΔH° = Σ ΔfH°(products) − Σ ΔfH°(reactants), standard values at 25 °C for dilute solutions.	قانون هس: ΔH° = Σ ΔfH°(النواتج) − Σ ΔfH°(المتفاعلات)، قيم قياسية عند 25 °C لمحاليل مخففة.
+Sources: {0}	المصادر: {0}
+Sources	المصادر
+Source: {0}	المصدر: {0}
+limiting	محدِّدة
+used up	استُهلكت
+excess, {0} left	فائضة، يبقى {0}
+{0}  <color=#FF9F6B>limiting</color>	{0}  <color=#FF9F6B>محدِّدة</color>
+{0}  <color=#9FB3C8>used up</color>	{0}  <color=#9FB3C8>استُهلكت</color>
+{0}  <color=#9FB3C8>excess, {1} left</color>	{0}  <color=#9FB3C8>فائضة، يبقى {1}</color>
+No amounts were given.	لم تُدخل كميات.
+no amounts were given	لم تُدخل كميات
+Unknown unit '{0}'.	وحدة غير معروفة «{0}».
+There is no reaction to calculate.	لا يوجد تفاعل لحسابه.
+The stored equation is not balanced ({0}), so amounts cannot be compared.	المعادلة المخزّنة غير موزونة ({0})، فلا يمكن مقارنة الكميات.
+No valid amount for {0}.	لا كمية صالحة للمادة {0}.
+The amounts are in exact stoichiometric proportion: every reactant is used up, none is left over.	الكميات بنسب متكافئة تماماً: تُستهلك كل المواد ولا يبقى شيء.
+The amount is not a number.	الكمية ليست رقماً.
+The amount must be greater than zero.	يجب أن تكون الكمية أكبر من صفر.
+The amount must be a positive number.	يجب أن تكون الكمية رقماً موجباً.
+Unknown unit.	وحدة غير معروفة.
+The state of {0} is unknown.	حالة المادة {0} غير معروفة.
+The molar mass of {0} is not available.	الكتلة المولية للمادة {0} غير متاحة.
+The concentration of the {0} solution is not set, so its volume cannot be turned into moles.	تركيز محلول {0} غير محدد، فلا يمكن تحويل حجمه إلى مولات.
+The density of liquid {0} is not available.	كثافة السائل {0} غير متاحة.
+{0} is a solution: measure it in mL (the mass of solution is not the mass of {1}).	{0} محلول: قسه بوحدة mL (كتلة المحلول ليست كتلة {1}).
+{0} is a solid: weigh it in g (the volume of a powder depends on how it is packed).	{0} مادة صلبة: زنها بوحدة g (حجم المسحوق يتغير بحسب رصّه).
+{0} is a gas: only an amount in mol is supported (no gas-volume model yet).	{0} غاز: تُدعم الكمية بالمول فقط.
+{0} is not a valid unit for {1}.	الوحدة {0} لا تصلح للمادة {1}.
+No formula.	لا صيغة.
+'{0}' is an ion, not a substance that can be weighed.	«{0}» أيون وليس مادة يمكن وزنها.
+'{0}' is a polymer with no fixed chain length, so it has no single molar mass.	«{0}» بوليمر بطول سلسلة غير ثابت، فلا كتلة مولية واحدة له.
+'{0}' is not a valid chemical formula.	«{0}» ليست صيغة كيميائية صالحة.
+the amounts are not complete	الكميات غير مكتملة
+the amounts of the reagents are not complete	كميات المواد غير مكتملة
+{0} is not a strong acid or base	{0} ليس حمضاً قوياً ولا قاعدة قوية
+every solution must be measured by volume	يجب قياس كل محلول بالحجم
+this is not an acid + base neutralisation	هذا ليس تعادل حمض وقاعدة
+no sourced reaction enthalpy	لا توجد حرارة تفاعل موثقة
+no sourced standard enthalpy of formation for {0}	لا توجد حرارة تكوين قياسية موثقة للمادة {0}
+the reaction is heated; the hot plate's heat is not in this balance	التفاعل يُسخَّن، وحرارة السخّان ليست في هذا الحساب
+electrolysis is driven by the current, which is not in this balance	التحليل الكهربائي يدفعه التيار، وهو ليس في هذا الحساب
+the heat of dilution of sulfuric acid is not modelled	حرارة تخفيف حمض الكبريتيك غير محسوبة
+{0} is a liquid other than water; its heat capacity is not modelled	{0} سائل غير الماء، وسعته الحرارية غير محسوبة
+there is no water in the beaker to take up the heat	لا ماء في الكأس ليأخذ الحرارة
+the calculated heat would boil the water, which this model does not follow	الحرارة المحسوبة تغلي الماء، وهذا النموذج لا يتابع ذلك
+the calculated cooling would freeze the water, which this model does not follow	التبريد المحسوب يجمّد الماء، وهذا النموذج لا يتابع ذلك
+# ── Bench cards ──────────────────────────────────────────
+TEMPERATURE	الحرارة
+pH	pH
+FLAME HEIGHT (ESTIMATE)	ارتفاع اللهب (تقديري)
+ELECTROLYSIS	التحليل الكهربائي
+Faraday's law, time ×60, gas at 25 °C and 1 atm	قانون فاراداي، الزمن ×60، الغاز عند 25 °C و 1 atm
+needs at least {0} V	يحتاج إلى {0} V على الأقل
+the reagent is used up	استُهلكت المادة
+simulated from ΔH (model vessel)	محاكاة من ΔH (وعاء نموذجي)
+calculated from ΔH_neut and your volumes; no heat loss	محسوبة من حرارة التعادل وحجومك، بلا فقد
+calculated from ΔH° and your amounts; no heat loss	محسوبة من ΔH° وكمياتك، بلا فقد
+estimated from observed ΔT	مقدّرة من التغير المشاهد
+set on the hot plate	المضبوطة على السخّان
+calculated: heating model (energy balance)	محسوبة: نموذج التسخين (ميزان الطاقة)
+boiling: the liquid stays at its boiling point	غليان: يبقى السائل عند درجة غليانه
+the beaker is empty	الكأس فارغة
+not a solution	ليست محلولاً
+no experiment yet	لا تجربة بعد
+calculated (approx., concentrated)	محسوب (تقريبي، مركّز)
+calculated, 25 °C	محسوب عند 25 °C
+calculated (approx., concentrated) · titration	محسوب (تقريبي، مركّز) · معايرة
+calculated, 25 °C · titration	محسوب عند 25 °C · معايرة
+titration	معايرة
+not supported: {0}	غير مدعوم: {0}
+Not supported: {0}	غير مدعوم: {0}
+pH is modelled at 25 °C only (Kw changes with temperature)	يُحسب pH عند 25 °C فقط (Kw يتغير مع الحرارة)
+the substances did not react	لم تتفاعل المواد
+the reaction did not proceed, so the mixture is not modelled	لم يجرِ التفاعل، فالمزيج غير محسوب
+the reaction only partly proceeded, so the final mixture is not modelled	جرى التفاعل جزئياً، فالمزيج النهائي غير محسوب
+pure water at 25 °C: [H+] = [OH−] = 1.0 × 10⁻⁷ M	ماء نقي عند 25 °C: [H+] = [OH−] = 1.0 × 10⁻⁷ M
+the concentration of {0} is not known	تركيز {0} غير معروف
+strong acid, fully dissociated: {0}	حمض قوي متأيّن كلياً: {0}
+strong base, fully dissociated: {0}	قاعدة قوية متأيّنة كلياً: {0}
+H2SO4: first H+ complete, second Ka2 = 1.0 × 10⁻²	H2SO4: البروتون الأول كامل، والثاني Ka2 = 1.0 × 10⁻²
+weak acid, Ka = 1.75 × 10⁻⁵ (solved exactly)	حمض ضعيف، Ka = 1.75 × 10⁻⁵ (حل دقيق)
+no acid–base model for {0} (e.g. salt hydrolysis is not modelled)	لا نموذج حمض/قاعدة للمادة {0} (تحلل الأملاح مثلاً غير محسوب)
+a solution was measured without a volume, so the final volume is unknown	قيس محلول بلا حجم، فالحجم النهائي غير معروف
+{0} is not a strong acid or base, so the pH after the reaction is not modelled	{0} ليس حمضاً قوياً ولا قاعدة قوية، فقيمة pH بعد التفاعل غير محسوبة
+the final volume is unknown	الحجم النهائي غير معروف
+the product {0} may change the pH (hydrolysis is not modelled)	قد يغيّر الناتج {0} قيمة pH (التحلل المائي غير محسوب)
+excess strong acid/base in the combined volume (volumes taken as additive)	الحمض أو القاعدة الفائضة في الحجم الكلي (الحجوم تُجمع)
+exact neutralisation of a strong acid by a strong base	تعادل تام لحمض قوي بقاعدة قوية
+excess H2SO4 leaves HSO4− in solution; that mixture is not modelled	فائض H2SO4 يترك HSO4− في المحلول، وهذا المزيج غير محسوب
+measured volume	حجم مقيس
+{0}: measured volume	{0}: حجم مقيس
+volumes taken as additive	الحجوم تُجمع
+volumes taken as additive; solid/gas volume not counted	الحجوم تُجمع، وحجم الصلب والغاز لا يُحسب
+measured volume; solid/gas volume not counted	حجم مقيس، وحجم الصلب والغاز لا يُحسب
+{0} is a solid (its volume is not counted)	{0} مادة صلبة (لا يُحسب حجمها)
+{0} is a gas (no liquid volume)	{0} غاز (لا حجم سائل)
+the amount of {0} is not a valid number	كمية {0} ليست رقماً صالحاً
+the volume of {0} cannot be worked out from {1} without more data	لا يمكن حساب حجم {0} من {1} دون بيانات أخرى
+the state of {0} is not known	حالة {0} غير معروفة
+the reagent	المادة
+level not to scale: {0}	المستوى ليس بالمقياس: {0}
+more than the beaker holds (≈ {0} mL)	أكثر مما تسع الكأس (≈ {0} mL)
+{0} · above the 100 mL mark	{0} · فوق علامة 100 mL
+no density	لا كثافة
+no liquid	لا سائل
+no reagent A	لا مادة A
+no reagent B	لا مادة B
+no reagents	لا مواد
+all boiled away	تبخر كله
+liquid left (heating model)	السائل الباقي (نموذج التسخين)
+liquid left while boiling (time ×20)	السائل الباقي أثناء الغليان (الزمن ×20)
+{0} mL + {1} mL added (additive)	{0} mL + {1} mL مضافة (تُجمع)
+more than the 50 mL cylinder holds	أكثر مما يسع المخبار 50 mL
+no amount	لا كمية
+no {0} solid	لا يوجد {0} صلب
+too dilute: below its solubility product, all {0} stays dissolved	مخفف جداً: دون حاصل الذوبان، يبقى {0} كله ذائباً
+precipitate, settled	راسب مستقر
+precipitate, settling	راسب يهبط
+{0} stays dissolved (from Ksp)	يبقى {0} ذائباً (من Ksp)
+mL (approx.)	mL (تقريباً)
+# ── Assistant ────────────────────────────────────────────
+LAB ASSISTANT	مساعد المختبر
+What happened?	ماذا حدث؟
+Why this result?	لماذا هذه النتيجة؟
+What should I change?	ماذا أغيّر؟
+Is it safe?	هل هو آمن؟
+What can I try next?	ماذا أجرّب بعدها؟
+Pick two reagents, set the conditions and press <b>Mix</b>.	اختر مادتين واضبط الظروف ثم اضغط <b>اخلط</b>.
+Then ask me about what you see.	ثم اسألني عما تراه.
+{0} on its own does not decompose in this lab.	المادة {0} وحدها لا تتفكك في هذا المختبر.
+Add a second reagent to react it with something.	أضف مادة ثانية لتتفاعل معها.
+{0} do not react with each other in this lab.	لا تتفاعل {0} بعضها مع بعض في هذا المختبر.
+Nothing visible happened: <b>{0}</b> did not start under these conditions.	لم يحدث شيء مرئي: لم يبدأ <b>{0}</b> في هذه الظروف.
+Ask <i>Why this result?</i> to see which condition was missing.	اسأل <i>لماذا هذه النتيجة؟</i> لتعرف الشرط الناقص.
+It only ran <b>partly</b>, so less product formed than possible.	جرى <b>جزئياً</b> فقط، فتكوّن ناتج أقل من الممكن.
+There is no reaction between these substances in the lab's database.	لا يوجد تفاعل بين هذه المواد في قاعدة بيانات المختبر.
+Some reactions also need a third reagent (an acid, a catalyst or water) — try adding one in slot C.	بعض التفاعلات يحتاج إلى مادة ثالثة (حمض أو حفّاز أو ماء). جرّب إضافتها في الخانة C.
+The reaction did not start.	لم يبدأ التفاعل.
+The reaction ran only partly.	جرى التفاعل جزئياً فقط.
+The reaction ran fully.	جرى التفاعل كاملاً.
+<b>Medium</b>: {0}	<b>الوسط</b>: {0}
+<b>Temperature</b>: {0}	<b>الحرارة</b>: {0}
+<b>Contact</b>: {0}	<b>التلامس</b>: {0}
+<b>Electric current</b>: {0}	<b>التيار الكهربائي</b>: {0}
+<b>Catalyst</b>: {0}	<b>الحفّاز</b>: {0}
+Temperature	الحرارة
+Contact	التلامس
+Electric current	التيار الكهربائي
+Catalyst	الحفّاز
+needs {0}, you used {1}	يحتاج إلى {0}، واستعملت {1}
+any medium works	يصلح أي وسط
+{0} °C, needs ≥ {1} °C	{0} °C، يحتاج إلى {1} °C على الأقل
+{0} °C, needs ≥ {1} °C (lowered by the catalyst)	{0} °C، يحتاج إلى {1} °C على الأقل (خفضها الحفّاز)
+factor {0}	المعامل {0}
+factor {0} (a solid reacts only at its surface)	المعامل {0} (الصلب يتفاعل عند سطحه فقط)
+factor {0} (solutions mix by themselves)	المعامل {0} (المحاليل تختلط وحدها)
+on — ions are discharged at the electrodes	يعمل: تفقد الأيونات شحنتها عند القطبين
+off — electrolysis needs DC power	متوقف: التحليل الكهربائي يحتاج إلى تيار مستمر
+this reaction needs one	يحتاج إليه هذا التفاعل
+Change at least one reagent.	غيّر مادة واحدة على الأقل.
+Ask <i>What can I try next?</i> for reactions that use what you picked.	اسأل <i>ماذا أجرّب بعدها؟</i> لتجد تفاعلات تستعمل ما اخترته.
+Switch on <b>Electric current (DC)</b> — this is electrolysis.	شغّل <b>التيار الكهربائي المستمر</b>، فهذا تحليل كهربائي.
+Turn on the <b>catalyst</b> — this reaction needs one.	فعّل <b>الحفّاز</b>، فهذا التفاعل يحتاج إليه.
+Set <b>Medium</b> to <b>{0}</b>.	اجعل <b>الوسط</b> <b>{0}</b>.
+Raise the <b>temperature</b> to at least <b>{0} °C</b>.	ارفع <b>الحرارة</b> إلى <b>{0} °C</b> على الأقل.
+Or turn on the <b>catalyst</b>: it lowers the activation temperature by {0} °C.	أو فعّل <b>الحفّاز</b>: يخفض حرارة البدء {0} °C.
+Increase <b>grinding</b> (more surface on the solid) and <b>stirring</b>.	زد <b>الطحن</b> (سطح أكبر للصلب) و<b>التحريك</b>.
+Increase <b>stirring</b>.	زد <b>التحريك</b>.
+Nothing — every condition is right.	لا شيء، فكل الشروط صحيحة.
+Now experiment: change <b>one</b> thing at a time (for example the temperature below {0} °C) and watch what changes.	جرّب الآن: غيّر شيئاً <b>واحداً</b> في كل مرة (مثل حرارة دون {0} °C) وراقب ما يتغير.
+No reaction took place, but always handle every chemical with gloves and goggles.	لم يحدث تفاعل، لكن تعامل دائماً مع كل مادة بقفازات ونظارات واقية.
+Hazard symbols: <b>{0}</b>	رموز الخطر: <b>{0}</b>
+Low hazard.	خطر منخفض.
+Still wear goggles and gloves.	البس مع ذلك نظارات وقفازات.
+A gas is released — work in a well-ventilated place.	ينطلق غاز: اعمل في مكان جيد التهوية.
+Try another pair of reagents from the lists.	جرّب مادتين أخريين من القوائم.
+Try a classic: {0} (white precipitate) or {1} (hydrogen gas).	جرّب تفاعلاً مشهوراً: {0} (راسب أبيض) أو {1} (غاز الهيدروجين).
+Reactions that use what you picked:	تفاعلات تستعمل ما اخترته:
+A solid forms: {0} (a precipitate) settles to the bottom.	يتكوّن صلب: يهبط {0} (راسب) إلى القاع.
+A solid precipitate forms and settles.	يتكوّن راسب صلب ويهبط.
+Bubbles: {0} gas is released.	فقاعات: ينطلق غاز {0}.
+The colour of the liquid changes.	يتغير لون السائل.
+It gives out heat (exothermic): ΔH° = {0} kJ per mol of reaction (Hess's law).	يطلق حرارة (طارد): ΔH° = {0} kJ لكل مول من التفاعل (قانون هس).
+It takes in heat (endothermic): ΔH° = {0} kJ per mol of reaction (Hess's law).	يأخذ حرارة (ماص): ΔH° = {0} kJ لكل مول من التفاعل (قانون هس).
+It gives out heat (exothermic): about {0} °C.	يطلق حرارة (طارد): نحو {0} °C.
+It takes in heat (endothermic): about {0} °C.	يأخذ حرارة (ماص): نحو {0} °C.
+It glows brightly — energy is released as light.	يتوهج: تنطلق الطاقة ضوءاً.
+Smoke rises from the vessel.	يتصاعد دخان من الوعاء.
+These reagents	هذه المواد
+{0} and {1}	{0} و {1}
+# ── Predict ──────────────────────────────────────────────
+PREDICT FIRST	توقّع أولاً
+1. Heat: the mixture will…	1. الحرارة: سوف…
+Warm up	يسخن
+Cool down	يبرد
+Hardly change	لا يكاد يتغير
+2. Will a new solid form?	2. هل يتكوّن صلب جديد؟
+3. Will a gas be given off?	3. هل ينطلق غاز؟
+Mix and check	اخلط وتحقق
+Before you mix <b>{0}</b>, what do you think will happen?	قبل أن تخلط <b>{0}</b>، ماذا تتوقع أن يحدث؟
+Watch the beaker…	راقب الكأس…
+The mix did not give a result.	لم يعطِ الخلط نتيجة.
+Close and try again.	أغلق وحاول مرة أخرى.
+<b>{0} of 3 right.</b>	<b>{0} من 3 صحيحة.</b>
+<b>{0} of 3 right.</b> {1}	<b>{0} من 3 صحيحة.</b> {1}
+Excellent prediction!	توقّع ممتاز!
+Look at the Result tab to see why.	انظر تبويب «النتيجة» لتعرف السبب.
+{0} <b>{1}</b>: you said {2}; it was {3}.	{0} <b>{1}</b>: توقعت {2}، والنتيجة {3}.
+Heat	الحرارة
+New solid	صلب جديد
+no answer	بلا جواب
+gives out heat (warmer)	يطلق حرارة (يسخن)
+takes in heat (colder)	يأخذ حرارة (يبرد)
+hardly any heat change	لا يكاد تتغير الحرارة
+these substances do not react	هذه المواد لا تتفاعل
+the reaction did not start	لم يبدأ التفاعل
+calculated from your amounts: {0}	محسوب من كمياتك: {0}
+observed change about {0}	التغير المشاهد نحو {0}
+solid product: {0}	ناتج صلب: {0}
+no product is a solid	لا ناتج صلباً
+gas given off: {0}	غاز منطلق: {0}
+no product is a gas	لا ناتج غازياً
+yes	نعم
+no	لا
+# ── Molecules ────────────────────────────────────────────
+MOLECULES	الجزيئات
+View molecules	اعرض الجزيئات
+See which bonds break and form in {0}.	انظر أي الروابط تنكسر وتتكوّن في {0}.
+See which bonds break and form in {0}	انظر أي الروابط تنكسر وتتكوّن في {0}
+See which bonds break and form in {0} (it did not run at your conditions; the view shows what happens when it does).	انظر أي الروابط تنكسر وتتكوّن في {0} (لم يجرِ في ظروفك، والعرض يبيّن ما يحدث حين يجري).
+Molecules · {0}	الجزيئات · {0}
+Play	تشغيل
+Play again	تشغيل مجدداً
+Replay	إعادة
+Next stage	المرحلة التالية
+<b>1 · Reactants.</b> {0}	<b>1 · المتفاعلات.</b> {0}
+<b>2 · Bonds break:</b> {0}	<b>2 · تنكسر روابط:</b> {0}
+<b>3 · The same atoms rearrange.</b> {0} before and after: no atom is made or lost.	<b>3 · تعيد الذرات نفسها ترتيبها.</b> {0} قبل وبعد: لا تُخلق ذرة ولا تفنى.
+<b>4 · New bonds form:</b> {0}	<b>4 · تتكوّن روابط جديدة:</b> {0}
+<b>5 · Products.</b> {0}	<b>5 · النواتج.</b> {0}
+Breaking bonds takes in energy.	كسر الروابط يأخذ طاقة.
+Forming bonds gives out energy.	تكوّن الروابط يطلق طاقة.
+No sourced ΔH° for this reaction, so the energy balance is not stated.	لا ΔH° موثقة لهذا التفاعل، فلا يُذكر ميزان الطاقة.
+Overall ΔH° = {0} kJ per mol of reaction as written, so more energy is given out by the new bonds than is taken in to break the old ones: exothermic.	المجموع ΔH° = {0} kJ لكل مول كما كُتب التفاعل، فالروابط الجديدة تطلق طاقة أكبر مما يأخذه كسر القديمة: طارد للحرارة.
+Overall ΔH° = {0} kJ per mol of reaction as written, so more energy is taken in to break bonds than is given out: endothermic.	المجموع ΔH° = {0} kJ لكل مول كما كُتب التفاعل، فكسر الروابط يأخذ طاقة أكبر مما ينطلق: ماص للحرارة.
+{0} atoms	{0} ذرات
+At your conditions this reaction did not run in the lab{0}.	في ظروفك لم يجرِ هذا التفاعل في المختبر{0}.
+The molecules show what happens when it does react.	تعرض الجزيئات ما يحدث حين يجري.
+# ── Learn ────────────────────────────────────────────────
+LEARN  ·  GUIDED EXPERIMENTS	تعلّم  ·  تجارب موجّهة
+Short experiments that lead you step by step: do what the step says in the lab, watch what happens, and find out why.	تجارب قصيرة تقودك خطوة بخطوة: نفّذ ما تقوله الخطوة، وراقب ما يحدث، واعرف السبب.
+Start at the top.	ابدأ من الأعلى.
+GUIDED EXPERIMENT	تجربة موجّهة
+Start	ابدأ
+No guided experiments were found.	لم يُعثر على تجارب موجّهة.
+about {0} min	نحو {0} دقائق
+✓ done	✓ تمت
+best after “{0}”	الأفضل بعد «{0}»
+All experiments	كل التجارب
+All {0} steps done	اكتملت الخطوات كلها ({0})
+<b>What you found out</b>	<b>ماذا اكتشفت</b>
+✓ Experiment complete	✓ اكتملت التجربة
+Step {0} of {1}	الخطوة {0} من {1}
+Hint: {0}	تلميح: {0}
+Waiting: {0}	بانتظار: {0}
+Look and read, then press Next.	انظر واقرأ ثم اضغط «التالي».
+✓ Done	✓ تم
+<b>Look:</b> {0}	<b>انظر:</b> {0}
+<b>Why:</b> {0}	<b>لماذا:</b> {0}
+Next	التالي
+Finish	إنهاء
+read this, then press Next	اقرأ هذا ثم اضغط «التالي»
+press Mix	اضغط «اخلط»
+no step	لا خطوة
+that mix did not match this step: {0}, then press Mix again	لا يطابق الخلط هذه الخطوة: {0}، ثم اضغط «اخلط» مجدداً
+that mix gave a different result; check the settings and press Mix again	أعطى الخلط نتيجة مختلفة. راجع الإعدادات واضغط «اخلط» مجدداً
+choose {0}	اختر {0}
+remove {0} (set that reagent to −)	أزل {0} (اجعل خانته −)
+raise the temperature to at least {0} °C	ارفع الحرارة إلى {0} °C على الأقل
+lower the temperature to {0} °C or less	اخفض الحرارة إلى {0} °C أو أقل
+set grinding to at least {0}%	اجعل الطحن {0}% على الأقل
+switch the catalyst on	شغّل الحفّاز
+switch the catalyst off	أوقف الحفّاز
+switch the electric current on	شغّل التيار الكهربائي
+switch the electric current off	أوقف التيار الكهربائي
+# ── Tests tab: titration ─────────────────────────────────
+TITRATION  ·  ACID / BASE	المعايرة  ·  حمض / قاعدة
+Set up	تجهيز
+Indicator: none	الكاشف: بدون
+Indicator: {0}	الكاشف: {0}
+none	بدون
+phenolphthalein	فينولفثالين
+Phenolphthalein	فينولفثالين
+bromothymol blue	أزرق بروموثيمول
+Bromothymol blue	أزرق بروموثيمول
+methyl orange	الميثيل البرتقالي
+Methyl orange	الميثيل البرتقالي
+colourless	عديم اللون
+pink	وردي
+yellow	أصفر
+blue	أزرق
+red	أحمر
+orange	برتقالي
+green	أخضر
+changing ({0} → {1})	يتغير ({0} ← {1})
+Choose an acid as reagent A (with its volume in mL) and a base as reagent B, or the other way round, then press Set up.	اختر حمضاً في الخانة A (مع حجمه بوحدة mL) وقاعدة في الخانة B، أو العكس، ثم اضغط «تجهيز».
+Try HCl or vinegar (CH3COOH) with NaOH and compare the curves.	جرّب HCl أو الخل (CH3COOH) مع NaOH وقارن المنحنيين.
+The reagents or the volume changed.	تغيّرت المواد أو الحجم.
+Press Set up to start a new titration.	اضغط «تجهيز» لتبدأ معايرة جديدة.
+The beaker was used for a mix.	استُعملت الكأس في خلط.
+Press Set up to titrate again.	اضغط «تجهيز» للمعايرة من جديد.
+Model: complete reaction at 25 °C, ideal solution, volumes additive, {0}	النموذج: تفاعل كامل عند 25 °C، محلول مثالي، الحجوم تُجمع، {0}
+y axis pH 0–14, dashed line = equivalence volume.	المحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
+Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance.	الحمض الضعيف (CH3COOH، Ka = 1.75 × 10⁻⁵) محلول بدقة من توازن الشحنة.
+Weak bases (NH3) and H2SO4 are not modelled.	القواعد الضعيفة (NH3) و H2SO4 غير محسوبة.
+An indicator is marked suitable when the middle of its range lies on the steep part of the curve (±0.5 % of the equivalence volume).	يُعد الكاشف مناسباً إذا وقع منتصف مداه في الجزء الحاد من المنحنى (±0.5 % من حجم التكافؤ).
+Indicator ranges: {0} (colours illustrative).	مجالات الكواشف: {0} (الألوان توضيحية).
+measure reagent A in mL so the volume in the beaker is known	قس المادة A بوحدة mL ليُعرف حجم الكأس
+Beaker: {0} mL of {1} M (bench stock)	الكأس: {0} mL بتركيز {1} M
+Burette: {0} M (bench stock)	السحّاحة: {0} M
+Net ionic equation: {0}	المعادلة الأيونية الصافية: {0}
+Weak acid: {0}	حمض ضعيف: {0}
+Half-equivalence at {0} (pH = pK<sub>a</sub>)	نصف التكافؤ عند {0} (pH = pK<sub>a</sub>)
+Equivalence point at {0}	نقطة التكافؤ عند {0}
+More than one 50 mL burette is needed (it would be refilled).	يلزم أكثر من سحّاحة 50 mL (تُملأ مجدداً).
+End of the plotted range.	نهاية المجال المرسوم.
+{0}  <size=85%>(changes at pH {1})</size>	{0}  <size=85%>(يتغير عند pH {1})</size>
+Suitable: it changes on the steep part of this curve.	مناسب: يتغير في الجزء الحاد من هذا المنحنى.
+Poor choice: it changes before the equivalence point.	غير مناسب: يتغير قبل نقطة التكافؤ.
+Poor choice: it changes after the equivalence point.	غير مناسب: يتغير بعد نقطة التكافؤ.
+no titrant added yet	لم يُضف شيء بعد
+<color=#FFBD47>half-equivalence point</color>: {0}, so pH = pK<sub>a</sub> = {1}	<color=#FFBD47>نقطة نصف التكافؤ</color>: {0}، إذن pH = pK<sub>a</sub> = {1}
+<color=#FFBD47>equivalence point</color>: only {0} is left, and it makes the solution basic (pH above 7)	<color=#FFBD47>نقطة التكافؤ</color>: لم يبقَ إلا {0}، وهو يجعل المحلول قاعدياً (pH أكبر من 7)
+buffer region: {0} and {1} together keep the pH from changing quickly	منطقة المحلول المنظم: {0} و {1} معاً يمنعان pH من التغير السريع
+<color=#FFBD47>equivalence point</color>: all the {0} is neutralised	<color=#FFBD47>نقطة التكافؤ</color>: تعادل {0} كله
+before the equivalence point: excess {0}	قبل نقطة التكافؤ: فائض من {0}
+after the equivalence point: excess {0}	بعد نقطة التكافؤ: فائض من {0}
+Added {0}   pH {1}	أضيف {0}   pH {1}
+Added {0}   pH {1}  <size=85%>(approx., concentrated)</size>	أضيف {0}   pH {1}  <size=85%>(تقريبي، مركّز)</size>
+Added {0}   pH {1}  <size=85%>(calculated)</size>	أضيف {0}   pH {1}  <size=85%>(محسوب)</size>
+no titration was set up	لم تُجهَّز معايرة
+choose the solution in the beaker (reagent A) and the titrant (reagent B)	اختر محلول الكأس (A) والمحلول المضاف (B)
+the volume in the beaker must be a positive number of mL	يجب أن يكون حجم الكأس رقماً موجباً بوحدة mL
+both solutions are acids; titrate an acid with a base	المحلولان حمضان: عاير حمضاً بقاعدة
+both solutions are bases; titrate a base with an acid	المحلولان قاعدتان: عاير قاعدة بحمض
+H2SO4 releases its second H+ only partly (Ka2); that titration curve is not modelled	يعطي H2SO4 بروتونه الثاني جزئياً (Ka2)، ومنحنى معايرته غير محسوب
+NH3 is a weak base and the lab has no ammonia solution of known concentration, so its curve is not modelled	الأمونيا NH3 قاعدة ضعيفة ولا يوجد في المختبر محلول منها معروف التركيز، فمنحناها غير محسوب
+{0} is not a strong acid or strong base, so its titration curve is not modelled	{0} ليس حمضاً قوياً ولا قاعدة قوية، فمنحنى معايرته غير محسوب
+# ── Heating ──────────────────────────────────────────────
+HEATING  ·  PHYSICAL CHANGE	التسخين  ·  تغير فيزيائي
+Reagent A (its amount) in the beaker on the hot plate, starting at the Temperature slider's value.	المادة A بكميتها في الكأس على السخّان، وتبدأ من الحرارة المضبوطة.
+Works for substances with sourced heat data: water and ethanol.	يعمل للمواد ذات البيانات الحرارية الموثقة: الماء والإيثانول.
+Heater off	أطفئ السخّان
+Reset	إعادة ضبط
+Press Heat to start.	اضغط «سخّن» للبدء.
+Press Heat to start again.	اضغط «سخّن» للبدء من جديد.
+Start frozen: no	البدء متجمداً: لا
+Start frozen: yes (0 °C)	البدء متجمداً: نعم (0 °C)
+Simulated time runs {0}× faster than real time.	زمن المحاكاة أسرع {0} مرة من الزمن الحقيقي.
+Power: {0}	القدرة: {0}
+boiled dry	جفّت الكأس
+liquid	سائل
+solid	صلب
+boiling	غليان
+melting	انصهار
+freezing	تجمّد
+gas	غاز
+heater on	السخّان يعمل
+heater off	السخّان مطفأ
+{0} mL liquid	{0} mL سائل
+{0} mL liquid + {1} mL solid	{0} mL سائل + {1} mL صلب
+{0} g boiled off	تبخّر {0} g
+{0} simulated	{0} بزمن المحاكاة
+The reagent or its amount changed.	تغيّرت المادة أو كميتها.
+Nothing is left to heat.	لم يبقَ شيء للتسخين.
+Press Reset.	اضغط «إعادة ضبط».
+Choose a substance as reagent A.	اختر مادة في الخانة A.
+choose a substance as reagent A	اختر مادة في الخانة A
+Not supported: {0} decomposes when heated — that is a chemical change: set the temperature and press Mix.	غير مدعوم: يتفكك {0} بالتسخين وهذا تغير كيميائي. اضبط الحرارة واضغط «اخلط».
+Enter a positive amount of reagent A.	أدخل كمية موجبة من المادة A.
+no sourced heat-capacity and latent-heat data for {0} in this lab	لا بيانات موثقة للسعة الحرارية والحرارة الكامنة للمادة {0} في هذا المختبر
+the liquid data for {0} is incomplete	بيانات السائل {0} غير مكتملة
+no density for {0}, so its volume cannot be shown	لا كثافة للمادة {0}، فلا يمكن عرض حجمها
+the amount must be a positive number	يجب أن تكون الكمية رقماً موجباً
+no data for solid {0}	لا بيانات للمادة {0} الصلبة
+below {0} °C {1} is solid, and no data for the solid is available	تحت {0} °C تكون {1} صلبة، ولا بيانات متاحة للصلب
+above {0} °C {1} would be a gas at {2} kPa	فوق {0} °C تكون {1} غازاً عند {2} kPa
+Solid {0} at its melting point ({1} °C).	{0} صلب عند درجة انصهاره ({1} °C).
+Heat will melt it before the temperature rises.	ستصهره الحرارة قبل أن ترتفع درجته.
+Melting: heat breaks up the solid (latent heat of fusion {0} J/g), so the temperature stays at {1} °C until all the solid has melted.	انصهار: الحرارة تفكك الصلب (حرارة الانصهار الكامنة {0} J/g)، فتبقى الدرجة {1} °C حتى ينصهر كله.
+Physical change: it is still {0}.	تغير فيزيائي: ما زال {0}.
+Boiling at {0} °C ({1} kPa assumed): bubbles of vapour form inside the liquid.	غليان عند {0} °C (بضغط مفترض {1} kPa): تتكوّن فقاعات بخار داخل السائل.
+The heat goes into vaporisation (latent heat {0} J/g), so the temperature stays constant while the liquid boils away.	تذهب الحرارة إلى التبخير (الحرارة الكامنة {0} J/g)، فتبقى الدرجة ثابتة ما دام السائل يغلي.
+Physical change: the vapour is still {0}.	تغير فيزيائي: البخار ما زال {0}.
+Freezing at {0} °C: the liquid gives out its latent heat as it turns solid.	تجمّد عند {0} °C: يطلق السائل حرارته الكامنة وهو يتصلب.
+All the liquid has boiled away.	تبخر السائل كله.
+Heating an empty beaker is not modelled, so heating stopped.	تسخين كأس فارغة غير محسوب، فتوقف التسخين.
+Heating the liquid: Q = m·c·ΔT with c = {0} J/(g·K).	تسخين السائل: Q = m·c·ΔT حيث c = {0} J/(g·K).
+Below {0} °C some molecules still escape from the surface (evaporation), but its rate is not modelled here, so no volume is lost until it boils.	تحت {0} °C تفلت جزيئات من السطح (تبخّر)، لكن سرعته غير محسوبة هنا، فلا ينقص الحجم حتى الغليان.
+Heater off: the liquid cools towards room temperature ({0} °C) as it loses heat to the surroundings (cooling rate illustrative).	السخّان مطفأ: يبرد السائل نحو حرارة الغرفة ({0} °C) وهو يفقد حرارته للمحيط (سرعة التبريد توضيحية).
+Heater off: the liquid warms towards room temperature ({0} °C), taking heat from the surroundings (rate illustrative).	السخّان مطفأ: يدفأ السائل نحو حرارة الغرفة ({0} °C) ويأخذ حرارة من المحيط (السرعة توضيحية).
+Liquid {0} at room temperature.	{0} سائل عند حرارة الغرفة.
+Assumptions: 101.325 kPa; pure substance; constant heat capacity; uniform temperature; the beaker's own heat capacity ignored; liquid volume shown at its 25 °C density (thermal expansion not modelled); heat loss k·(T − 25 °C) with an illustrative k = 0.2 W/K; evaporation below the boiling point not modelled; vapour leaves the open beaker.	الافتراضات: 101.325 kPa، مادة نقية، سعة حرارية ثابتة، حرارة متجانسة، تُهمل سعة الكأس، الحجم بكثافة 25 °C (التمدد غير محسوب)، فقد الحرارة k·(T − 25 °C) بقيمة توضيحية k = 0.2 W/K، التبخر دون الغليان غير محسوب، والبخار يغادر الكأس المفتوحة.
+# ── Flame test ───────────────────────────────────────────
+FLAME TEST	اختبار اللهب
+Hold reagent A in the flame	ضع المادة A في اللهب
+Choose a salt as reagent A, then hold it in the flame.	اختر ملحاً في الخانة A ثم ضعه في اللهب.
+A salt on a clean wire loop in a hot burner flame.	ملح على حلقة سلك نظيفة في لهب موقد ساخن.
+Colours: {0}	الألوان: {0}
+On screen: illustrative colour — real flames vary with the flame and impurities.	على الشاشة: لون توضيحي، فاللهب الحقيقي يختلف باختلافه وبالشوائب.
+illustrative colour — real flames vary with the flame and impurities	لون توضيحي، فاللهب الحقيقي يختلف باختلافه وبالشوائب
+Done by a teacher with eye protection.	ينفذه المعلم مع وقاية للعين.
+{0} flame ({1})	لهب {0} ({1})
+{0}: <b>{1}</b> flame ({2})	{0}: لهب <b>{1}</b> ({2})
+{0}: no characteristic colour	{0}: لا لون مميز
+{0} colours the flame {1}: heated electrons fall back to lower levels and emit light of set wavelengths ({2}).	يلوّن {0} اللهب بلون {1}: تعود الإلكترونات المثارة إلى مستويات أدنى وتبعث ضوءاً بأطوال موجية محددة ({2}).
+crimson red	أحمر قرمزي
+intense yellow-orange	أصفر برتقالي شديد
+lilac	ليلكي
+orange-red (brick red)	أحمر برتقالي (قرميدي)
+crimson (scarlet)	قرمزي
+pale (apple) green	أخضر فاتح (تفاحي)
+blue-green	أزرق مخضر
+bright green	أخضر ساطع
+no sample was chosen	لم تُختر عينة
+'{0}' is not a formula that can be tested	«{0}» ليست صيغة يمكن اختبارها
+{0} contains no metal ion; flame tests identify metal ions	{0} لا يحوي أيون فلز، واختبار اللهب يكشف أيونات الفلزات
+{0} is a pure metal; a flame test is done on one of its salts (e.g. the chloride) on a clean wire loop	{0} فلز نقي، ويُجرى الاختبار على أحد أملاحه (كالكلوريد) بحلقة سلك نظيفة
+{0} is not in this flame-test table	{0} ليس في جدول اختبار اللهب هذا
+{0} are not in this flame-test table	{0} ليست في جدول اختبار اللهب هذا
+{0} contains {1}; their colours overlap (sodium's yellow masks the others)	{0} يحوي {1}، وألوانها تتداخل (أصفر الصوديوم يحجب غيره)
+{0} ions give no characteristic flame colour; the flame stays its normal colour.	أيونات {0} لا تعطي لوناً مميزاً، ويبقى اللهب بلونه العادي.
+Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
+Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
+K lines at 766.5/769.9 nm (deep red) and 404.4 nm (violet); seen through cobalt-blue glass	خطوط K عند 766.5/769.9 nm (أحمر داكن) و 404.4 nm (بنفسجي)، تُرى عبر زجاج الكوبالت الأزرق
+CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
+SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
+Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
+CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
+BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
+# ── Burn bench ───────────────────────────────────────────
+BURN BENCH	طاولة الاحتراق
+Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.	أحرق سائلاً أو عنصراً، وانظر كيف يتبع اللهب كمية الوقود، ولوّنه بالأملاح.
+Open the burn bench	افتح طاولة الاحتراق
+Back to the beaker	العودة إلى الكأس
+1. Fuel	1. الوقود
+2. Amount	2. الكمية
+3. Colour it: add a pinch (50 mg) of a salt	3. لوّنه: أضف رشة ملح (50 mg)
+Light	أشعل
+Light again	أشعل مجدداً
+Cover	غطِّ
+Clean	نظّف
+Cobalt-blue glass: {0}	زجاج الكوبالت الأزرق: {0}
+on	مفعّل
+off	متوقف
+Time ×{0}	الزمن ×{0}
+Time ×1 (elements)	الزمن ×1 (العناصر)
++{0} drops	+{0} قطرات
++{0} drop	+{0} قطرة
+Flame colours are illustrative; heats are for complete combustion.	ألوان اللهب توضيحية، والحرارة للاحتراق الكامل.
+Flame height, heat rate and burning time of the liquids are estimates (Spalding burning rate, Heskestad flame height, still air).	ارتفاع اللهب ومعدل الحرارة وزمن احتراق السوائل تقديرات (سبالدنغ لمعدل الاحتراق، هسكستاد لارتفاع اللهب، هواء ساكن).
+Data: {0}	البيانات: {0}
+Real burning is done by a teacher, with eye protection, in a fume hood.	الحرق الحقيقي ينفذه المعلم مع وقاية للعين في خزانة غازات.
+ΔH = {0} per mol of {1}	ΔH = {0} لكل مول من {1}
+On the glass: {0}, pool {1} cm wide	على الزجاج: {0}، بركة عرضها {1} cm
+On the glass: {0}	على الزجاج: {0}
+On the tile: {0}	على البلاطة: {0}
+Flame about {0} high, giving about {1}	ارتفاع اللهب نحو {0}، ويعطي نحو {1}
+Burning for {0}, about {1} left	يحترق منذ {0}، ويبقى نحو {1}
+Burning (time and flame size are only illustrated)	يحترق (الزمن وحجم اللهب توضيحيان)
+Covered: no oxygen reaches the fuel, so the flame went out.	مغطى: لا يصل الأكسجين إلى الوقود فانطفأ اللهب.
+All the fuel has burnt.	احترق الوقود كله.
+Burnt so far: {0} mol, {1} given out, {2} mol O<sub>2</sub> used	احترق حتى الآن: {0} mol، انطلق {1}، واستُهلك {2} mol من O<sub>2</sub>
+Made: {0} g CO<sub>2</sub> and {1} g H<sub>2</sub>O vapour (heat is counted for water vapour)	تكوّن: {0} g من CO<sub>2</sub> و {1} g من بخار H<sub>2</sub>O (الحرارة محسوبة لبخار الماء)
+Salts: {0}	الأملاح: {0}
+Flame colour: {0}	لون اللهب: {0}
+Flame colour through the cobalt-blue glass: {0}	لون اللهب عبر زجاج الكوبالت الأزرق: {0}
+Flame colour through cobalt-blue glass: {0}	لون اللهب عبر زجاج الكوبالت الأزرق: {0}
+Nothing is burning.	لا شيء يحترق.
+Enter a positive amount.	أدخل كمية موجبة.
+Never add fuel to a burning dish: the flame can jump back to the bottle.	لا تضف وقوداً إلى طبق مشتعل أبداً: قد يقفز اللهب إلى العبوة.
+Cover it first.	غطِّه أولاً.
+Salts are dissolved in a liquid fuel.	تُذاب الأملاح في وقود سائل.
+Choose one of the liquids.	اختر أحد السوائل.
+There is already plenty of {0}	توجد كمية كافية من {0}
+The limit here is {0}	الحد هنا {0}
+It is already burning.	هو مشتعل بالفعل.
+Add some fuel first.	أضف وقوداً أولاً.
+Ethanol	إيثانول
+Methanol	ميثانول
+Propanol	بروبانول
+2-Propanol	2-بروبانول
+Isopropanol	آيزوبروبانول
+Acetone	أسيتون
+Hexane	هكسان
+Magnesium	مغنيسيوم
+Sulfur	كبريت
+Iron wool	صوف الحديد
+Sodium	صوديوم
+Lithium	ليثيوم
+Potassium	بوتاسيوم
+Calcium	كالسيوم
+A nearly clean blue flame with a little yellow at the tip.	لهب أزرق نظيف تقريباً مع قليل من الصفرة في طرفه.
+Pale blue and almost invisible in daylight, which makes a methanol fire dangerous.	أزرق باهت لا يكاد يُرى في ضوء النهار، ولهذا فإن حريق الميثانول خطر.
+Toxic.	سام.
+More carbon per molecule than ethanol, so more glowing soot: a yellower flame.	كربون أكثر في الجزيء من الإيثانول، فسخام متوهج أكثر ولهب أصفر.
+Evaporates easily and burns fast, with a bright yellow flame.	يتبخر بسهولة ويحترق بسرعة بلهب أصفر ساطع.
+No oxygen in the molecule: soot glows bright yellow and some escapes as smoke.	لا أكسجين في الجزيء: يتوهج السخام أصفر ساطعاً ويخرج بعضه دخاناً.
+dazzling white	أبيض مبهر
+orange sparks	شرر برتقالي
+Never look straight at it: the light is dazzling and contains UV.	لا تنظر إليه مباشرة: الضوء مبهر وفيه أشعة فوق بنفسجية.
+Water and CO2 do not put it out.	لا يطفئه الماء ولا CO2.
+Makes sulfur dioxide, a toxic gas: only in a fume hood.	ينتج ثاني أكسيد الكبريت السام: في خزانة الغازات فقط.
+Thin wire burns because its surface is large; an iron nail does not.	يحترق السلك الرفيع لأن سطحه كبير، أما مسمار الحديد فلا.
+Burns mainly to the peroxide.	يحترق غالباً إلى البيروكسيد.
+Burns mainly to the superoxide.	يحترق غالباً إلى فوق الأكسيد.
+Reacts violently with water.	يتفاعل بعنف مع الماء.
+Reacts explosively with water.	يتفاعل بانفجار مع الماء.
+Reacts with water.	يتفاعل مع الماء.
+Crimson at first; it turns white as it gets hotter.	قرمزي أولاً ثم يبيضّ كلما سخن.
+Burns brightly once it is hot enough to break its oxide layer.	يحترق بشدة حين يسخن بما يكفي لكسر طبقة الأكسيد.
+Product: {0}	الناتج: {0}
+The blue comes from CH and C2 fragments in a flame with very little soot.	اللون الأزرق من شظايا CH و C2 في لهب قليل السخام.
+The yellow is hot soot glowing, not an element's colour; the blue base has little soot.	اللون الأصفر سخام ساخن متوهج وليس لون عنصر، والقاعدة الزرقاء قليلة السخام.
+hot soot yellow	أصفر سخامي
+mixed, mostly {0}	مختلط، أغلبه {0}
+yellow-orange	أصفر برتقالي
+Sodium's yellow is so strong that it hides the other colours; look through cobalt-blue glass to find potassium.	أصفر الصوديوم شديد فيحجب الألوان الأخرى، فانظر عبر زجاج الكوبالت الأزرق لتجد البوتاسيوم.
+Sodium's yellow is so strong that it hides the other colours.	أصفر الصوديوم شديد فيحجب الألوان الأخرى.
+The cobalt-blue glass absorbs sodium's yellow, so this colour can be seen.	يمتص زجاج الكوبالت الأزرق أصفر الصوديوم فيظهر هذا اللون.
+The colours of the salts are mixed by amount and by how strongly each one shows.	تُمزج ألوان الأملاح بحسب كمياتها وشدة ظهور كل منها.
+{0}: {1}, the same colour as in its flame test ({2}).	{0}: {1}، وهو لونه نفسه في اختبار اللهب ({2}).
+The white light comes from solid MgO glowing at a very high temperature, not from a flame-test colour.	الضوء الأبيض من MgO الصلب المتوهج عند حرارة عالية جداً، وليس لون اختبار لهب.
+The blue light comes from excited S2 and SO2 molecules.	الضوء الأزرق من جزيئات S2 و SO2 المثارة.
+The sparks are glowing particles of iron and iron oxide.	الشرر جسيمات متوهجة من الحديد وأكسيده.
+# ── Bench: boiling, contents ─────────────────────────────
+{0} is not a liquid	{0} ليس سائلاً
+water-based solution (boiling-point elevation not modelled)	محلول مائي (ارتفاع درجة الغليان غير محسوب)
+pure liquid	سائل نقي
+no boiling point for {0} in this lab	لا درجة غليان للمادة {0} في هذا المختبر
+mixture: estimated from the vapour pressures (ideal), 1 atm	مزيج: مقدّرة من ضغوط البخار (مثالي)، 1 atm
+mixture: its boiling range is not modelled, the highest boiling point is used	مزيج: مدى غليانه غير محسوب، وتُستعمل أعلى درجة غليان
+not boiling	لا يغلي
+no reagent yet	لا مادة بعد
+no mix yet	لم يُخلط بعد
+no titration	لا معايرة
+titration model	نموذج المعايرة
+not set	غير محدد
+no meter	لا مقياس
+(typical, not calculated)	(نموذجي، غير محسوب)
+{0} mL beaker	كأس {0} mL
+{0} mL graduated cylinder	مخبار مدرّج {0} mL
+{0} mL burette	سحّاحة {0} mL
+Unknown unit for reagent A.	وحدة غير معروفة للمادة A.
+No molar mass for {0}.	لا كتلة مولية للمادة {0}.
+{0} is not one of the salts here.	{0} ليس من الأملاح هنا.
+'{0}' contains no elements.	«{0}» لا تحوي عناصر.
+'{0}' in '{1}' is not an element with a standard atomic weight.	«{0}» في «{1}» ليس عنصراً له وزن ذري قياسي.
+there is no equation	لا توجد معادلة
+this is written in words, not as a balanced equation	هذه مكتوبة بالكلمات وليست معادلة موزونة
+electrolysis is written as two half-reactions, one at each electrode	يُكتب التحليل الكهربائي نصفي تفاعل، واحد عند كل قطب
+no dissolved ions take part	لا تشارك أيونات ذائبة
+the starting temperature is not a number	حرارة البداية ليست رقماً
+the added volume must be zero or a positive number of mL	يجب أن يكون الحجم المضاف صفراً أو رقماً موجباً بوحدة mL
+Pressure has negligible effect on this reaction.	تأثير الضغط في هذا التفاعل مهمل.
+High pressure ({0} atm) opposes gas formation.	الضغط العالي ({0} atm) يعاكس تكوّن الغاز.
+Low pressure ({0} atm) favors gas evolution.	الضغط المنخفض ({0} atm) يساعد على انطلاق الغاز.
+Pressure is within normal range for this gas-producing reaction.	الضغط ضمن المدى المعتاد لهذا التفاعل المنتج للغاز.
+Low pressure ({0} atm) hinders gas consumption.	الضغط المنخفض ({0} atm) يعيق استهلاك الغاز.
+High pressure ({0} atm) favors the forward reaction.	الضغط العالي ({0} atm) يساعد التفاعل الأمامي.
+Pressure is within normal range for this reaction.	الضغط ضمن المدى المعتاد لهذا التفاعل.
+Reaction is irreversible — proceeds to completion.	تفاعل غير عكوس: يستمر حتى الاكتمال.
+Conditions favor the forward reaction.	الظروف تساعد التفاعل الأمامي.
+Conditions shift equilibrium toward reactants.	الظروف تزيح الاتزان نحو المتفاعلات.
+Equilibrium is near standard conditions.	الاتزان قريب من الظروف القياسية.
+Hazard symbols: {0}	رموز الخطر: {0}
+Flame colour: <b>{0}</b>	لون اللهب: <b>{0}</b>
+Flame colour through the glass: <b>{0}</b>	لون اللهب عبر الزجاج: <b>{0}</b>
+Look through cobalt-blue glass to find potassium.	انظر عبر زجاج الكوبالت الأزرق لتجد البوتاسيوم.
+<color=#FFBD47>From 25 °C {0}	<color=#FFBD47>من 25 °C {0}
+The limit here is {0}.	الحد هنا {0}.
+REACTION PROGRESS	تقدّم التفاعل
+Completion	الاكتمال
+Temp	الحرارة
+Sources: CIAAW, NIST	المصادر: CIAAW, NIST
+Rate constant	ثابت السرعة
+# Molecules: not run
+At your conditions this reaction did not run in the lab: the lab's model starts it only above its stored threshold of {0} °C and has no spark or flame.	في ظروفك لم يجرِ هذا التفاعل: يبدؤه نموذج المختبر فوق {0} °C فقط، ولا توجد فيه شرارة أو لهب.
+Molecules	الجزيئات
+# ── Periodic table ───────────────────────────────────────
+PERIODIC TABLE  ·  ELEMENT EXPLORER	الجدول الدوري  ·  مستكشف العناصر
+{0} elements	{0} عنصر
+{0} of {1} elements	{0} من {1} عنصر
+Search: name, symbol or number	ابحث: الاسم أو الرمز أو العدد
+All	الكل
+Alkali metals	الفلزات القلوية
+Alkaline earth metals	القلوية الترابية
+Transition metals	الفلزات الانتقالية
+Post-transition metals	ما بعد الانتقالية
+Metalloids	أشباه الفلزات
+Other nonmetals	لافلزات أخرى
+Halogens	الهالوجينات
+Noble gases	الغازات النبيلة
+Lanthanides	اللانثانيدات
+Actinides	الأكتينيدات
+Alkali metal	فلز قلوي
+Alkaline earth metal	فلز قلوي ترابي
+Transition metal	فلز انتقالي
+Post-transition metal	فلز بعد انتقالي
+Metalloid	شبه فلز
+Other nonmetal	لافلز
+Halogen	هالوجين
+Noble gas	غاز نبيل
+Lanthanide	لانثانيد
+Actinide	أكتينيد
+Use {0} as reagent A	استعمل {0} في الخانة A
+Atomic number {0}	العدد الذري {0}
+period {0}	الدورة {0}
+group {0}	المجموعة {0}
+f-block (no group number)	الفئة f (بلا رقم مجموعة)
+{0}-block	الفئة {0}
+OVERVIEW	نظرة عامة
+Standard atomic weight	الوزن الذري القياسي
+Mass of a reference isotope	كتلة نظير مرجعي
+State at room conditions	الحالة في ظروف الغرفة
+PHYSICAL PROPERTIES	الخواص الفيزيائية
+Density	الكثافة
+Melting point	درجة الانصهار
+Boiling point	درجة الغليان
+CHEMICAL PROPERTIES	الخواص الكيميائية
+Electronegativity (Pauling)	السالبية الكهربائية (باولنغ)
+First ionization energy	طاقة التأيّن الأولى
+Electron affinity	الألفة الإلكترونية
+Common oxidation states	حالات التأكسد الشائعة
+Atomic radius	نصف القطر الذري
+ELECTRON CONFIGURATION	التوزيع الإلكتروني
+Ground state	الحالة الأرضية
+DISCOVERY	الاكتشاف
+Discovered	اكتُشف
+Known since antiquity	معروف منذ القدم
+OCCURRENCE & PRODUCTION	الوجود والإنتاج
+Abundance in the Earth's crust	الوفرة في القشرة الأرضية
+Abundance in seawater	الوفرة في ماء البحر
+USES & APPLICATIONS	الاستعمالات
+SAFETY · EU HARMONISED CLASSIFICATION	السلامة · تصنيف الاتحاد الأوروبي
+IN THIS LAB	في هذا المختبر
+As the element: {0}	على هيئة العنصر: {0}
+The pure element is not a material in this lab.	العنصر النقي ليس من مواد هذا المختبر.
+In compounds: {0} and {1} more	في المركبات: {0} و {1} غيرها
+In compounds: {0}	في المركبات: {0}
+Reactions in the lab's database that use these materials: {0}	تفاعلات المختبر التي تستعمل هذه المواد: {0}
+No reaction in the lab's database uses these materials.	لا تفاعل في المختبر يستعمل هذه المواد.
+Flame test: <b>{0}</b> ({1}) for its salts, e.g. {2} — {3}	اختبار اللهب: <b>{0}</b> ({1}) لأملاحه، مثل {2}. {3}
+Heating lab (physical change): {0}	التسخين (تغير فيزيائي): {0}
+REFERENCES	المراجع
+Not available.	غير متاح.
+CIAAW standard	قياسي CIAAW
+estimate	تقديري
+predicted	متوقع
+not at 1 atm	ليس عند 1 atm
+not applicable	لا ينطبق
+not yet sourced	لم يوثَّق بعد
+unknown	غير معروف
+CIAAW 2021 abridged standard atomic weight (dimensionless relative mass).	الوزن الذري القياسي المختصر CIAAW 2021 (كتلة نسبية بلا وحدة).
+This element has a standard atomic weight.	لهذا العنصر وزن ذري قياسي.
+Radius definition not stated by the source.	لم يذكر المصدر تعريف نصف القطر.
+Bromine is HIGHLY TOXIC and corrosive.	البروم شديد السمية وأكّال.
+BENZENE IS A CARCINOGEN.	البنزين العطري مادة مسرطنة.
+Nitrobenzene is toxic and absorbed through skin.	النيتروبنزين سام ويُمتص عبر الجلد.
+BENZENE IS A CARCINOGEN. Nitrobenzene is toxic and absorbed through skin.	البنزين العطري مادة مسرطنة. النيتروبنزين سام ويُمتص عبر الجلد.
+# ── Guided experiments
+Acid meets base	حمض يلتقي بقاعدة
+Mix hydrochloric acid with sodium hydroxide and watch the thermometer: neutralisation gives out heat.	اخلط حمض الهيدروكلوريك مع هيدروكسيد الصوديوم وراقب مقياس الحرارة: التعادل يطلق حرارة.
+Choose HCl (hydrochloric acid) as reagent A and NaOH (sodium hydroxide) as reagent B.	اختر HCl (حمض الهيدروكلوريك) في الخانة A و NaOH (هيدروكسيد الصوديوم) في الخانة B.
+Type the formula into the search box next to each reagent.	اكتب الصيغة في خانة البحث عند كل مادة.
+Look at the pH meter: the acid in the beaker reads about pH 0.	انظر إلى مقياس pH: يقرأ الحمض في الكأس نحو 0.
+An acid gives H⁺ ions to the water; the more H⁺, the lower the pH.	يعطي الحمض أيونات H⁺ للماء، وكلما زاد H⁺ انخفض pH.
+Press Mix to pour the base into the acid.	اضغط «اخلط» لتصب القاعدة في الحمض.
+Mix is the big blue button under the controls.	«اخلط» هو الزر الأزرق الكبير أسفل الأدوات.
+The thermometer climbs a few degrees, and the pH moves towards 7.	ترتفع الحرارة بضع درجات ويتجه pH نحو 7.
+H⁺ from the acid and OH⁻ from the base join into water: H⁺ + OH⁻ → H₂O. Forming these bonds gives out 55.8 kJ for every mole of water, so the solution warms up.	يتحد H⁺ من الحمض و OH⁻ من القاعدة فيتكوّن الماء: H⁺ + OH⁻ → H₂O. تكوّن هذه الروابط يطلق 55.8 kJ لكل مول من الماء، فيسخن المحلول.
+Open the Result tab and find “Reaction heat”.	افتح تبويب «النتيجة» وابحث عن «حرارة التفاعل».
+It is below the theoretical yield.	تجدها أسفل المردود النظري.
+ΔH° is negative: the reaction is exothermic.	قيمة ΔH° سالبة: التفاعل طارد للحرارة.
+A negative ΔH° means the products hold less energy than the reactants; the difference leaves as heat into the water. The temperature change is worked out from your amounts.	ΔH° السالبة تعني أن طاقة النواتج أقل من طاقة المتفاعلات، والفرق يخرج حرارة إلى الماء. يُحسب تغيّر الحرارة من كمياتك.
+Acid + base → salt + water. Neutralisation is exothermic: it warms the solution, and the pH moves towards 7.	حمض + قاعدة → ملح + ماء. التعادل طارد للحرارة: يسخّن المحلول ويتجه pH نحو 7.
+A solid from two liquids	صلب من سائلين
+Two clear solutions make a white solid: silver chloride.	محلولان صافيان يعطيان صلباً أبيض: كلوريد الفضة.
+Choose AgNO3 (silver nitrate) and NaCl (sodium chloride, table salt).	اختر AgNO3 (نترات الفضة) و NaCl (كلوريد الصوديوم، ملح الطعام).
+Both are colourless solutions.	كلاهما محلول عديم اللون.
+Both bottles hold clear, colourless solutions.	في العبوتين محلولان صافيان عديما اللون.
+Each solution is full of ions moving freely: Ag⁺ and NO₃⁻ in one, Na⁺ and Cl⁻ in the other.	كل محلول مليء بأيونات تتحرك بحرية: Ag⁺ و NO₃⁻ في أحدهما، و Na⁺ و Cl⁻ في الآخر.
+Press Mix.	اضغط «اخلط».
+Watch the beaker closely as the second solution is poured in.	راقب الكأس جيداً عند صب المحلول الثاني.
+The liquid turns cloudy white, then a white solid settles to the bottom.	يتعكر السائل بالأبيض ثم يهبط صلب أبيض إلى القاع.
+Ag⁺ and Cl⁻ meet and form AgCl, which does not dissolve in water. It comes out of the solution as a solid: a precipitate. Na⁺ and NO₃⁻ stay dissolved — they are spectator ions.	يلتقي Ag⁺ و Cl⁻ فيتكوّن AgCl الذي لا يذوب في الماء، فيخرج من المحلول صلباً: راسب. يبقى Na⁺ و NO₃⁻ ذائبين، فهما أيونان متفرجان.
+When two ions that form an insoluble compound meet, a precipitate appears. The ions that stay dissolved are spectator ions.	إذا التقى أيونان يكوّنان مركباً غير ذائب ظهر راسب. الأيونات التي تبقى ذائبة أيونات متفرجة.
+Bubbles of hydrogen	فقاعات الهيدروجين
+Zinc dissolves in acid and gives off hydrogen gas — and grinding makes it faster.	يذوب الزنك في الحمض ويطلق غاز الهيدروجين، والطحن يسرّع ذلك.
+Choose Zn (zinc) and HCl (hydrochloric acid).	اختر Zn (الزنك) و HCl (حمض الهيدروكلوريك).
+Zinc is a grey metal; HCl is the acid from the first experiment.	الزنك فلز رمادي، و HCl هو حمض التجربة الأولى.
+The zinc lies in the beaker as a grey solid.	الزنك صلب رمادي في الكأس.
+Only the surface of a solid can touch the acid.	سطح الصلب وحده يلامس الحمض.
+Set Grinding to at least 50%.	اجعل الطحن 50% على الأقل.
+Grinding is the third slider under Conditions.	الطحن هو المنزلق الثالث تحت «الظروف».
+Ground zinc is a fine powder with much more surface.	الزنك المطحون مسحوق ناعم سطحه أكبر بكثير.
+More surface means more zinc atoms touching the acid at once, so the reaction runs faster.	سطح أكبر يعني ذرات زنك أكثر تلامس الحمض معاً، فيجري التفاعل أسرع.
+Watch for bubbles rising from the metal.	راقب الفقاعات الصاعدة من الفلز.
+Bubbles stream up from the zinc, and the thermometer rises.	تتصاعد الفقاعات من الزنك وترتفع الحرارة.
+Zinc is more reactive than hydrogen, so it pushes hydrogen out of the acid: Zn + 2HCl → ZnCl₂ + H₂. The bubbles are hydrogen gas.	الزنك أنشط من الهيدروجين فيطرده من الحمض: Zn + 2HCl → ZnCl₂ + H₂. الفقاعات غاز الهيدروجين.
+Reactive metals + acid → salt + hydrogen. Grinding a solid increases its surface area and speeds the reaction up.	فلز نشط + حمض → ملح + هيدروجين. طحن الصلب يزيد سطحه ويسرّع التفاعل.
+A reaction that gets cold	تفاعل يبرد
+Dissolving ammonium nitrate takes heat from the water — this is how instant cold packs work.	ذوبان نترات الأمونيوم يأخذ حرارة من الماء، وهكذا تعمل الكمادات الباردة الفورية.
+Choose NH4NO3 (ammonium nitrate) and H2O (water).	اختر NH4NO3 (نترات الأمونيوم) و H2O (الماء).
+Ammonium nitrate is a white solid.	نترات الأمونيوم صلب أبيض.
+Note the thermometer before you mix.	سجّل قراءة مقياس الحرارة قبل الخلط.
+To see a temperature change you need a starting value.	لترى تغيّر الحرارة تحتاج إلى قيمة بداية.
+The crystals are now a fine powder.	صارت البلورات مسحوقاً ناعماً.
+A powder dissolves much faster than large crystals, because more of its surface touches the water.	يذوب المسحوق أسرع بكثير من البلورات الكبيرة لأن سطحاً أكبر منه يلامس الماء.
+Keep your eyes on the thermometer.	أبقِ عينيك على مقياس الحرارة.
+The solid dissolves and the temperature falls.	يذوب الصلب وتنخفض الحرارة.
+Pulling the ions of the crystal apart needs more energy than the water gives back when it surrounds them. That energy comes from the water itself, so it cools down. ΔH° is positive: endothermic.	فصل أيونات البلورة يحتاج إلى طاقة أكبر مما يعيده الماء حين يحيط بها. تأتي هذه الطاقة من الماء نفسه فيبرد. ΔH° موجبة: ماص للحرارة.
+Some processes take in heat (endothermic, ΔH° > 0). The surroundings get colder — that is why the cold pack feels cold.	بعض العمليات تأخذ حرارة (ماصة، ΔH° > 0). يبرد المحيط، ولهذا تشعر ببرودة الكمادة.
+Iron pushes out copper	الحديد يطرد النحاس
+Iron in blue copper sulfate solution becomes coated with copper.	يتغطى الحديد بالنحاس في محلول كبريتات النحاس الأزرق.
+Choose Fe (iron) and CuSO4 (copper(II) sulfate).	اختر Fe (الحديد) و CuSO4 (كبريتات النحاس(II)).
+Copper sulfate solution is blue.	محلول كبريتات النحاس أزرق.
+The solution is blue because of Cu²⁺ ions.	المحلول أزرق بسبب أيونات Cu²⁺.
+The colour belongs to the dissolved copper ions.	اللون لأيونات النحاس الذائبة.
+Iron is a solid too: more surface, faster reaction.	الحديد صلب أيضاً: سطح أكبر، تفاعل أسرع.
+The iron is now a fine powder.	صار الحديد مسحوقاً ناعماً.
+A powder exposes far more iron to the copper ions than a lump.	يعرّض المسحوق حديداً أكثر بكثير لأيونات النحاس من القطعة.
+Watch the colour of the liquid and the metal.	راقب لون السائل والفلز.
+Reddish copper forms and the blue colour fades.	يتكوّن نحاس محمر ويبهت اللون الأزرق.
+Iron is more reactive than copper. It gives two electrons to each Cu²⁺ ion and goes into solution as Fe²⁺: Fe + CuSO₄ → FeSO₄ + Cu. Fewer Cu²⁺ ions means a paler blue.	الحديد أنشط من النحاس. يعطي إلكترونين لكل أيون Cu²⁺ ويدخل المحلول على هيئة Fe²⁺: Fe + CuSO₄ → FeSO₄ + Cu. أيونات Cu²⁺ أقل تعني زرقة أخف.
+A more reactive metal displaces a less reactive one from its salt. Electrons move from the more reactive metal to the ions of the less reactive one.	يحل الفلز الأنشط محل الأقل نشاطاً في ملحه. تنتقل الإلكترونات من الفلز الأنشط إلى أيونات الأقل نشاطاً.
+What a catalyst does	ماذا يفعل الحفّاز
+Hydrogen peroxide hardly changes on its own — with a catalyst it foams with oxygen.	لا يكاد بيروكسيد الهيدروجين يتغير وحده، ومع الحفّاز يرغو بالأكسجين.
+Choose H2O2 (hydrogen peroxide) as reagent A and nothing as reagent B.	اختر H2O2 (بيروكسيد الهيدروجين) في الخانة A واترك الخانة B فارغة.
+Set reagent B to “-” at the top of its list.	اجعل المادة B «-» في أعلى قائمتها.
+Only hydrogen peroxide is in the beaker.	في الكأس بيروكسيد الهيدروجين فقط.
+This experiment tests one substance on its own.	تختبر هذه التجربة مادة واحدة وحدها.
+Make sure the catalyst is off, then press Mix.	تأكد أن الحفّاز متوقف ثم اضغط «اخلط».
+“Use Catalyst” is below the sliders.	«استعمال حفّاز» أسفل المنزلقات.
+Nothing visible happens.	لا يحدث شيء مرئي.
+H₂O₂ does break down into water and oxygen, but so slowly that you cannot see it: too few molecules have enough energy to react.	يتفكك H₂O₂ فعلاً إلى ماء وأكسجين، لكن ببطء شديد لا تراه: عدد قليل جداً من الجزيئات يملك طاقة كافية.
+Switch the catalyst on.	شغّل الحفّاز.
+Tick “Use Catalyst”.	فعّل «استعمال حفّاز».
+The settings are the same except for the catalyst.	الإعدادات نفسها ما عدا الحفّاز.
+Changing only one thing at a time makes the test fair.	تغيير شيء واحد في كل مرة يجعل الاختبار عادلاً.
+Press Mix again.	اضغط «اخلط» مرة أخرى.
+Watch the foam.	راقب الرغوة.
+Oxygen bubbles out fast and the beaker foams.	تتصاعد فقاعات الأكسجين بسرعة وترغو الكأس.
+The catalyst gives the reaction an easier path with a lower activation energy, so many more molecules can react. It is not used up: 2H₂O₂ → 2H₂O + O₂.	يعطي الحفّاز التفاعل طريقاً أسهل بطاقة تنشيط أقل، فتتفاعل جزيئات أكثر بكثير. ولا يُستهلك: 2H₂O₂ → 2H₂O + O₂.
+A catalyst speeds up a reaction by lowering its activation energy, and is not used up.	يسرّع الحفّاز التفاعل بخفض طاقة تنشيطه، ولا يُستهلك.
+Why some reactions need a flame	لماذا تحتاج بعض التفاعلات إلى لهب
+Magnesium does not burn at room temperature — heat it and it burns with a dazzling white light.	لا يحترق المغنيسيوم في حرارة الغرفة، وإذا سُخّن احترق بضوء أبيض مبهر.
+Choose Mg (magnesium) and O2 (oxygen). Keep the temperature at 25 °C.	اختر Mg (المغنيسيوم) و O2 (الأكسجين). أبقِ الحرارة عند 25 °C.
+The temperature slider is under Conditions.	الحرارة تحت «الظروف».
+Magnesium sits in oxygen at room temperature.	المغنيسيوم في الأكسجين عند حرارة الغرفة.
+Magnesium and oxygen together hold a lot of stored chemical energy.	يحمل المغنيسيوم والأكسجين معاً طاقة كيميائية مخزّنة كبيرة.
+Will anything happen?	هل سيحدث شيء؟
+Nothing happens.	لا يحدث شيء.
+The reaction gives out a lot of energy, but first the bonds must start to break. That first push is the activation energy, and at 25 °C there is not enough.	يطلق التفاعل طاقة كبيرة، لكن يجب أن تبدأ الروابط بالانكسار أولاً. هذه الدفعة الأولى هي طاقة التنشيط، وهي لا تتوفر عند 25 °C.
+Raise the temperature to at least 500 °C and set Grinding to at least 50%.	ارفع الحرارة إلى 500 °C على الأقل واجعل الطحن 50% على الأقل.
+Drag the temperature slider to the right; grinding is the third slider.	اسحب منزلق الحرارة أو اكتب الرقم، والطحن هو المنزلق الثالث.
+The hot plate glows, and the magnesium is a fine powder.	يتوهج السخّان والمغنيسيوم مسحوق ناعم.
+Heating gives the particles the energy they need to start reacting; a powder has far more surface touching the oxygen than a lump.	يعطي التسخين الجسيمات الطاقة اللازمة لبدء التفاعل، وللمسحوق سطح يلامس الأكسجين أكبر بكثير من القطعة.
+Never look straight at burning magnesium in a real lab!	لا تنظر أبداً مباشرة إلى المغنيسيوم المشتعل في مختبر حقيقي!
+A brilliant white flame, and white magnesium oxide is left.	لهب أبيض ساطع، ويبقى أكسيد المغنيسيوم الأبيض.
+Once started, the burning keeps itself going: 2Mg + O₂ → 2MgO gives out 1203 kJ, far more than the activation energy.	إذا بدأ الاحتراق استمر بنفسه: 2Mg + O₂ → 2MgO يطلق 1203 kJ، أكثر بكثير من طاقة التنشيط.
+Even strongly exothermic reactions need an activation energy to start. Heat (or a catalyst) gets them over that barrier.	حتى التفاعلات الطاردة للحرارة بقوة تحتاج إلى طاقة تنشيط لتبدأ. الحرارة (أو الحفّاز) تعبر بها هذا الحاجز.
+Breaking down with heat	التفكك بالحرارة
+Baking soda splits into new substances when it is heated strongly.	تتفكك صودا الخبز إلى مواد جديدة عند تسخينها بشدة.
+Choose NaHCO3 (sodium hydrogen carbonate, baking soda) as reagent A and nothing as reagent B.	اختر NaHCO3 (بيكربونات الصوديوم، صودا الخبز) في الخانة A واترك الخانة B فارغة.
+Set reagent B to “-”.	اجعل المادة B «-».
+A white powder on its own.	مسحوق أبيض وحده.
+One substance can react by itself if it is given enough energy.	قد تتفاعل مادة واحدة وحدها إذا أُعطيت طاقة كافية.
+Raise the temperature to at least 300 °C and set Grinding to at least 50%.	ارفع الحرارة إلى 300 °C على الأقل واجعل الطحن 50% على الأقل.
+The hot plate heats the fine powder.	يسخّن السخّان المسحوق الناعم.
+Baking soda starts to break down above about 270 °C in this lab; a fine powder heats through evenly.	تبدأ صودا الخبز بالتفكك فوق نحو 270 °C في هذا المختبر، والمسحوق الناعم يسخن بانتظام.
+Press Mix to start heating.	اضغط «اخلط» لبدء التسخين.
+Watch for gas and steam.	راقب الغاز والبخار.
+Gas and steam leave the powder; a white solid remains.	يغادر الغاز والبخار المسحوق ويبقى صلب أبيض.
+2NaHCO₃ → Na₂CO₃ + H₂O + CO₂. The CO₂ is why baking soda makes cakes rise. Breaking it down takes in heat (ΔH° > 0), so it only goes on while it is heated.	2NaHCO₃ → Na₂CO₃ + H₂O + CO₂. بسبب CO₂ تنتفخ الكعكة. يأخذ التفكك حرارة (ΔH° > 0)، فلا يستمر إلا مع التسخين.
+Thermal decomposition: heat breaks one substance into simpler ones. It is endothermic, so it needs a steady supply of heat.	التفكك الحراري: تفكك الحرارة مادة واحدة إلى مواد أبسط. وهو ماص للحرارة فيحتاج إلى إمداد مستمر منها.
+Splitting water with electricity	شطر الماء بالكهرباء
+An electric current splits water into hydrogen and oxygen — twice as much hydrogen.	يشطر التيار الكهربائي الماء إلى هيدروجين وأكسجين، والهيدروجين ضعف الأكسجين.
+Choose H2O (water) as reagent A and nothing as reagent B.	اختر H2O (الماء) في الخانة A واترك الخانة B فارغة.
+Only water in the beaker.	في الكأس ماء فقط.
+Water is very stable: heating it to 100 °C only makes it boil, not split.	الماء مستقر جداً: تسخينه إلى 100 °C يجعله يغلي ولا يشطره.
+Switch the electric current (DC) on.	شغّل التيار الكهربائي المستمر.
+“Electric current (DC)” is under the catalyst switch.	«تيار كهربائي مستمر» تحت مفتاح الحفّاز.
+Two graphite electrodes dip into the water.	قطبان من الغرافيت مغموسان في الماء.
+The current supplies the energy that heat cannot easily give.	يعطي التيار الطاقة التي لا تعطيها الحرارة بسهولة.
+Compare the bubbles at the two electrodes.	قارن الفقاعات عند القطبين.
+Bubbles at both electrodes — about twice as many at one of them.	فقاعات عند القطبين، وهي عند أحدهما نحو الضعف.
+2H₂O → 2H₂ + O₂. Hydrogen forms at the negative electrode (cathode), oxygen at the positive one (anode). The equation gives 2 H₂ for every O₂, so twice the gas at the cathode.	2H₂O → 2H₂ + O₂. يتكوّن الهيدروجين عند القطب السالب (المهبط) والأكسجين عند الموجب (المصعد). تعطي المعادلة 2 H₂ لكل O₂، فالغاز عند المهبط ضعفه.
+Electrolysis uses electrical energy to drive a reaction that would not happen by itself. Water splits 2 : 1 into hydrogen and oxygen.	يستعمل التحليل الكهربائي الطاقة الكهربائية ليدفع تفاعلاً لا يحدث وحده. ينشطر الماء بنسبة 2 : 1 إلى هيدروجين وأكسجين.
+# ── Safety sentences of the reactions
+Avoid skin contact.	تجنّب ملامسة الجلد.
+Wear gloves and safety goggles.	البس قفازات ونظارات واقية.
+Relatively safe reaction.	تفاعل آمن نسبياً.
+Avoid inhaling the released gas.	تجنّب استنشاق الغاز المنطلق.
+Safe reaction.	تفاعل آمن.
+No special hazards.	لا مخاطر خاصة.
+Do not look directly at the flame.	لا تنظر إلى اللهب مباشرة.
+Severe burn hazard.	خطر حروق شديدة.
+Use tongs.	استعمل الملقط.
+Concentrated acid — avoid skin contact.	حمض مركّز: تجنّب ملامسة الجلد.
+Hydrogen is flammable.	الهيدروجين قابل للاشتعال.
+Work in a well-ventilated area.	اعمل في مكان جيد التهوية.
+Silver nitrate stains skin.	نترات الفضة تصبغ الجلد.
+Wear gloves.	البس قفازات.
+Concentrated hydrogen peroxide is a strong oxidizer.	بيروكسيد الهيدروجين المركّز مؤكسد قوي.
+Avoid eye contact.	تجنّب ملامسة العينين.
+Wear safety goggles.	البس نظارات واقية.
+Highly violent reaction!	تفاعل عنيف جداً!
+Do not touch sodium with bare hands.	لا تلمس الصوديوم بيدين عاريتين.
+Use very small quantities.	استعمل كميات صغيرة جداً.
+Avoid acid contact with skin.	تجنّب ملامسة الحمض للجلد.
+Work in a ventilated area due to CO₂ gas.	اعمل في مكان جيد التهوية بسبب غاز CO₂.
+Potassium permanganate is a strong oxidizer.	برمنغنات البوتاسيوم مؤكسد قوي.
+Add acid with great care.	أضف الحمض بحذر شديد.
+Oxygen may evolve rapidly with fizzing.	قد ينطلق الأكسجين بسرعة مع فوران.
+Handle acids and iron salts with care.	تعامل مع الأحماض وأملاح الحديد بحذر.
+Potassium thiocyanate is an irritant.	ثيوسيانات البوتاسيوم مهيّج.
+Avoid direct contact with skin and eyes.	تجنّب الملامسة المباشرة للجلد والعينين.
+Sodium hydroxide is corrosive.	هيدروكسيد الصوديوم أكّال.
+The released hydrogen is flammable.	الهيدروجين المنطلق قابل للاشتعال.
+Use good ventilation and keep away from sparks.	وفّر تهوية جيدة وابتعد عن الشرر.
+Extremely exothermic — can cause burns.	طارد للحرارة بشدة: قد يسبب حروقاً.
+CaO dust is corrosive.	غبار CaO أكّال.
+Wear gloves and eye protection.	البس قفازات وواقياً للعينين.
+Copper sulfate is an irritant.	كبريتات النحاس مهيّجة.
+NaOH is corrosive.	NaOH أكّال.
+Lead compounds are toxic.	مركبات الرصاص سامة.
+Avoid ingestion and inhalation.	تجنّب البلع والاستنشاق.
+Wash hands thoroughly after handling.	اغسل يديك جيداً بعد العمل.
+Barium chloride is toxic if ingested.	كلوريد الباريوم سام إذا ابتُلع.
+Dispose of properly.	تخلّص من النفايات بالطريقة الصحيحة.
+H₂ gas is flammable.	غاز H₂ قابل للاشتعال.
+HCl is corrosive.	HCl أكّال.
+Work in fume hood.	اعمل في خزانة الغازات.
+CuSO₄ is an irritant.	CuSO₄ مهيّج.
+Wash hands after handling.	اغسل يديك بعد العمل.
+EXTREMELY violent reaction!	تفاعل عنيف للغاية!
+Hydrogen ignites spontaneously.	يشتعل الهيدروجين تلقائياً.
+Use only rice-grain-sized pieces.	استعمل قطعاً بحجم حبة الأرز فقط.
+Safety screen mandatory.	حاجز الأمان إلزامي.
+Lithium is flammable.	الليثيوم قابل للاشتعال.
+Hydrogen gas produced.	ينتج غاز الهيدروجين.
+Handle with tweezers.	تعامل معه بالملقط.
+CO₂ gas released.	ينطلق غاز CO₂.
+Good ventilation needed.	يلزم تهوية جيدة.
+Ca(OH)₂ is corrosive.	Ca(OH)₂ أكّال.
+Wear gloves and goggles.	البس قفازات ونظارات واقية.
+H₂SO₄ is corrosive.	H₂SO₄ أكّال.
+Wear goggles and gloves.	البس نظارات واقية وقفازات.
+Add acid slowly.	أضف الحمض ببطء.
+Both reagents are corrosive.	المادتان أكّالتان.
+Strongly exothermic.	طارد للحرارة بقوة.
+Add acid slowly to base.	أضف الحمض إلى القاعدة ببطء.
+KOH and HCl are both corrosive.	KOH و HCl كلاهما أكّال.
+Exothermic reaction.	تفاعل طارد للحرارة.
+Wear PPE.	البس معدات الوقاية.
+Requires high temperature.	يحتاج إلى حرارة عالية.
+CO₂ and steam evolved.	ينطلق CO₂ وبخار الماء.
+Handle hot glassware with tongs.	أمسك الزجاجيات الساخنة بالملقط.
+Ammonia gas has a pungent odor.	لغاز الأمونيا رائحة نفاذة.
+Work in a fume hood.	اعمل في خزانة الغازات.
+Highly flammable!	شديد الاشتعال!
+Keep away from open flames.	أبعده عن اللهب المكشوف.
+Use fire extinguisher nearby.	أبقِ طفاية حريق قريبة.
+Methane is extremely flammable.	الميثان شديد الاشتعال جداً.
+Can form explosive mixtures with air.	قد يكوّن مع الهواء مزيجاً متفجراً.
+Ensure proper ventilation.	تأكد من التهوية الجيدة.
+Charcoal dust is flammable.	غبار الفحم قابل للاشتعال.
+CO₂ released in enclosed spaces is hazardous.	انطلاق CO₂ في الأماكن المغلقة خطر.
+Good ventilation required.	تلزم تهوية جيدة.
+SO₂ is toxic and irritating.	SO₂ سام ومهيّج.
+Burns in a fume hood ONLY.	يُحرق في خزانة الغازات فقط.
+SO₂ causes acid rain.	يسبب SO₂ المطر الحمضي.
+White phosphorus ignites spontaneously in air!	يشتعل الفسفور الأبيض تلقائياً في الهواء!
+P₂O₅ is corrosive.	P₂O₅ أكّال.
+Handle under water.	تعامل معه تحت الماء.
+HNO₃ is a strong oxidizing acid.	HNO₃ حمض مؤكسد قوي.
+Add reagents slowly.	أضف المواد ببطء.
+BaO and Ba(OH)₂ are toxic.	BaO و Ba(OH)₂ سامان.
+Highly corrosive.	أكّال بشدة.
+Wear full PPE.	البس معدات الوقاية الكاملة.
+Na₂O is highly corrosive.	Na₂O أكّال بشدة.
+Reacts vigorously with water.	يتفاعل بشدة مع الماء.
+FeCl₃ stains skin.	FeCl₃ يصبغ الجلد.
+NH₄NO₃ is a strong oxidizer.	NH₄NO₃ مؤكسد قوي.
+Do not heat excessively.	لا تسخّنه أكثر من اللازم.
+Keep away from fuels.	أبعده عن الوقود.
+AgNO₃ stains skin permanently.	AgNO₃ يصبغ الجلد صبغة دائمة.
+K₂Cr₂O₇ is carcinogenic.	K₂Cr₂O₇ مسرطن.
+Perform in a fume hood.	نفّذه في خزانة الغازات.
+Mg(OH)₂ is relatively safe (used in antacids).	Mg(OH)₂ آمن نسبياً (يُستعمل في مضادات الحموضة).
+SO₂ gas is toxic — use fume hood.	غاز SO₂ سام: استعمل خزانة الغازات.
+Sulfur deposits on glassware.	يترسب الكبريت على الزجاجيات.
+Calcium hydroxide is caustic.	هيدروكسيد الكالسيوم كاوٍ.
+Avoid inhaling dust.	تجنّب استنشاق الغبار.
+Sulfuric acid is corrosive.	حمض الكبريتيك أكّال.
+Always add acid to water.	أضف الحمض إلى الماء دائماً، لا العكس.
+Barium hydroxide is toxic if ingested.	هيدروكسيد الباريوم سام إذا ابتُلع.
+Nitric acid causes burns.	حمض النيتريك يسبب حروقاً.
+LiOH is caustic.	LiOH كاوٍ.
+Handle with gloves.	تعامل معه بالقفازات.
+Acetic acid is relatively mild.	حمض الخليك خفيف نسبياً.
+Phosphoric acid is corrosive at high concentration.	حمض الفسفوريك أكّال عند التركيز العالي.
+NaOH is caustic.	NaOH كاوٍ.
+HCl fumes are irritating.	أبخرة HCl مهيّجة.
+Work in ventilated area.	اعمل في مكان مهوّى.
+Silver nitrate stains skin and clothing.	نترات الفضة تصبغ الجلد والملابس.
+Dispose of silver waste properly.	تخلّص من نفايات الفضة بالطريقة الصحيحة.
+Lead compounds are highly toxic.	مركبات الرصاص شديدة السمية.
+Dispose of lead waste safely.	تخلّص من نفايات الرصاص بأمان.
+Both reagents are relatively safe.	المادتان آمنتان نسبياً.
+Wear goggles as precaution.	البس نظارات واقية احتياطاً.
+BaSO₄ precipitate is safe once formed.	راسب BaSO₄ آمن بعد تكوّنه.
+Copper sulfate is harmful if ingested.	كبريتات النحاس ضارة إذا ابتُلعت.
+Avoid contact with eyes.	تجنّب ملامسة العينين.
+Iron(III) chloride stains skin.	كلوريد الحديد(III) يصبغ الجلد.
+CO₂ gas is released.	ينطلق غاز CO₂.
+Silver nitrate stains skin black.	نترات الفضة تصبغ الجلد بالأسود.
+Copper chloride is harmful if ingested.	كلوريد النحاس ضار إذا ابتُلع.
+Zinc is relatively safe but wash hands.	الزنك آمن نسبياً لكن اغسل يديك.
+Reaction is exothermic.	التفاعل طارد للحرارة.
+Solution heats up.	يسخن المحلول.
+Copper sulfate irritates skin.	كبريتات النحاس تهيّج الجلد.
+Hydrogen gas is flammable.	غاز الهيدروجين قابل للاشتعال.
+No open flames.	لا لهب مكشوفاً.
+CO₂ released; ventilate area.	ينطلق CO₂: هوِّ المكان.
+Highly exothermic reaction.	تفاعل طارد للحرارة بشدة.
+H₂ is flammable.	H₂ قابل للاشتعال.
+No flames.	لا لهب.
+HCl fumes are corrosive.	أبخرة HCl أكّالة.
+Methanol is flammable and toxic.	الميثانول قابل للاشتعال وسام.
+Burns with a nearly invisible flame.	يحترق بلهب لا يكاد يُرى.
+Do not inhale vapors.	لا تستنشق الأبخرة.
+Acetylene is extremely flammable.	الأسيتيلين شديد الاشتعال جداً.
+Produces very high temperatures.	ينتج حرارة عالية جداً.
+Used in welding torches.	يُستعمل في مشاعل اللحام.
+Glucose is safe to handle.	الغلوكوز آمن عند التعامل معه.
+Combustion produces CO₂ and water vapor.	ينتج الاحتراق CO₂ وبخار الماء.
+Concentrated H₂SO₄ is extremely corrosive.	H₂SO₄ المركّز أكّال للغاية.
+Steam and SO₂ may be released.	قد ينطلق بخار الماء و SO₂.
+Perform only under fume hood.	نفّذه في خزانة الغازات فقط.
+NO₂ gas is toxic brown gas.	NO₂ غاز بني سام.
+Work under fume hood ONLY.	اعمل في خزانة الغازات فقط.
+Concentrated HNO₃ is a strong oxidizer.	HNO₃ المركّز مؤكسد قوي.
+Nickel compounds may be carcinogenic.	قد تكون مركبات النيكل مسرطنة.
+Use proper ventilation.	استعمل تهوية مناسبة.
+HNO₃ is corrosive and oxidizing.	HNO₃ أكّال ومؤكسد.
+Use dilute H₂SO₄.	استعمل H₂SO₄ مخففاً.
+Vigorous foaming may overflow container.	قد يفيض الوعاء من الرغوة الشديدة.
+Iodine stains skin brown.	اليود يصبغ الجلد بالبني.
+FeCl₃ is irritating.	FeCl₃ مهيّج.
+AgNO₃ stains skin and causes burns.	AgNO₃ يصبغ الجلد ويسبب حروقاً.
+AgCl darkens on light exposure.	AgCl يسودّ عند تعرضه للضوء.
+CuO is harmful if ingested.	CuO ضار إذا ابتُلع.
+MgO dust is irritating to lungs.	غبار MgO يهيّج الرئتين.
+Mg(OH)₂ is safe (milk of magnesia).	Mg(OH)₂ آمن (حليب المغنيسيا).
+P₂O₅ is extremely hygroscopic and corrosive.	P₂O₅ شديد الامتصاص للرطوبة وأكّال.
+Produces phosphoric acid.	ينتج حمض الفسفوريك.
+SO₃ is extremely corrosive.	SO₃ أكّال للغاية.
+Fuming in moist air.	يدخّن في الهواء الرطب.
+Forms sulfuric acid on contact with water or tissue.	يكوّن حمض الكبريتيك عند ملامسة الماء أو الأنسجة.
+SO₂ and SO₃ are toxic and corrosive.	SO₂ و SO₃ سامان وأكّالان.
+V₂O₅ catalyst is toxic.	حفّاز V₂O₅ سام.
+Perform only with proper ventilation.	نفّذه فقط مع تهوية مناسبة.
+NH₃ is toxic and corrosive.	NH₃ سام وأكّال.
+NO₂ is highly toxic brown gas.	NO₂ غاز بني شديد السمية.
+Platinum catalyst required.	يلزم حفّاز البلاتين.
+ZnO dust is irritating.	غبار ZnO مهيّج.
+Chromium compounds may be carcinogenic.	قد تكون مركبات الكروم مسرطنة.
+Wear gloves and work in fume hood.	البس قفازات واعمل في خزانة الغازات.
+Handle with care.	تعامل بحذر.
+Extremely exothermic reaction.	تفاعل طارد للحرارة للغاية.
+Produces molten iron (>2000°C).	ينتج حديداً منصهراً (أكثر من 2000 °C).
+DEMONSTRATION ONLY by trained personnel.	للعرض فقط وعلى يد مدربين.
+Can burn through steel.	قد يخترق الفولاذ.
+H₂ gas is highly flammable.	غاز H₂ شديد الاشتعال.
+Vigorous reaction.	تفاعل شديد.
+Ammonia fumes are irritating.	أبخرة الأمونيا مهيّجة.
+Cu compounds are harmful if ingested.	مركبات Cu ضارة إذا ابتُلعت.
+KSCN is harmful if ingested.	KSCN ضار إذا ابتُلع.
+Requires heating.	يحتاج إلى تسخين.
+CuO is mildly irritating.	CuO مهيّج قليلاً.
+High temperature required.	تلزم حرارة عالية.
+CO₂ is released.	ينطلق CO₂.
+CuO dust is harmful.	غبار CuO ضار.
+Very high temperature required.	تلزم حرارة عالية جداً.
+CO₂ and possibly CO released.	ينطلق CO₂ وربما CO.
+Iron may splash when molten.	قد يتناثر الحديد المنصهر.
+H₂ gas is flammable and explosive.	غاز H₂ قابل للاشتعال والانفجار.
+Purge apparatus with H₂ before heating.	اطرد الهواء من الجهاز بغاز H₂ قبل التسخين.
+Test for purity before igniting.	اختبر النقاوة قبل الإشعال.
+HF is EXTREMELY dangerous.	HF خطر للغاية.
+Causes deep tissue burns without immediate pain.	يسبب حروقاً عميقة في الأنسجة بلا ألم فوري.
+Calcium gluconate must be available.	يجب توفر غلوكونات الكالسيوم.
+Professional supervision REQUIRED.	يلزم إشراف مختص.
+HBr is corrosive and produces irritating fumes.	HBr أكّال وتنطلق منه أبخرة مهيّجة.
+KOH is caustic.	KOH كاوٍ.
+KMnO₄ is a strong oxidizer.	KMnO₄ مؤكسد قوي.
+Can cause fires with combustible materials.	قد يسبب حريقاً مع المواد القابلة للاحتراق.
+Stains skin brown permanently.	يصبغ الجلد بالبني صبغة دائمة.
+KNO₃ is an oxidizer.	KNO₃ مؤكسد.
+Do not mix with combustible materials.	لا تخلطه بمواد قابلة للاحتراق.
+Historical component of gunpowder.	مكوّن تاريخي للبارود.
+Concentrated solutions cause burns.	المحاليل المركّزة تسبب حروقاً.
+Tin compounds have low toxicity.	مركبات القصدير قليلة السمية.
+Reaction can be vigorous when hot.	قد يشتد التفاعل عند التسخين.
+Molten NaOH is extremely dangerous.	NaOH المنصهر خطر للغاية.
+SiO₂ dust is hazardous to lungs.	غبار SiO₂ خطر على الرئتين.
+AgNO₃ stains skin.	AgNO₃ يصبغ الجلد.
+AgI is slightly toxic.	AgI سام قليلاً.
+Concentrated H₂O₂ causes burns.	H₂O₂ المركّز يسبب حروقاً.
+O₂ supports combustion.	O₂ يساعد على الاحتراق.
+Wear goggles.	البس نظارات واقية.
+CO₂ in high concentration displaces oxygen.	CO₂ بتركيز عالٍ يحل محل الأكسجين.
+H₂CO₃ is a weak acid, safe.	H₂CO₃ حمض ضعيف وآمن.
+Cl₂ is toxic.	Cl₂ سام.
+Br₂ is corrosive and toxic.	Br₂ أكّال وسام.
+Use fume hood.	استعمل خزانة الغازات.
+I₂ stains skin.	I₂ يصبغ الجلد.
+NH₃ gas is irritating and pungent.	غاز NH₃ مهيّج ونفاذ.
+Ba(OH)₂ is toxic and corrosive.	Ba(OH)₂ سام وأكّال.
+Perform in fume hood.	نفّذه في خزانة الغازات.
+Highly corrosive — concentrated nitric acid causes severe burns.	أكّال بشدة: حمض النيتريك المركّز يسبب حروقاً شديدة.
+Releases toxic NO2 (reddish-brown) gas — fume hood mandatory.	ينطلق غاز NO₂ السام (بني محمر): خزانة الغازات إلزامية.
+Strongly exothermic — temperature can spike beyond 80 °C.	طارد للحرارة بقوة: قد تتجاوز الحرارة 80 °C.
+Wear gloves, goggles, and a lab coat at all times.	البس القفازات والنظارات ومعطف المختبر طوال الوقت.
+Ozone is a respiratory irritant.	الأوزون يهيّج الجهاز التنفسي.
+Avoid inhalation.	تجنّب الاستنشاق.
+Heat hazard.	خطر الحرارة.
+Use tongs and heat-proof mat.	استعمل الملقط وقاعدة عازلة للحرارة.
+Ethanol is flammable.	الإيثانول قابل للاشتعال.
+Concentrated acid is corrosive.	الحمض المركّز أكّال.
+Iodine stains skin and clothing.	اليود يصبغ الجلد والملابس.
+Very hot - severe burn hazard.	ساخن جداً: خطر حروق شديدة.
+Molten sugar sticks to skin.	السكر المنصهر يلتصق بالجلد.
+Concentrated H2SO4 is corrosive.	H₂SO₄ المركّز أكّال.
+Ethene is flammable.	الإيثين قابل للاشتعال.
+High pressure operation.	تشغيل بضغط عالٍ.
+Bromine is highly toxic and corrosive.	البروم شديد السمية وأكّال.
+Causes severe burns.	يسبب حروقاً شديدة.
+Chlorine gas is toxic.	غاز الكلور سام.
+Methane is flammable.	الميثان قابل للاشتعال.
+UV radiation hazard.	خطر الأشعة فوق البنفسجية.
+High pressure equipment required.	تلزم معدات للضغط العالي.
+Low voltage is safe but avoid short circuits.	الجهد المنخفض آمن لكن تجنّب التماس الكهربائي.
+Chlorine gas is HIGHLY TOXIC.	غاز الكلور شديد السمية.
+Molten salt causes severe burns.	الملح المنصهر يسبب حروقاً شديدة.
+Sodium metal is explosive in water.	فلز الصوديوم ينفجر في الماء.
+Methylene blue stains.	أزرق الميثيلين يصبغ.
+Benzene is carcinogenic.	البنزين العطري مسرطن.
+Concentrated acids are corrosive.	الأحماض المركّزة أكّالة.
+Nitrobenzene is toxic.	النيتروبنزين سام.
+Fume hood mandatory.	خزانة الغازات إلزامية.
+Ammonia is toxic.	الأمونيا سامة.
+High pressure (200 atm) hazard.	خطر الضغط العالي (200 atm).
+Hydrocarbons are flammable.	الهيدروكربونات قابلة للاشتعال.
+High temperature hazard.	خطر الحرارة العالية.
+Hot fat causes burns.	الدهن الساخن يسبب حروقاً.
+Soap is slippery - clean up spills.	الصابون زلق: نظّف ما ينسكب.
+Hot apparatus.	الجهاز ساخن.
+Burning magnesium - do not look directly.	المغنيسيوم المشتعل: لا تنظر إليه مباشرة.
+Dilute acetic acid is generally safe.	حمض الخليك المخفف آمن عموماً.
+Fluoride compounds are toxic in large amounts.	مركبات الفلوريد سامة بكميات كبيرة.
+Avoid ingestion.	تجنّب البلع.
+Solution becomes hot.	يصبح المحلول ساخناً.
+Add the solid to water slowly.	أضف الصلب إلى الماء ببطء.
+Hydrochloric acid is corrosive.	حمض الهيدروكلوريك أكّال.
+LiOH is corrosive.	LiOH أكّال.
+Barium compounds are toxic.	مركبات الباريوم سامة.
+Nitric acid is corrosive and oxidizing.	حمض النيتريك أكّال ومؤكسد.
+KOH is corrosive.	KOH أكّال.
+Potassium nitrate is an oxidizer.	نترات البوتاسيوم مؤكسدة.
+Calcium hydroxide irritates skin and eyes.	هيدروكسيد الكالسيوم يهيّج الجلد والعينين.
+Sulfuric acid is highly corrosive.	حمض الكبريتيك أكّال بشدة.
+Hydrobromic acid is corrosive.	حمض الهيدروبروميك أكّال.
+Hydroiodic acid is corrosive.	حمض الهيدرويوديك أكّال.
+Hydrofluoric acid is extremely toxic and penetrates skin.	حمض الهيدروفلوريك شديد السمية وينفذ عبر الجلد.
+Concentrated acetic acid is corrosive.	حمض الخليك المركّز أكّال.
+Phosphoric acid is corrosive.	حمض الفسفوريك أكّال.
+Ammonia gas is toxic and irritating; use a fume hood.	غاز الأمونيا سام ومهيّج: استعمل خزانة الغازات.
+Ammonium nitrate is an oxidizer.	نترات الأمونيوم مؤكسدة.
+Sulfur dioxide is toxic; use a fume hood.	ثاني أكسيد الكبريت سام: استعمل خزانة الغازات.
+Sulfur trioxide is highly corrosive.	ثالث أكسيد الكبريت أكّال بشدة.
+Nitrogen dioxide is toxic; use a fume hood.	ثاني أكسيد النيتروجين سام: استعمل خزانة الغازات.
+Nitrogen oxides are toxic; use a fume hood.	أكاسيد النيتروجين سامة: استعمل خزانة الغازات.
+Phosphorus pentoxide is corrosive.	خامس أكسيد الفسفور أكّال.
+Hydrogen sulfide is very toxic; use a fume hood.	كبريتيد الهيدروجين شديد السمية: استعمل خزانة الغازات.
+Dichromate is toxic and carcinogenic.	ثنائي الكرومات سام ومسرطن.
+Quicklime is corrosive and reacts with moisture.	الجير الحي أكّال ويتفاعل مع الرطوبة.
+Sodium oxide is corrosive.	أكسيد الصوديوم أكّال.
+Iron(III) chloride is corrosive.	كلوريد الحديد(III) أكّال.
+Hot apparatus; handle with tongs.	الجهاز ساخن: أمسكه بالملقط.
+Do not inhale fine silica dust.	لا تستنشق غبار السيليكا الناعم.
+Hydrogen gas is flammable; keep flames away.	غاز الهيدروجين قابل للاشتعال: أبعد اللهب.
+Aluminium powder is flammable.	مسحوق الألومنيوم قابل للاشتعال.
+Calcium releases flammable hydrogen with water.	يطلق الكالسيوم مع الماء هيدروجيناً قابلاً للاشتعال.
+Burning magnesium is blinding; do not look directly at it.	ضوء المغنيسيوم المشتعل يؤذي البصر: لا تنظر إليه مباشرة.
+Zinc powder is flammable.	مسحوق الزنك قابل للاشتعال.
+Copper salts are harmful if swallowed.	أملاح النحاس ضارة إذا ابتُلعت.
+Burning sulfur gives toxic SO2.	احتراق الكبريت يعطي SO₂ السام.
+Silver nitrate stains and burns skin.	نترات الفضة تصبغ الجلد وتحرقه.
+Nickel salts are sensitizers and suspected carcinogens.	أملاح النيكل تسبب الحساسية ويُشتبه بأنها مسرطنة.
+Iodine is harmful and stains skin.	اليود ضار ويصبغ الجلد.
+Lead and its compounds are toxic.	الرصاص ومركباته سامة.
+Chlorine gas is toxic; use a fume hood.	غاز الكلور سام: استعمل خزانة الغازات.
+Bromine is toxic and corrosive; use a fume hood.	البروم سام وأكّال: استعمل خزانة الغازات.
+Bleach is corrosive; never mix it with acids or ammonia.	المبيّض أكّال: لا تخلطه أبداً بالأحماض أو الأمونيا.
+Oxygen strongly supports combustion.	الأكسجين يساعد على الاحتراق بقوة.
+Lithium reacts with water and burns fiercely.	يتفاعل الليثيوم مع الماء ويحترق بشدة.
+Sodium reacts violently with water.	يتفاعل الصوديوم بعنف مع الماء.
+Potassium reacts violently with water.	يتفاعل البوتاسيوم بعنف مع الماء.
+Benzene is carcinogenic and flammable.	البنزين العطري مسرطن وقابل للاشتعال.
+Ethene is extremely flammable.	الإيثين شديد الاشتعال جداً.
+Acetone is highly flammable.	الأسيتون شديد الاشتعال.
+Decane is flammable.	الديكان قابل للاشتعال.
+Avoid inhaling chromium oxide dust.	تجنّب استنشاق غبار أكسيد الكروم.
+Phosphorus is highly flammable and toxic.	الفسفور شديد الاشتعال وسام.
+Carbon monoxide is toxic.	أول أكسيد الكربون سام.
+Methanol is toxic and flammable.	الميثانول سام وقابل للاشتعال.
+Formaldehyde is toxic and carcinogenic.	الفورمالدهيد سام ومسرطن.
+Hydrogen peroxide is an oxidizer and irritant.	بيروكسيد الهيدروجين مؤكسد ومهيّج.
+Never mix bleach with acids at home: toxic chlorine gas is released.	لا تخلط المبيّض بالأحماض في المنزل أبداً: ينطلق غاز الكلور السام.
+Never mix bleach with ammonia: toxic chloramine gas is released.	لا تخلط المبيّض بالأمونيا أبداً: ينطلق غاز الكلورامين السام.
+Corrosive — wear gloves and eye protection.	أكّال: البس قفازات وواقياً للعينين.
+Gas evolved — ensure adequate ventilation.	ينطلق غاز: تأكد من التهوية الكافية.
+Flammable — keep away from ignition sources.	قابل للاشتعال: أبعده عن مصادر الاشتعال.
+Extreme heat hazard — risk of burns.	خطر حرارة شديدة: احتمال حروق.
+High ignition temperature — specialized equipment needed.	حرارة اشتعال عالية: تلزم معدات خاصة.
+Open flame — fire extinguisher must be nearby.	لهب مكشوف: يجب أن تكون طفاية الحريق قريبة.
+Fume hood required.	تلزم خزانة الغازات.
+Irritant — avoid skin and eye contact.	مهيّج: تجنّب ملامسة الجلد والعينين.
+Oxidizer — do not mix with combustibles.	مؤكسد: لا تخلطه بمواد قابلة للاحتراق.
+Health hazard — prolonged exposure risk.	خطر على الصحة عند التعرض الطويل.
+Toxic — handle with extreme care.	سام: تعامل معه بأقصى حذر.
+Significant heat release — handle with caution.	انطلاق حرارة كبير: تعامل بحذر.
+Heating required — use heat-resistant glassware.	يلزم تسخين: استعمل زجاجيات مقاومة للحرارة.
+Extreme cold — risk of frostbite on container.	برودة شديدة: خطر قضمة الصقيع من الوعاء.
+Environmental hazard — dispose properly.	خطر على البيئة: تخلّص منه بالطريقة الصحيحة.
+Highly corrosive and toxic gas.	غاز سام وأكّال بشدة.
+Strongly exothermic — never scale up beyond a few mL.	طارد للحرارة بقوة: لا تتجاوز بضعة mL أبداً.
+Hydrogen is flammable - keep away from open flames.	الهيدروجين قابل للاشتعال: أبعده عن اللهب المكشوف.
+Ozone is toxic - ensure proper fume extraction.	الأوزون سام: تأكد من شفط الأبخرة.
+Hot apparatus - allow to cool before handling.	الجهاز ساخن: دعه يبرد قبل لمسه.
+Flammable organic compounds.	مركبات عضوية قابلة للاشتعال.
+No open flames near ethanol.	لا لهب مكشوفاً قرب الإيثانول.
+Iodine stains - wear gloves and protective clothing.	اليود يصبغ: البس قفازات وملابس واقية.
+Extremely hot molten sugar causes severe burns - use tongs and heat shield.	السكر المنصهر الساخن جداً يسبب حروقاً شديدة: استعمل الملقط وواقياً من الحرارة.
+Concentrated acid is extremely corrosive.	الحمض المركّز أكّال للغاية.
+Ethene is highly flammable.	الإيثين شديد الاشتعال.
+High pressure and temperature.	ضغط وحرارة عاليان.
+Industrial scale only.	على النطاق الصناعي فقط.
+Must be handled in a fume hood with proper PPE.	يجب التعامل معه في خزانة الغازات بمعدات وقاية مناسبة.
+Toxic gases — perform in fume hood only.	غازات سامة: نفّذه في خزانة الغازات فقط.
+UV light can damage eyes.	الأشعة فوق البنفسجية قد تؤذي العينين.
+Base is corrosive.	القاعدة أكّالة.
+Avoid contact with eyes and skin.	تجنّب ملامسة العينين والجلد.
+High pressure operation hazard.	خطر التشغيل بضغط عالٍ.
+Low voltage safe.	الجهد المنخفض آمن.
+Copper sulfate is an environmental pollutant — dispose properly.	كبريتات النحاس ملوّثة للبيئة: تخلّص منها بالطريقة الصحيحة.
+EXTREME HAZARD: Chlorine gas is toxic.	خطر شديد: غاز الكلور سام.
+Sodium metal reacts violently with water.	يتفاعل فلز الصوديوم بعنف مع الماء.
+Methylene blue stains skin and clothing permanently.	أزرق الميثيلين يصبغ الجلد والملابس صبغة دائمة.
+MUST be in fume hood with full PPE.	يجب العمل في خزانة الغازات بمعدات الوقاية الكاملة.
+Ammonia is toxic and irritating.	الأمونيا سامة ومهيّجة.
+Flammable hydrocarbons.	هيدروكربونات قابلة للاشتعال.
+High temperature.	حرارة عالية.
+Ensure no air ingress (explosion risk).	تأكد من عدم دخول الهواء (خطر انفجار).
+Caustic NaOH solution - wear gloves and goggles.	محلول NaOH كاوٍ: البس قفازات ونظارات واقية.
+Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
+Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
+Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
+Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.

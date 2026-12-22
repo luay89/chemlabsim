@@ -248,8 +248,8 @@ namespace ChemLabSimV3.Views.Layout
                 : mixed ? VesselContents.After(null, new AmountEvaluation { Lines = Lines(input.CurrentAmounts()) }, false, false, 0)
                         : VesselContents.Before(input.CurrentAmounts());
 
-            StageText = titrating ? "معايرة جارية. الحجم والتركيز في لوحة المعايرة (تبويب Tests)."
-                      : heating ? "تجربة تسخين. كمية السائل والبخار في لوحة التسخين (تبويب Tests)."
+            StageText = titrating ? "معايرة جارية. الحجم والتركيز في لوحة المعايرة (تبويب «تجارب» (Tests))."
+                      : heating ? "تجربة تسخين. كمية السائل والبخار في لوحة التسخين (تبويب «تجارب» (Tests))."
                       : Stage(contents, mixed && outcome.Reaction == null);
             UiKit.SetArabic(stageText, StageText);
 
@@ -398,7 +398,7 @@ namespace ChemLabSimV3.Views.Layout
             switch (contents.Stage)
             {
                 case ContentsStage.BeforeMixing:
-                    return contents.Lines.Count > 1 ? "قبل الخلط. اضغط Mix لصب المادة الثانية." : "مادة واحدة في الكأس.";
+                    return contents.Lines.Count > 1 ? "قبل الخلط. اضغط «اخلط» (Mix) لصب المادة الثانية." : "مادة واحدة في الكأس.";
                 case ContentsStage.NotReacted:
                     return notFound ? "خُلطت المواد ولا يوجد تفاعل مسجّل بينها." : $"<color={Amber}>لم يبدأ التفاعل.</color>";
                 case ContentsStage.Reacting:       return $"<color={Amber}>التفاعل يجري الآن.</color>";

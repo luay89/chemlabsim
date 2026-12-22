@@ -140,6 +140,16 @@ namespace ChemLabSimV3.Views.Bench3D
         private bool plating;
         private ParticleSystem cathodeBubbles, anodeBubbles;
         private bool currentOn, electrolysis;
+        private double currentAmps, passedCoulombs, passedSeconds;   // of the current mix, on the lab's clock
+        private ElectrolysisState electrolysisState;
+        private PinnedCards.Card electrolysisCard;
+        private double shownCoulombs = -1;
+
+        /// <summary>Text of the electrolysis card, empty while it is hidden (screenshot checks).</summary>
+        public string ElectrolysisText => electrolysisCard == null || electrolysisCard.Hidden
+            ? string.Empty : electrolysisCard.Value.text + "\n" + electrolysisCard.Caption.text;
+        /// <summary>Charge, time and products of the running electrolysis (screenshot checks).</summary>
+        public ElectrolysisState Electrolysis => electrolysisState;
         private float cathodeShare, anodeShare;   // gas split between the electrodes, from the equation
         private LabInputController labInput;
 
@@ -273,6 +283,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 cam.nearClipPlane = 0.05f;
                 cam.transform.position = CameraHome;
                 cam.transform.LookAt(CameraHomeTarget);
+                BenchFraming.Of(cam);
             }
 
             RenderSettings.skybox = null;
@@ -599,6 +610,57 @@ namespace ChemLabSimV3.Views.Bench3D
             cathodeMat.SetFloat("_Metallic", Mathf.Lerp(0f, 0.8f, amount));
         }
 
+        /// <summary>Charge, amounts formed (Faraday's law) and the coating on the cathode, while the current flows.</summary>
+        private void RunElectrolysis(float dt)
+        {
+            bool known = electrolysis && reacting && lastReaction != null
+                         && ElectrolysisModel.ElectronsPerReaction(lastReaction) > 0;
+            if (electrolysisCard != null) electrolysisCard.Hidden = !known || !currentOn;
+            if (!known) return;
+
+            if (currentOn && !electrolysisState.Finished)
+            {
+                double seconds = dt * ElectrolysisModel.ClockFactor;
+                passedSeconds += seconds;
+                passedCoulombs += currentAmps * seconds;
+            }
+            double limit = mixAmounts.HasValue && mixAmounts.Value.Evaluation != null && mixAmounts.Value.Evaluation.Success
+                ? mixAmounts.Value.Evaluation.Stoichiometry.Extent : double.NaN;
+            if (!ElectrolysisModel.TryState(lastReaction, currentAmps, passedSeconds, passedCoulombs, limit, out electrolysisState)) return;
+
+            // The coating is opaque after about 60 mg on these rods.
+            if (plating)
+                foreach (var p in electrolysisState.Products)
+                    if (p.AtCathode && !p.IsGas) SetPlating((float)(p.Grams / 0.06));
+
+            // The numbers change every frame; the text is rebuilt about four times a second.
+            if (electrolysisCard == null || !currentOn) return;
+            if (shownCoulombs >= 0 && !electrolysisState.Finished && passedCoulombs - shownCoulombs < currentAmps * ElectrolysisModel.ClockFactor * 0.25) return;
+            shownCoulombs = passedCoulombs;
+            ShowElectrolysis(electrolysisState);
+        }
+
+        private void ShowElectrolysis(ElectrolysisState s)
+        {
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<string>();
+            foreach (var p in s.Products)
+            {
+                string amount = p.IsGas
+                    ? (p.MilliLitres < 100 ? p.MilliLitres.ToString("0.0", c) : p.MilliLitres.ToString("0", c)) + " mL"
+                    : p.Grams < 1 ? (p.Grams * 1000).ToString("0", c) + " mg" : p.Grams.ToString("0.00", c) + " g";
+                lines.Add($"{(p.AtCathode ? "(−)" : "(+)")} {ChemText.Formula(p.Formula)}  {amount}");
+            }
+            electrolysisCard.Value.text = string.Join("\n", lines);
+
+            double volts = ElectrolysisModel.MinimumVolts(lastReaction);
+            string caption = $"{s.Amps.ToString("0.##", c)} A · {(s.Seconds / 60).ToString("0.0", c)} min · {s.Coulombs.ToString("0", c)} C"
+                           + "\nFaraday's law, time ×60, gas at 25 °C and 1 atm";
+            if (!double.IsNaN(volts)) caption += $"\nneeds at least {volts.ToString("0.00", c)} V";
+            if (s.Finished) caption += "\n<color=#FFBD47>the reagent is used up</color>";
+            electrolysisCard.Caption.text = caption;
+        }
+
         // The rods reach almost to the bottom, so that even 10 mL of water covers their ends.
         private const float RodTop = 1.17f, RodTip = LiquidBottom + 0.02f;
         private const float RodTipOffset = (RodTop - RodTip) * 0.5f - 0.02f;   // gas starts just above the tip
@@ -619,6 +681,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (labInput == null) labInput = FindObjectOfType<LabInputController>();
             currentOn = labInput != null && labInput.CurrentInput.HasElectricCurrent;
+            currentAmps = currentOn ? labInput.CurrentInput.CurrentAmps : 0;
             electrodes.SetActive(currentOn);
             ShowReagentB(labInput != null ? labInput.CurrentInput.ReagentB : null);
             RefreshLabels();
@@ -670,6 +733,12 @@ namespace ChemLabSimV3.Views.Bench3D
             precipitateTag = cards.Add("PrecipitateTag", string.Empty, new Color(0.03f, 0.07f, 0.12f, 0.88f), beakerRoot,
                                        new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 1f), new Vector2(10f, 6f), 190f, 15f);
             precipitateTag.Hidden = true;
+
+            // Charge passed and what it has formed, beside the anode.
+            electrolysisCard = cards.Add("ElectrolysisCard", "ELECTROLYSIS", new Color(0.05f, 0.05f, 0.12f, 0.9f), electrodes.transform,
+                                         new Vector3(0.18f, RodTop - 0.05f, 0f), new Vector2(0f, 0.5f), new Vector2(18f, -86f), 230f, 18f);
+            electrolysisCard.Value.enableWordWrapping = true;
+            electrolysisCard.Hidden = true;
 
             // Labels of the selected reagents: A in the beaker, B in the pouring flask.
             var labelTint = new Color(0.07f, 0.1f, 0.16f, 0.9f);
@@ -1153,6 +1222,9 @@ namespace ChemLabSimV3.Views.Bench3D
 
             reacting = true;
             reactionTime = 0f;
+            passedCoulombs = passedSeconds = 0;
+            shownCoulombs = -1;
+            electrolysisState = default;
 
             Phase phase = PhaseOf(reaction);
             electrolysis = ElectricityCondition.IsElectrolysis(reaction);
@@ -1552,13 +1624,13 @@ namespace ChemLabSimV3.Views.Bench3D
             SetRate(simmerBubbles, deep ? 130f * (float)boilLook.Simmer : 0f);
             SetRate(vapourBubbles, deep ? 95f * (float)boilLook.Boil : 0f);
 
-            // Electroplating: the metal builds up on the cathode while the current flows.
-            if (plating && currentOn && reacting) SetPlating(reactionTime / 6f);
+            RunElectrolysis(Time.deltaTime);
 
-            // Electrolysis: gas forms only at the electrodes, and only while current flows.
-            if (electrolysis && currentOn && reacting && liquidHeight > 0.05f)
+            // Electrolysis: gas forms only at the electrodes, only while current flows, and in
+            // proportion to it (0.5 A gives the 60 bubbles per second of the drawing).
+            if (electrolysis && currentOn && reacting && !electrolysisState.Finished && liquidHeight > 0.05f)
             {
-                float rate = Mathf.Max(bubbleRate, 60f);
+                float rate = Mathf.Clamp(120f * (float)currentAmps, 6f, 500f);
                 float surfaceY = liquid.position.y + liquidHeight;
                 foreach (var ps in new[] { cathodeBubbles, anodeBubbles })
                 {

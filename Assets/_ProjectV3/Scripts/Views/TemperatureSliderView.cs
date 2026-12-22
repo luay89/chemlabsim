@@ -1,8 +1,11 @@
 // ChemLabSim v3 — TemperatureSliderView
-// Thin wrapper around Unity Slider for temperature input (0–1000°C, matches ReactionEngine/ChemistryEngine limits).
-// No logic — just forwards value changes via OnValueChanged event.
+// Temperature input (0–1000 °C, matches ReactionEngine/ChemistryEngine limits): a slider for a quick
+// setting in whole degrees and a box to type the exact number. No chemistry — value changes go out
+// through OnValueChanged.
 
 using System;
+using System.Globalization;
+using ChemLabSimV3.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +22,9 @@ namespace ChemLabSimV3.Views
         [SerializeField] private Slider slider;
         [SerializeField] private TextMeshProUGUI valueLabel;
 
+        private TMP_InputField field;
+        private float current = 25f;
+
         /// <summary>Fires when the user changes the temperature. Value is in °C.</summary>
         public event Action<float> OnValueChanged;
 
@@ -28,9 +34,16 @@ namespace ChemLabSimV3.Views
             {
                 slider.minValue = 0f;
                 slider.maxValue = MaxTemperatureC;
-                slider.wholeNumbers = true;
+                slider.wholeNumbers = false;   // a typed 36.5 must not move the slider to 37
                 slider.onValueChanged.AddListener(HandleSliderChanged);
             }
+            if (valueLabel == null) return;
+
+            // The box takes the place of the read-only number at the end of the row.
+            field = NumberField.Create(valueLabel.transform.parent, "TemperatureField", 72f, valueLabel.font, 15f);
+            field.transform.SetSiblingIndex(valueLabel.transform.GetSiblingIndex() + 1);
+            field.onEndEdit.AddListener(HandleTyped);
+            valueLabel.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
@@ -39,30 +52,41 @@ namespace ChemLabSimV3.Views
                 slider.onValueChanged.RemoveListener(HandleSliderChanged);
         }
 
-        /// <summary>Set the slider to a specific value programmatically.</summary>
+        /// <summary>Set the temperature programmatically.</summary>
         public void SetValue(float temperature)
         {
+            current = temperature;
             if (slider != null)
                 slider.SetValueWithoutNotify(temperature);
-            UpdateLabel(temperature);
+            UpdateLabel();
         }
 
         /// <summary>Get current temperature value.</summary>
-        public float GetValue()
-        {
-            return slider != null ? slider.value : 25f;
-        }
+        public float GetValue() => current;
 
         private void HandleSliderChanged(float value)
         {
-            UpdateLabel(value);
-            OnValueChanged?.Invoke(value);
+            Change(Mathf.Round(value));
         }
 
-        private void UpdateLabel(float value)
+        private void HandleTyped(string text)
         {
-            if (valueLabel != null)
-                valueLabel.text = $"{value:0}°C";
+            if (NumberText.TryParse(text, 0, MaxTemperatureC, out double value)) Change((float)value);
+            else UpdateLabel();   // not a number: show the temperature that is still set
+        }
+
+        private void Change(float value)
+        {
+            bool changed = !Mathf.Approximately(current, value);
+            SetValue(value);
+            if (changed) OnValueChanged?.Invoke(value);
+        }
+
+        private void UpdateLabel()
+        {
+            string number = current.ToString("0.##", CultureInfo.InvariantCulture);
+            if (field != null) field.SetTextWithoutNotify(number);
+            if (valueLabel != null) valueLabel.text = number + "°C";
         }
     }
 }

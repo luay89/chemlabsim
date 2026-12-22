@@ -33,6 +33,9 @@ namespace ChemLabSimV3.Data
         /// <summary>Whether DC power runs through the vessel (electrolysis).</summary>
         public bool HasElectricCurrent;
 
+        /// <summary>Current set on the power supply in amperes (it flows only while HasElectricCurrent is on).</summary>
+        public float CurrentAmps;
+
         /// <summary>Build a MixRequest from the current input state.</summary>
         public MixRequest ToMixRequest()
         {

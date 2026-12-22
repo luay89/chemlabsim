@@ -56,6 +56,7 @@ namespace ChemLabSimV3.Controllers
 
         // Built at runtime as a copy of the catalyst row (no scene change needed).
         private CatalystToggleView currentToggle;
+        private ElectricCurrentView currentField;
 
         // Amount rows under reagents A–D (built at runtime) and what the student typed.
         private readonly ReagentAmountView[] amountViews = new ReagentAmountView[4];
@@ -88,7 +89,6 @@ namespace ChemLabSimV3.Controllers
         private readonly Dictionary<string, BottleChoice> bottles = new Dictionary<string, BottleChoice>();
         private readonly Dictionary<string, ChemicalMaterial> bottledMaterials = new Dictionary<string, ChemicalMaterial>();
         private bool keepBottles;   // true while the reagent lists are set by code, not by the student
-        private int currentLanguageIndex;
 
         // -- Read-only -----------------------------------------
         public LabInputViewModel CurrentInput => inputState;
@@ -125,17 +125,13 @@ namespace ChemLabSimV3.Controllers
                                  "dropdowns will fall back to materials.json formulas.");
             }
 
-            var langService = ServiceLocator.Get<LanguageService>();
-            currentLanguageIndex = langService != null ? (int)langService.CurrentLanguage : 0;
-
             currentToggle = CreateElectricCurrentToggle();
+            if (currentToggle != null) currentField = ElectricCurrentView.Attach(currentToggle);
             CreateAmountRows();
             PopulateReagentOptions();
             SetDefaults();
             BindViews();
             ConfigureAllAmounts();
-
-            EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
 
             // Emit an initial idle preview so the vessel view renders the
             // default Reagent A's physical state immediately after the scene loads.
@@ -151,7 +147,6 @@ namespace ChemLabSimV3.Controllers
         protected override void OnTeardown()
         {
             UnbindViews();
-            EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         // -- Material Lookup -----------------------------------
@@ -251,7 +246,7 @@ namespace ChemLabSimV3.Controllers
         {
             if (materialLookup.TryGetValue(formula, out var mat))
             {
-                string name = mat.GetDisplayName(0); // English only
+                string name = mat.GetDisplayName(0);   // English; UiLocalizer shows the Arabic name
                 if (!string.IsNullOrEmpty(name) && name != formula)
                     return $"{formula}  -  {name}";   // formula first: the list sorts by formula (NaOH under N)
             }
@@ -294,48 +289,19 @@ namespace ChemLabSimV3.Controllers
             // Build parallel label list
             var labels = availableReagents.Select(f => GetDisplayLabel(f)).ToList();
 
+            // The search box also finds the Arabic names.
+            var arabicNames = availableReagents
+                .Select(f => materialLookup.TryGetValue(f, out var mat) ? mat.GetDisplayName(1) : string.Empty).ToList();
+
             // Populate dropdowns with labels + formulas
-            if (reagentADropdown != null) reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false);
-            if (reagentBDropdown != null) reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
-            if (reagentCDropdown != null) reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
-            if (reagentDDropdown != null) reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
+            if (reagentADropdown != null) reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false, arabicNames);
+            if (reagentBDropdown != null) reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
+            if (reagentCDropdown != null) reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
+            if (reagentDDropdown != null) reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
 
             // Medium always has 3 fixed options
             if (mediumDropdown != null)
                 mediumDropdown.SetOptions(new List<string> { "Neutral", "Acidic", "Basic" });
-        }
-
-        // -- Language Change Handler ---------------------------
-
-        private void OnLanguageChanged(LanguageChangedEvent evt)
-        {
-            currentLanguageIndex = evt.LanguageIndex;
-            RefreshDropdownLabels();
-        }
-
-        private void RefreshDropdownLabels()
-        {
-            if (availableReagents.Count == 0) return;
-
-            // Capture current selections
-            string selA = reagentADropdown != null ? reagentADropdown.GetSelectedValue() : string.Empty;
-            string selB = reagentBDropdown != null ? reagentBDropdown.GetSelectedValue() : string.Empty;
-            string selC = reagentCDropdown != null ? reagentCDropdown.GetSelectedValue() : string.Empty;
-            string selD = reagentDDropdown != null ? reagentDDropdown.GetSelectedValue() : string.Empty;
-
-            // Re-sort by new language
-            availableReagents.Sort((a, b) =>
-                string.Compare(GetDisplayLabel(a), GetDisplayLabel(b), StringComparison.CurrentCultureIgnoreCase));
-
-            var labels = availableReagents.Select(f => GetDisplayLabel(f)).ToList();
-
-            // Re-populate and restore selections
-            keepBottles = true;
-            if (reagentADropdown != null) { reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false); reagentADropdown.SelectFormula(selA); }
-            if (reagentBDropdown != null) { reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true); reagentBDropdown.SelectFormula(selB); }
-            if (reagentCDropdown != null) { reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentCDropdown.SelectFormula(selC); }
-            if (reagentDDropdown != null) { reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentDDropdown.SelectFormula(selD); }
-            keepBottles = false;
         }
 
         private void SetDefaults()
@@ -350,7 +316,8 @@ namespace ChemLabSimV3.Controllers
                 Temperature = 25f,
                 Stirring = 0.5f,
                 Grinding = 0f,
-                HasCatalyst = false
+                HasCatalyst = false,
+                CurrentAmps = (float)Engine.Chemistry.ElectrolysisModel.DefaultAmps
             };
 
             // Push defaults to views
@@ -359,6 +326,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.SetValue(inputState.Grinding);
             if (catalystToggle != null) catalystToggle.SetValue(inputState.HasCatalyst);
             if (currentToggle != null) currentToggle.SetValue(inputState.HasElectricCurrent);
+            if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
         }
 
         // -- View Binding --------------------------------------
@@ -375,6 +343,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged += OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged += OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged += OnCurrentChanged;
+            if (currentField != null) currentField.OnValueChanged += OnAmpsChanged;
             if (mixButton != null) mixButton.OnMixClicked += OnMix;
         }
 
@@ -390,6 +359,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged -= OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged -= OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged -= OnCurrentChanged;
+            if (currentField != null) currentField.OnValueChanged -= OnAmpsChanged;
             if (mixButton != null) mixButton.OnMixClicked -= OnMix;
         }
 
@@ -560,7 +530,25 @@ namespace ChemLabSimV3.Controllers
         private void OnStirringChanged(float val)     { inputState.Stirring = val; NotifyInputChanged(); PublishEnvironment(); }
         private void OnGrindingChanged(float val)     { inputState.Grinding = val; NotifyInputChanged(); }
         private void OnCatalystChanged(bool val)      { inputState.HasCatalyst = val; NotifyInputChanged(); }
-        private void OnCurrentChanged(bool val)       { inputState.HasElectricCurrent = val; NotifyInputChanged(); }
+        private void OnCurrentChanged(bool val)
+        {
+            inputState.HasElectricCurrent = val;
+            if (val && inputState.CurrentAmps <= 0f)   // on with 0 A would be off
+            {
+                inputState.CurrentAmps = (float)Engine.Chemistry.ElectrolysisModel.DefaultAmps;
+                if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
+            }
+            NotifyInputChanged();
+        }
+
+        /// <summary>Typing a current switches the supply on; 0 A switches it off.</summary>
+        private void OnAmpsChanged(float amps)
+        {
+            inputState.CurrentAmps = amps;
+            inputState.HasElectricCurrent = amps > 0f;
+            if (currentToggle != null) currentToggle.SetValue(inputState.HasElectricCurrent);
+            NotifyInputChanged();
+        }
 
         /// <summary>"Electric current (DC)" switch: a copy of the catalyst row placed right below it.</summary>
         private CatalystToggleView CreateElectricCurrentToggle()
