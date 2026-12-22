@@ -372,7 +372,9 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
 - Adding fuel to a burning dish is refused with the reason (flashback); Cover puts the flame out and the rest can be lit again.
 - `ChemLabSim/Flame` shader, kept in player builds by `Resources/RuntimeShaders/BenchFlame.mat`.
 - Tests: `BurnModelTests` (30 cases). `ScreenshotTour` has a `BurnTour`.
-- Verified in the cloud session (no Unity there): `BurnModelTests` 30/30 on .NET 8; the new runtime scripts compile against Unity 2021.3 reference assemblies with TextMeshPro stubs; the flame function was drawn in WebGL. **Not run in Unity yet:** shader compile in URP, EditMode suite, tour, Android build.
+- Verified in Unity 2022.3.62f3 at edeee997 (separate worktree): EditMode 425/425, Linux build OK, `ChemLabSim/Flame` compiles, tour 165 checks passed and 1 failed (the tour read the pool width after 14 simulated seconds of burning; it now reads it before lighting).
+- Fixed after looking at those screenshots, re-check pending: ruler moved next to the glass (it was behind the Tests panel), less light on the pool and the tile, ethanol flame blue with a yellow tip instead of a pink core, visible hexane smoke. **Android build not run.**
+- When a verification worktree starts from a copied `Library`, delete `Library/ilpp.pid` first: Unity stops the process it names, which belongs to the original editor.
 
 ## Factual Constraints For Future Tasks
 

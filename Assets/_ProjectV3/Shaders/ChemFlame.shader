@@ -92,7 +92,7 @@ Shader "ChemLabSim/Flame"
 
                 // Outline: as wide as the pool at the base, drawn in by the inflowing air, then a tip.
                 float neck = lerp(1.0, 0.78, smoothstep(0.0, 0.22, y));
-                float w = _BaseWidth * neck * pow(saturate(1.0 - pow(y, 1.7)), 0.85);
+                float w = _BaseWidth * neck * pow(saturate(1.0 - pow(abs(y), 1.7)), 0.85);
                 float d = (w - abs(x)) / max(_BaseWidth, 0.01);     // 0 at the edge, up to 1 inside
                 float soft = 0.16 + 0.30 * y;                       // the edge blurs as the flame gets turbulent
                 float body = smoothstep(0.0, soft, d);
@@ -102,15 +102,18 @@ Shader "ChemLabSim/Flame"
                 float base = 1.0 - smoothstep(0.05, 0.42, y);       // blue zone at the bottom
                 float3 clean = _CleanColor.rgb * sheet * (0.55 + 0.55 * base);
 
-                float glow = body * smoothstep(0.04, 0.38, y) * (0.75 + 0.5 * n);
-                float3 soot = _SootColor.rgb * glow * _Soot * 1.6;
+                // Little soot glows only near the tip; a lot fills the flame from just above the base.
+                float sootStart = lerp(0.60, 0.04, saturate(_Soot * 2.0));
+                float sootZone = smoothstep(sootStart, sootStart + 0.34, y);
+                float glow = body * sootZone * (0.75 + 0.5 * n);
+                float3 soot = _SootColor.rgb * glow * (0.25 + 1.35 * _Soot) * step(0.001, _Soot);
 
                 float inner = lerp(sheet, body, 0.55) * smoothstep(-0.05, 0.22, y) * (0.85 + 0.5 * n);
                 float hot = smoothstep(0.35, 0.95, d) * (1.0 - 0.6 * y);   // the core burns out towards white
-                float3 tint = lerp(_TintColor.rgb, float3(1.0, 1.0, 1.0), 0.12 * hot) * inner * 1.25;
+                float3 tint = lerp(_TintColor.rgb, float3(1.0, 1.0, 1.0), 0.06 * hot) * inner * 1.25;
 
-                float3 fuel = clean * (1.0 - 0.9 * saturate(_Soot * 3.0) * (1.0 - base)) + soot;
-                return lerp(fuel, tint + clean * 0.30 * base, _Tint) * fade * _Brightness;
+                float3 fuel = clean * (1.0 - 0.92 * sootZone * step(0.001, _Soot)) + soot;
+                return lerp(fuel, tint + clean * 0.12 * base, _Tint) * fade * _Brightness;
             }
             // FLAME-END
 

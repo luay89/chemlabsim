@@ -306,11 +306,11 @@ namespace ChemLabSimV3.DebugTools
             Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.8f);
 
-            // fuel button | add button × times | salts | checks while burning
+            // fuel button | add button × times | salts | checks while burning | checks before lighting (optional)
             foreach (var test in new[]
             {
                 "Fuel_Ethanol|BurnAdd0*2||burn~Flame about;burn~<b>blue</b>",
-                "Fuel_Ethanol|BurnAdd1*1||burn~pool 3.8 cm wide;burn~1366.8 kJ;burn~C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub>",
+                "Fuel_Ethanol|BurnAdd1*1||burn~Flame about;burn~1366.8 kJ;burn~C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub>|burn~pool 3.8 cm wide",
                 "Fuel_Ethanol|BurnAdd2*2||burn~Flame about",
                 "Fuel_Methanol|BurnAdd1*2|H3BO3|burn~bright green",
                 "Fuel_Methanol|BurnAdd1*2|KCl|burn~lilac",
@@ -327,6 +327,7 @@ namespace ChemLabSimV3.DebugTools
                 var add = p[1].Split('*');
                 for (int i = 0; i < int.Parse(add[1]); i++) Click(GameObject.Find(add[0])?.GetComponent<Button>());
                 foreach (var salt in p[2].Split(',').Where(s => s.Length > 0)) Click(GameObject.Find("Salt_" + salt)?.GetComponent<Button>());
+                if (p.Length > 4) Verify("burn_ready", p[4]);
                 Click(GameObject.Find("BurnLight")?.GetComponent<Button>());
                 yield return new WaitForSeconds(2.5f);
                 string name = "burn_" + p[0].Substring(5) + "_" + p[1].Replace("*", "x") + (p[2].Length > 0 ? "_" + p[2].Replace(',', '_') : string.Empty);

@@ -29,6 +29,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float QuadPoolShare = 0.62f;   // pool width / quad width in the flame shader
         private const float QuadHeadroom = 1.15f;    // the shader's flame ends below the quad's top
         private const float RulerCm = 35f;
+        private const float MinViewHeight = 2.3f;    // smallest height in the picture; keeps the ruler clear of the panels
         private static readonly Vector3 StationPosition = new Vector3(-30f, 0f, 0f);
 
         private GameObject station, watchGlass, tile, pane;
@@ -40,7 +41,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private BurnUpdatedEvent shown;
         private float flameHeight, flameWidth, strength;   // eased towards the state, scene units
-        private float clock, viewHeight = 2f;
+        private float clock, viewHeight = MinViewHeight;
         private bool open;
         private Vector3 returnPosition, lastSetPosition;
         private Quaternion returnRotation, lastSetRotation;
@@ -123,7 +124,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Renderer(watchGlass.transform, "GlassInside", Cap(true), Bench3DMeshes.Glass(tint, 2990, CullMode.Back));
             Renderer(watchGlass.transform, "GlassOutside", Cap(false), Bench3DMeshes.Glass(tint, 3010, CullMode.Back));
 
-            poolMat = Bench3DMeshes.Glass(new Color(0.55f, 0.68f, 0.80f, 0.35f), 3000, CullMode.Back);
+            poolMat = Bench3DMeshes.Glass(new Color(0.20f, 0.26f, 0.32f, 0.30f), 3000, CullMode.Back);
             pool = Renderer(watchGlass.transform, "Pool", Bench3DMeshes.LiquidColumn(1f, 64), poolMat).transform;
         }
 
@@ -131,7 +132,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             tile = new GameObject("CeramicTile");
             tile.transform.SetParent(root, false);
-            Box(tile.transform, "Tile", new Vector3(0f, TileTop * 0.5f, 0f), new Vector3(1.1f, TileTop, 1.1f), Bench3DMeshes.Lit(new Color(0.62f, 0.60f, 0.56f), 0.2f));
+            Box(tile.transform, "Tile", new Vector3(0f, TileTop * 0.5f, 0f), new Vector3(1.1f, TileTop, 1.1f), Bench3DMeshes.Lit(new Color(0.34f, 0.33f, 0.31f), 0.2f));
             heapMat = Bench3DMeshes.Lit(Color.grey, 0.45f, 0.4f);
             var h = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Strip(h, "Sample", tile.transform, heapMat);
@@ -162,7 +163,7 @@ namespace ChemLabSimV3.Views.Bench3D
             shape.angle = 55f;
 
             whiteSmoke = Smoke(root, "WhiteSmoke", soft, new Color(0.88f, 0.89f, 0.92f, 0.20f));
-            soot = Smoke(root, "SootSmoke", soft, new Color(0.03f, 0.03f, 0.03f, 0.38f));
+            soot = Smoke(root, "SootSmoke", soft, new Color(0.20f, 0.19f, 0.18f, 0.34f));
         }
 
         private static ParticleSystem Smoke(Transform root, string name, Texture2D soft, Color colour)
@@ -190,7 +191,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             var ruler = new GameObject("Ruler").transform;
             ruler.SetParent(root, false);
-            ruler.localPosition = new Vector3(0.95f, GlassY, 0.25f);   // 0 cm = the bottom of the glass
+            ruler.localPosition = new Vector3(0.62f, GlassY, 0.25f);   // close to the glass: the panels cover the sides   // 0 cm = the bottom of the glass
             Box(ruler, "Blade", new Vector3(0f, RulerCm * 0.05f, 0.012f), new Vector3(0.16f, RulerCm * 0.1f + 0.1f, 0.012f),
                 Bench3DMeshes.Lit(new Color(0.30f, 0.31f, 0.33f), 0.5f, 0.5f));
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
@@ -209,7 +210,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 label.transform.localPosition = new Vector3(0.11f, y, 0f);
                 var tmp = label.AddComponent<TextMeshPro>();
                 tmp.text = cm == 0 ? "0 cm" : cm.ToString();
-                tmp.fontSize = 1.1f;
+                tmp.fontSize = 0.9f;
                 tmp.alignment = TextAlignmentOptions.MidlineLeft;
                 tmp.enableWordWrapping = false;
                 tmp.color = new Color(0.80f, 0.85f, 0.92f, 0.9f);
@@ -230,7 +231,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (open)
             {
                 flameHeight = flameWidth = strength = 0f;
-                viewHeight = 2f;
+                viewHeight = MinViewHeight;
                 station.SetActive(true);
                 foreach (var ps in new[] { sparks, whiteSmoke, soot }) ps.Play();   // stopped while inactive
                 if (cam == null) return;
@@ -337,7 +338,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 flameMat.SetFloat("_BaseWidth", QuadPoolShare);
                 flameMat.SetFloat("_Aspect", h / Mathf.Max(0.01f, w));
                 flameMat.SetFloat("_Clock", clock);
-                flameMat.SetFloat("_Brightness", 1.3f * strength * filter * (float)fuel.Glare);
+                flameMat.SetFloat("_Brightness", 1.3f * strength * filter * Mathf.Min((float)fuel.Glare, 3f));
             }
 
             var sparkMain = sparks.main;
@@ -345,10 +346,11 @@ namespace ChemLabSimV3.Views.Bench3D
             whiteSmoke.transform.localPosition = soot.transform.localPosition = Vector3.up * (baseY + flameHeight * 0.85f);
 
             // Soot and salts make a flame bright; a clean alcohol flame gives little light.
-            float bright = Mathf.Lerp(0.5f + 2.2f * look.Soot, 2.2f, look.Tint) * (float)fuel.Glare;
+            // The glare is capped here so that the sample and the tile stay visible.
+            float bright = Mathf.Lerp(0.3f + 0.9f * look.Soot, 0.7f, look.Tint) * Mathf.Min((float)fuel.Glare, 1.6f);
             fireLight.color = glow;
             fireLight.intensity = bright * strength * filter * flicker * Mathf.Clamp(flameHeight, 0.3f, 2.5f);
-            fireLight.transform.localPosition = new Vector3(0f, baseY + flameHeight * 0.45f, -0.05f);
+            fireLight.transform.localPosition = new Vector3(0f, baseY + Mathf.Max(0.6f, flameHeight * 0.45f), -0.05f);
 
             bool showHeight = fuel.IsLiquid && shown.State.Phase == BurnPhase.Burning;
             heightCard.Hidden = !showHeight;
@@ -372,7 +374,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
 
             // Keep the whole flame in the picture; move slowly so that growing and shrinking still show.
-            float wanted = Mathf.Max(1.9f, flameHeight + 0.9f);
+            float wanted = Mathf.Max(MinViewHeight, flameHeight + 0.9f);
             viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 1.5f));
             float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var target = station.transform.position + Vector3.up * (viewHeight * 0.5f - 0.25f);

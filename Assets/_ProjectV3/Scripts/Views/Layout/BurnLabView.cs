@@ -36,7 +36,7 @@ namespace ChemLabSimV3.Views.Layout
 
         public static BurnLabView Create(RectTransform parent)
         {
-            var panel = Panel(parent, "BurnPanel", "BURNING  ·  WATCH GLASS");
+            var panel = Panel(parent, "BurnPanel", "BURNING");
             var view = panel.gameObject.AddComponent<BurnLabView>();
             view.Build(panel);
             return view;
