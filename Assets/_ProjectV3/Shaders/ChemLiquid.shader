@@ -184,7 +184,7 @@ Shader "ChemLabSim/Liquid"
                     for (int x = -1; x <= 1; x++)
                     {
                         float2 o = float2(x, y), id = cell + o;
-                        if (wrapX > 0.0) id.x -= wrapX * floor(id.x / wrapX);
+                        if (wrapX > 0.0) id.x -= wrapX * floor(id.x / max(wrapX, 1.0));
                         float a = Hash3(float3(id, 1.7)), b = Hash3(float3(id, 8.3));
                         float2 q = o + 0.5 + 0.42 * float2(sin(time * 0.7 + a * 6.2832), cos(time * 0.6 + b * 6.2832)) - f;
                         float d = length(q) - 0.25 * a;   // a: size of the bubble
@@ -377,10 +377,10 @@ Shader "ChemLabSim/Liquid"
                 if (_BubbleIntensity > 0.01)
                 {
                     // Round on the wall: the same number of cells per unit of length both ways, 40 around.
-                    float2 bubbleUV = IN.normalWS.y > 0.5
+                    float2 bubbleUV = abs(IN.normalWS.y) > 0.5
                         ? (IN.positionWS.xz - _Container.xy) * 40.0 / (6.2832 * max(_Container.z, 1e-3)) + 200.0
                         : float2(IN.uv.x * 40.0, IN.restY * 40.0 / (6.2832 * max(_Container.z, 1e-3)));
-                    if (IN.normalWS.y <= 0.5) bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);   // rising, not drifting across the top
+                    if (abs(IN.normalWS.y) <= 0.5) bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);   // rising, not drifting across the top
                     half bubbleNoise = SimpleNoise(floor(bubbleUV));
                     // round bubble in ~10% of the cells, bright rim and darker centre
                     half bubbleDist = length(frac(bubbleUV) - 0.5);

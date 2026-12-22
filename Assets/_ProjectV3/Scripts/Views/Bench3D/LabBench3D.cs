@@ -891,7 +891,11 @@ namespace ChemLabSimV3.Views.Bench3D
             precipitate = null;
             settling = default;
             foreach (var ps in new[] { flakes, bubbles, simmerBubbles, vapourBubbles })
-                if (ps != null) ps.Clear();   // no bubble of the last experiment hangs in the new beaker
+            {
+                if (ps == null) continue;
+                SetRate(ps, 0f);   // or this frame still emits a few at the old rate
+                ps.Clear();
+            }
             RefreshBoilingPoint();
             SetPlating(0f);
             beakerVolume = VolumeOfReagentA();
@@ -1587,6 +1591,43 @@ namespace ChemLabSimV3.Views.Bench3D
             float burn = flameOn ? Mathf.Clamp01(reactionTime / 0.4f) * Mathf.Clamp01(1f - (reactionTime - 4f) / 4f) : 0f;
             flame.transform.position = liquid.position + Vector3.up * ((solidLevel + liquidLevel) * MaxFill + 0.03f);
             SetRate(flame, 160f * burn);
+        }
+
+        private ParticleSystem.Particle[] particleBuffer;
+
+        private void LateUpdate()
+        {
+            KeepInLiquid(bubbles);
+            KeepInLiquid(simmerBubbles);
+            KeepInLiquid(vapourBubbles);
+            KeepInLiquid(flakes);
+        }
+
+        /// <summary>The drift that makes bubbles and flakes wander must not carry them through the glass
+        /// or out of the liquid.</summary>
+        private void KeepInLiquid(ParticleSystem ps)
+        {
+            if (ps == null || ps.particleCount == 0) return;
+            float height = liquidLevel * MaxFill;
+            if (height < 0.004f) { ps.Clear(); return; }
+            if (particleBuffer == null) particleBuffer = new ParticleSystem.Particle[600];   // the largest maxParticles
+            int count = ps.GetParticles(particleBuffer);
+            Vector3 centre = liquid.position;
+            bool changed = false;
+            for (int i = 0; i < count; i++)
+            {
+                var p = particleBuffer[i];
+                float half = p.GetCurrentSize(ps) * 0.5f, limit = InnerRadius - 0.006f - half;
+                Vector3 at = p.position;
+                float x = at.x - centre.x, z = at.z - centre.z, r = Mathf.Sqrt(x * x + z * z);
+                bool outside = r > limit, above = at.y > centre.y + height;
+                if (!outside && !above) continue;
+                if (outside) p.position = new Vector3(centre.x + x * limit / r, at.y, centre.z + z * limit / r);
+                if (above) p.remainingLifetime = 0f;   // bursts at the surface
+                particleBuffer[i] = p;
+                changed = true;
+            }
+            if (changed) ps.SetParticles(particleBuffer, count);
         }
 
         private void UpdateGlassAndGlow(float temperatureC, float heatFade)
