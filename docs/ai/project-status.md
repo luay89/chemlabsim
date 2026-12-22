@@ -363,6 +363,18 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
   - Data (curate_002): `requiredMedium` kept only where an extra acid/base catalyst is needed (3 reactions); 'Neutral' and self-supplied acid/base requirements removed. Material colours: realistic solution colours, white "colour" on solutions → colourless.
   - EditMode 176/176; tour 56 shots, 0 exceptions; APK builds.
 
+## Beaker realism (2026-12-22, branch `claude/project-thread-cn4k38`)
+
+Every effect reads one engine model; the bench only draws it.
+
+- `MixingModel` → the poured colour spreads as a cloud (`ChemLiquid.shader`, short ray march while the liquid is uneven); speed from stirring and from the viscosity of water at the liquid's temperature.
+- `BoilingModel` → boiling at the boiling point of the liquid in the beaker (methanol 64.7 °C, acetone 56.1 °C, solutions as water), small bubbles before it, vapour from Clausius–Clapeyron with Trouton's rule; the level drops on a plate hotter than the boiling point (latent heat, time ×20). No data → no boiling is shown. Mixtures of different liquids use the highest boiling point (stated in `Basis`).
+- `PrecipitateModel` → solid = theoretical yield − what K_sp keeps dissolved (common-ion effect included; UW–Madison table); below K_sp no solid forms and the card says so. The liquid clears from the top while the layer grows; four habits (metal, crystalline, curdy, gelatinous) with illustrative settling times and layer densities.
+- `PourStream` → continuous stream on a free-fall path with splash and ripples; the level follows the volume that has arrived.
+- Tests: `VesselVisualModelTests` (20). New tour steps: `lead_chloride`, `methanol_70C`, `water_70C`, `water_120C`; new check keys `prec`, `precc`, `boil`.
+- Checked outside Unity only so far: the 20 model tests pass on .NET 8, the bench scripts compile against Unity 2021.1 reference assemblies, and the liquid shader was compiled and rendered in WebGL. EditMode suite, player build and tour in Unity 2022.3: pending.
+- Known limits: the Result tab shows the theoretical yield, the precipitate card what is really solid; pour rate is not adjustable; no burner flame.
+
 ## Factual Constraints For Future Tasks
 
 - the worktree may be dirty; unrelated edits already exist
