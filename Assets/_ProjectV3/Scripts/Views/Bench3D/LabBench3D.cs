@@ -558,8 +558,8 @@ namespace ChemLabSimV3.Views.Bench3D
             var cathode = AddRod(electrodes.transform, "Cathode", -0.16f, cathodeMat);
             var anode   = AddRod(electrodes.transform, "Anode",    0.16f, graphite);
 
-            cathodeBubbles = Instantiate(bubbles, cathode.position + Vector3.down * 0.42f, bubbles.transform.rotation, transform);
-            anodeBubbles   = Instantiate(bubbles, anode.position + Vector3.down * 0.42f, bubbles.transform.rotation, transform);
+            cathodeBubbles = Instantiate(bubbles, cathode.position + Vector3.down * RodTipOffset, bubbles.transform.rotation, transform);
+            anodeBubbles   = Instantiate(bubbles, anode.position + Vector3.down * RodTipOffset, bubbles.transform.rotation, transform);
             foreach (var ps in new[] { cathodeBubbles, anodeBubbles })
             {
                 var shape = ps.shape;
@@ -599,13 +599,17 @@ namespace ChemLabSimV3.Views.Bench3D
             cathodeMat.SetFloat("_Metallic", Mathf.Lerp(0f, 0.8f, amount));
         }
 
+        // The rods reach almost to the bottom, so that even 10 mL of water covers their ends.
+        private const float RodTop = 1.17f, RodTip = LiquidBottom + 0.02f;
+        private const float RodTipOffset = (RodTop - RodTip) * 0.5f - 0.02f;   // gas starts just above the tip
+
         private static Transform AddRod(Transform parent, string name, float x, Material mat)
         {
             var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             rod.name = name;
             rod.transform.SetParent(parent, false);
-            rod.transform.localScale = new Vector3(0.035f, 0.45f, 0.035f);       // 0.9 tall
-            rod.transform.localPosition = new Vector3(x, 0.72f, 0f);              // tip at 0.27
+            rod.transform.localScale = new Vector3(0.035f, (RodTop - RodTip) * 0.5f, 0.035f);   // a cylinder is 2 units tall
+            rod.transform.localPosition = new Vector3(x, (RodTop + RodTip) * 0.5f, 0f);
             rod.GetComponent<Renderer>().sharedMaterial = mat;
             Destroy(rod.GetComponent<Collider>());
             return rod.transform;
@@ -1555,7 +1559,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (electrolysis && currentOn && reacting && liquidHeight > 0.05f)
             {
                 float rate = Mathf.Max(bubbleRate, 60f);
-                float surfaceY = liquid.position.y + (solidLevel + liquidLevel) * MaxFill;
+                float surfaceY = liquid.position.y + liquidHeight;
                 foreach (var ps in new[] { cathodeBubbles, anodeBubbles })
                 {
                     var m = ps.main;
@@ -1601,6 +1605,8 @@ namespace ChemLabSimV3.Views.Bench3D
             KeepInLiquid(simmerBubbles);
             KeepInLiquid(vapourBubbles);
             KeepInLiquid(flakes);
+            KeepInLiquid(cathodeBubbles);
+            KeepInLiquid(anodeBubbles);
         }
 
         /// <summary>The drift that makes bubbles and flakes wander must not carry them through the glass
