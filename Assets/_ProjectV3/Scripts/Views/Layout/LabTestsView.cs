@@ -8,6 +8,7 @@
 // Flame test  holds reagent A in the burner flame; colour and explanation from FlameTest.
 // Heating    reagent A in the beaker on the hot plate (HeatingLabController + PhaseHeatingModel):
 //             temperature, phase, liquid left, a temperature–time plot and what is happening.
+// Burning    a fuel on a watch glass, with its own bench: BurnLabView (added at the top).
 // Changing reagent A/B or A's amount ends the titration, so no stale curve is ever shown.
 // Display/presenter only — the chemistry lives in Engine/Chemistry.
 
@@ -65,6 +66,7 @@ namespace ChemLabSimV3.Views.Layout
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             var view = go.AddComponent<LabTestsView>();
+            BurnLabView.Create((RectTransform)go.transform);
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);

@@ -363,6 +363,21 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
   - Data (curate_002): `requiredMedium` kept only where an extra acid/base catalyst is needed (3 reactions); 'Neutral' and self-supplied acid/base requirements removed. Material colours: realistic solution colours, white "colour" on solutions → colourless.
   - EditMode 176/176; tour 56 shots, 0 exceptions; APK builds.
 
+## Burn bench (2026-12-22, branch `claude/project-thread-rrx6yn`)
+
+- Tests tab > BURNING: opens a dark bench of its own (`BurnBench3D`, station at x = −30, built on first use) with a watch glass, a centimetre ruler and a cobalt-blue glass pane. It uses its own fuel list, not reagent A; `LabV3.unity`, `materials.json` and `LabBench3D` are unchanged.
+- Liquids: ethanol, methanol, 2-propanol, acetone, hexane (`BurnModel`). Volume → pool width (spherical cap) → burning rate (Spalding B number, set to 0.015 kg/(m²·s) for ethanol) → heat rate (net ΔHc) → flame height (Heskestad). So the flame grows with the amount and shrinks as the fuel burns. Height, kW and time are shown as estimates.
+- Elements: Mg, S, Fe, Na, Li, K, Ca. Equation and heat are calculated; burning time and flame size are only illustrated, and the panel says so.
+- Colours (`FlameColourMixer`): salts reuse the `FlameTest` table (boric acid added here), mixed by moles × visibility, so sodium hides potassium until the cobalt-blue glass is used. Visibility and glass factors are illustrative.
+- Adding fuel to a burning dish is refused with the reason (flashback); Cover puts the flame out and the rest can be lit again.
+- `ChemLabSim/Flame` shader, kept in player builds by `Resources/RuntimeShaders/BenchFlame.mat`.
+- Tests: `BurnModelTests` (30 cases). `ScreenshotTour` has a `BurnTour`.
+- Verified in Unity 2022.3.62f3 at edeee997 (separate worktree): EditMode 425/425, Linux build OK, `ChemLabSim/Flame` compiles, tour 165 checks passed and 1 failed (the tour read the pool width after 14 simulated seconds of burning; it now reads it before lighting).
+- Second Unity check at 0e9302e2: EditMode 425/425, tour 166 passed and 1 failed (expected pool width 3.8 cm, the model gives 3.9; tour corrected), no exceptions on desktop or phone layout. Afterwards: the camera steps back on narrow screens so the ruler stays clear of the panel, hexane's smoke is lighter, the ethanol tip is yellower. Third Unity check at c3d352c1: EditMode 425/425, tour 167/167 on desktop and on the 16:9 phone layout, no exceptions. **Android build not run.**
+- Open cosmetic points: in the phone layout the HINT bar covers the feet of the stand and the burn text needs scrolling.
+- The tour saves like a normal play. Run it with `XDG_CONFIG_HOME` set to an empty folder, or it changes the player's real progress.
+- When a verification worktree starts from a copied `Library`, delete `Library/ilpp.pid` first: Unity stops the process it names, which belongs to the original editor.
+
 ## Factual Constraints For Future Tasks
 
 - the worktree may be dirty; unrelated edits already exist
