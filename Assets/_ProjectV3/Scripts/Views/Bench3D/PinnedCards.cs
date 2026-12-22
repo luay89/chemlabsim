@@ -20,10 +20,16 @@ namespace ChemLabSimV3.Views.Bench3D
             public Vector3 LocalPoint;     // point on the anchor that the card is pinned to
             public Vector2 Offset;         // in canvas units
             public bool Hidden;
+            public bool Covered;           // keeps its place but is not drawn
+            public CanvasGroup Group;
             public string Beside;          // name of a card this one moves to the right of instead of covering it
             public string Under;           // name of a card this one moves below instead of covering it
         }
 
+        /// <summary>Off while another bench is in front; the cards keep their texts.</summary>
+        public bool Shown { set => canvas.enabled = value; }
+
+        private Canvas canvas;
         private RectTransform canvasRect;
         private CanvasScaler scaler;
         // The same units as the panels; a little smaller on a phone, where the cards share the bench with the beaker.
@@ -40,6 +46,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             var cards = go.AddComponent<PinnedCards>();
+            cards.canvas = canvas;
             cards.canvasRect = (RectTransform)go.transform;
             cards.scaler = scaler;
             return cards;
@@ -66,6 +73,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var card = new Card
             {
                 Rect = rect,
+                Group = go.AddComponent<CanvasGroup>(),
                 Anchor = anchor,
                 LocalPoint = localPoint,
                 Offset = offset,
@@ -106,7 +114,9 @@ namespace ChemLabSimV3.Views.Bench3D
             float top = LabScreenLayout.FreeTop * canvas.y - gap - (1f - pivot.y) * size.y;
             if (left < right) at.x = Mathf.Clamp(at.x, left, right);
             foreach (var other in cards)
-                if (other.Rect.name == card.Under && other.Rect.gameObject.activeSelf)
+                if (other.Rect.name == card.Under && other.Rect.gameObject.activeSelf
+                    && At(other.Rect.anchoredPosition, other.Rect).xMax > at.x - pivot.x * size.x
+                    && At(other.Rect.anchoredPosition, other.Rect).xMin < at.x + (1f - pivot.x) * size.x)
                     at.y = Mathf.Min(at.y, other.Rect.anchoredPosition.y - other.Rect.pivot.y * other.Rect.rect.height - gap - (1f - pivot.y) * size.y);
             if (bottom < top) at.y = Mathf.Clamp(at.y, bottom, top);
             foreach (var other in cards)
@@ -147,6 +157,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 Vector3 screen = show ? cam.WorldToScreenPoint(card.Anchor.TransformPoint(card.LocalPoint)) : Vector3.zero;
                 show &= screen.z > 0f;
                 if (card.Rect.gameObject.activeSelf != show) card.Rect.gameObject.SetActive(show);
+                card.Group.alpha = card.Covered ? 0f : 1f;
                 if (show && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
                     card.Rect.anchoredPosition = Inside(card, local + canvasRect.rect.size * 0.5f + card.Offset);
             }

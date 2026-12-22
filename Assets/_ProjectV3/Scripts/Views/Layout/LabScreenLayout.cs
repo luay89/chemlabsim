@@ -56,6 +56,10 @@ namespace ChemLabSimV3.Views.Layout
         /// <summary>The height between the materials or the hint and the headline (0…1 of the screen): the bench cards stay in it.</summary>
         public static float FreeBottom { get; private set; }
         public static float FreeTop { get; private set; } = 1f;
+        /// <summary>Lower edge of the headline (0…1 of the screen); the beaker stays below it.</summary>
+        public static float HeadlineEdge { get; private set; } = 1f;
+        /// <summary>On a phone the hint lies over the reagent tags for a few seconds.</summary>
+        public static bool HintOverTags { get; private set; }
 
         private static readonly Color TabOn  = new Color(0.16f, 0.45f, 0.85f, 1f);
         private static readonly Color TabOff = new Color(0.12f, 0.14f, 0.20f, 0.92f);
@@ -220,8 +224,9 @@ namespace ChemLabSimV3.Views.Layout
                 PlacePanels();
             }
             WatchHint();
-            FreeTop = headline != null && Metrics.Phone && headline.Visible
-                ? 1f - (Metrics.Margin + headline.Height * HeadlineSize) / Mathf.Max(1f, safeArea.rect.height) : 1f;
+            HintOverTags = Metrics.Phone && HintVisible;
+            HeadlineEdge = headline != null && headline.Visible ? BelowTop(Metrics.Margin + headline.Height * HeadlineSize) : 1f;
+            FreeTop = Mathf.Min(BelowTop(Metrics.Margin + HandleHeight), Metrics.Phone ? HeadlineEdge : 1f);
             if (hintGroup != null) hintGroup.alpha = HintVisible ? 1f : 0f;
 
             // "Think about it" repeats the quiz question; show it only when there is no quiz.
@@ -454,7 +459,9 @@ namespace ChemLabSimV3.Views.Layout
         private bool HintVisible => !fullView && !(materialPicker != null && materialPicker.IsOpen)
                                     && (!Metrics.Phone || leftOpen && Time.unscaledTime < hintUntil);
         private float hintUntil;
-        private bool hintShown;
+        private bool hintShown, pickerShown;
+        // On a phone the open cards need the height up to the top edge; they have their own close button.
+        private bool PickerCoversTop => Metrics.Phone && !fullView && materialPicker != null && materialPicker.IsOpen;
         private string hintText;
         private TMP_Text[] hintLabels;
 
@@ -467,8 +474,10 @@ namespace ChemLabSimV3.Views.Layout
                 hintText = text;
                 hintUntil = Time.unscaledTime + PhoneHintSeconds;
             }
-            if (HintVisible == hintShown) return;
+            if (HintVisible == hintShown && PickerCoversTop == pickerShown) return;
             hintShown = HintVisible;
+            pickerShown = PickerCoversTop;
+            headline.Covered = pickerShown;
             placeFrames = Mathf.Max(placeFrames, 1);
         }
 
@@ -509,10 +518,10 @@ namespace ChemLabSimV3.Views.Layout
             fullHandle.anchoredPosition = besideResults
                 ? new Vector2(freeRight - 2f * HandleWidth - Gap, -margin)
                 : new Vector2(freeLeft, -margin - (fullView ? 0f : HandleHeight + Gap));
-            Show(fullHandleGroup, !Metrics.Phone || !(ControlsOpen || ResultsOpen));   // no room beside an open panel
+            Show(fullHandleGroup, !Metrics.Phone || !(ControlsOpen || ResultsOpen || PickerCoversTop));   // no room beside an open panel
             resultsHandle.anchoredPosition = new Vector2(freeRight - HandleWidth, -margin);
-            Show(controlsHandleGroup, !fullView);
-            Show(resultsHandleGroup, !fullView);
+            Show(controlsHandleGroup, !fullView && !PickerCoversTop);
+            Show(resultsHandleGroup, !fullView && !PickerCoversTop);
 
             // Bottom row: speed · materials · Mix. With the controls open, speed and Mix belong to that column.
             float rowLeft = freeLeft, rowRight = freeRight;
@@ -593,6 +602,10 @@ namespace ChemLabSimV3.Views.Layout
             overlayHost.localScale = new Vector3(fit, fit, 1f);
             overlayHost.sizeDelta = new Vector2(width, height) / fit;
         }
+
+        /// <summary>A distance from the top of the safe area as a height of the screen (0…1).</summary>
+        private static float BelowTop(float units)
+            => (Screen.safeArea.yMax - units * Metrics.ScaleFactor) / Mathf.Max(1f, Screen.height);
 
         private static float HeadlineSize => Metrics.Phone ? 0.68f : 0.9f;
 

@@ -1044,7 +1044,7 @@ added	مضاف
 {0} milligrams per liter	{0} مليغرام لكل لتر
 GHS symbols	رموز الخطر
 n/a	لا ينطبق
-Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	Kw = 1.0 × 10⁻¹⁴. المحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
+Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume.	Kw = 1.0 × 10⁻¹⁴\nالمحور الرأسي pH 0–14، والخط المتقطع حجم التكافؤ.
 Danger	خطر
 Warning	تحذير
 Hazard statements of each classified form (Annex VI note markers omitted).	عبارات الخطر لكل شكل مصنَّف (دون رموز ملاحظات الملحق السادس).

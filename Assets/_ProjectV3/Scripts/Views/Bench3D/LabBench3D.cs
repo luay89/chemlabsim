@@ -29,6 +29,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using ChemLabSimV3.Views.Layout;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine;
@@ -744,19 +745,20 @@ namespace ChemLabSimV3.Views.Bench3D
 
             // Labels of the selected reagents: A in the beaker, B in the pouring flask.
             var labelTint = new Color(0.07f, 0.1f, 0.16f, 0.9f);
-            labelA = cards.Add("ReagentALabel", string.Empty, labelTint, beakerRoot, new Vector3(0f, 0f, -OuterRadius),
-                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 230f, 16f);
             labelB = cards.Add("ReagentBLabel", string.Empty, labelTint, pourFlask.transform, new Vector3(0f, 0f, -0.17f),
                                new Vector2(0.5f, 1f), new Vector2(0f, -8f), 190f, 16f);
+            labelA = cards.Add("ReagentALabel", string.Empty, labelTint, beakerRoot, new Vector3(0f, 0f, -OuterRadius),
+                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 230f, 16f);
             labelA.Value.enableWordWrapping = labelB.Value.enableWordWrapping = true;   // long names stay inside
-            labelB.Beside = "ReagentALabel";
-            labelB.Rect.SetAsFirstSibling();   // the flask's tag moves with it: under the readings, not over them
-            labelA.Rect.SetAsFirstSibling();
+            labelA.Beside = "ReagentBLabel";   // the cylinder stands at the left, so its tag stays there
+            volumeTag.Under = "TemperatureCard";
+            precipitateTag.Under = "VolumeTag";
             framing = BenchFraming.Of(Camera.main);
             if (framing != null)
             {
                 framing.Foot = beakerRoot;
                 framing.FootPoint = new Vector3(0f, 0f, -OuterRadius);
+                framing.HeadPoint = new Vector3(0f, Height, OuterRadius);
             }
             LabAtmosphere.SetUp(Camera.main, transform, UnityEngine.Application.isMobilePlatform);
         }
@@ -1340,6 +1342,9 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 float tag = Mathf.Max(cards.ShareOfHeight(labelA), cards.ShareOfHeight(labelB));
                 framing.FootRoom = tag > 0f ? tag + 0.03f : 0f;
+                cards.Shown = !framing.FixedZoom;   // the burn bench has cards of its own
+                labelA.Covered = LabScreenLayout.HintOverTags;
+                labelB.Covered = LabScreenLayout.HintOverTags || pourFlask != null && pourFlask.Busy;   // its tag would cross the readings
             }
 
             float dt = Time.deltaTime;

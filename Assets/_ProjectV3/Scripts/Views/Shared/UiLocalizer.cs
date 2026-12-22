@@ -228,6 +228,7 @@ namespace ChemLabSimV3.Views
                 names[m.formula] = ar;
                 Translator().Add(m.GetDisplayName(0), ar);
             }
+            names["C20H14O4"] = "الفينولفثالين";   // the only reactant that is not on the materials list
             var elements = ElementTable.Load();
             foreach (var card in ElementCardData.Load().All)
                 if (elements.TryGet(card.z, out var element)) Translator().Add(element.name, card.nameAr);
