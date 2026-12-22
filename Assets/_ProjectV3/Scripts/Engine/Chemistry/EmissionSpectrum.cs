@@ -34,9 +34,14 @@ namespace ChemLabSimV3.Engine.Chemistry
             return Math.Exp(-0.5 * t * t);
         }
 
+        // Towards the ends the eye's response falls to almost nothing and the fit's relative error grows,
+        // so scaling to full brightness would turn deep red green. The hue is held beyond these limits.
+        private const double HueFrom = 420, HueTo = 660;
+
         /// <summary>Linear RGB (largest channel = 1) of one wavelength.</summary>
         public static void LinearRgb(double nm, out double r, out double g, out double b)
         {
+            nm = Math.Max(HueFrom, Math.Min(HueTo, nm));
             Cie(nm, out double x, out double y, out double z);
             ToRgb(x, y, z, out r, out g, out b);
         }

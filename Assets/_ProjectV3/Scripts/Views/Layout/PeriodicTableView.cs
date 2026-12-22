@@ -115,7 +115,7 @@ namespace ChemLabSimV3.Views.Layout
             float top = Pad * 3 + HeaderHeight + ChipsHeight;
             grid = Stretch("Grid", root, Vector2.zero, Vector2.one, new Vector2(Pad, Pad), new Vector2(-Pad, -top));
             detail = Stretch("ElementDetail", root, new Vector2(0.56f, 0), new Vector2(1, 1), new Vector2(0, Pad), new Vector2(-Pad, -top));
-            LabTheme.Round(detail.gameObject.AddComponent<Image>(), new Color(0.06f, 0.09f, 0.14f, 0.98f));
+            LabTheme.Round(detail.gameObject.AddComponent<Image>(), new Color(0.06f, 0.09f, 0.14f, 1f));
             BuildDetail(detail);
             detail.gameObject.SetActive(false);
         }

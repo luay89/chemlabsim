@@ -182,6 +182,23 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
         }
 
         [Test]
+        public void EndsOfTheSpectrum_StayVioletAndRed()
+        {
+            for (int nm = 380; nm <= 420; nm++)
+            {
+                EmissionSpectrum.LinearRgb(nm, out double r, out double g, out double b);
+                Assert.That(b, Is.EqualTo(1).Within(1e-9), nm + " nm");
+                Assert.That(g, Is.LessThan(r).And.LessThan(0.1), nm + " nm");
+            }
+            for (int nm = 640; nm <= 750; nm++)
+            {
+                EmissionSpectrum.LinearRgb(nm, out double r, out double g, out double b);
+                Assert.That(r, Is.EqualTo(1).Within(1e-9), nm + " nm");
+                Assert.That(System.Math.Max(g, b), Is.LessThan(0.12), nm + " nm");
+            }
+        }
+
+        [Test]
         public void KnownLines_AreInTheData()
         {
             AssertLine("H", 656.3f);

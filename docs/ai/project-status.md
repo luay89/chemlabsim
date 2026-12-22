@@ -287,7 +287,8 @@ then fix whatever the summary reports. Until then every "not tested on a device"
   - **Facts in Arabic:** name, origin of the name, state, position with a miniature table, mass, density, melting and boiling points in K, °C and °F, electrons per shell. Estimated and predicted values say so.
 - **Data:** `Resources/Data/element_card.json`, from `tools/elements/build_element_card.py` (`element_card_ar.py` + the NIST snapshot `nist_strong_lines.json`, made by `extract_nist_lines.py`).
 - **Arabic text** uses `ArabicText` (commit f9374b04, shared with branch `claude/project-thread-pmxfoq`).
-- **Verified outside Unity (2026-12-22):** V3 scripts compile against the Unity 2021.3 engine DLLs with stand-ins for TextMeshPro and URP; the new `ElementCardTests` pass; the shader's core was rendered through WebGL for every kind of sample. **Not yet verified:** import, layout and shader compile in Unity 2022.3, and Android.
+- **Verified in Unity 2022.3.62f3 (2026-12-22, commit 80341e42):** EditMode 444/444, Linux build OK, tour 156/156 checks with 0 exceptions. Reading the screenshots found wrong spectrum colours at both ends, liquids floating in the cube, a see-through panel and small electron counts. These were fixed afterwards; the fixes still need a second Unity run. Android not tested.
+- **Warning:** `ScreenshotTour` plays the real game, so it writes points and notebook entries into the player's own PlayerPrefs. Run the player with `XDG_CONFIG_HOME` set to an empty folder. This run did not, and changed the developer's saved progress (385 to 885 points).
 - **ScreenshotTour** has new steps (`element_card_*`) and checks (`eca`, `eco`, `ecl`, `ecg`).
 
 ## Data Status

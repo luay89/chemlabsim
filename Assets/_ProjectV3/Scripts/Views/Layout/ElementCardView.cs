@@ -230,7 +230,7 @@ namespace ChemLabSimV3.Views.Layout
             LabelLamp();
         }
 
-        private void LabelLamp() => ArabicText.Set(lampLabel, glowTarget > 0f ? $"أوقف التيار (توهج {card.lampAr})" : "مرّر تياراً كهربائياً");
+        private void LabelLamp() => ArabicText.Set(lampLabel, glowTarget > 0f ? $"إطفاء المصباح ({card.lampAr})" : "تشغيل مصباح التفريغ");
 
         // ── Orbitals ───────────────────────────────────────────────────
 
@@ -249,7 +249,8 @@ namespace ChemLabSimV3.Views.Layout
             {
                 var shell = s;
                 var button = AddButton(subshellGrid, "Subshell_" + s.Name, LabTheme.ControlColor, () => ShowOrbital(shell, 0), out var t);
-                t.text = $"{s.Name}<sup>{s.Electrons}</sup>";
+                t.text = $"{s.Name}<voffset=0.4em><size=85%>{s.Electrons}</size></voffset>";
+                t.fontSizeMax = 18f;
                 subshellButtons.Add((button, button.GetComponent<Image>(), s));
             }
         }

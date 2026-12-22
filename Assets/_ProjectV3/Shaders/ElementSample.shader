@@ -176,16 +176,22 @@ Shader "ChemLabSim/ElementSample"
 
             float sampleShape(float3 p, float finish, float clock)
             {
+                float d = 0.0;
                 if (finish < 3.5)
                 {
                     // Solids rest near the floor of the cube.
                     float3 s = (p + float3(0, 0.30, 0)) / 1.32;
-                    if (finish < 1.5) return nugget(s) * 1.32;
-                    if (finish < 2.5) return lump(s) * 1.32;
-                    return crystals(s) * 1.32;
+                    if (finish < 1.5) d = nugget(s);
+                    else if (finish < 2.5) d = lump(s);
+                    else d = crystals(s);
+                    d *= 1.32;
                 }
-                float inside = box(p, float3(0.86, 0.86, 0.86), 0.12);
-                return max(inside, (p.y - liquidLevel(p, clock)) * 0.85);
+                else
+                {
+                    // Liquids fill the cube from wall to wall up to their level.
+                    d = max(box(p, float3(0.985, 0.985, 0.985), 0.03), (p.y - liquidLevel(p, clock)) * 0.85);
+                }
+                return d;
             }
 
             float3 sampleNormal(float3 p, float finish, float clock)
@@ -266,7 +272,14 @@ Shader "ChemLabSim/ElementSample"
                             r = reflect(rd, n);
                             colour = f * (studio(r, yaw) * 0.85 * brushed + light * 0.28);
                         }
-                        else colour = f * (studio(r, yaw) * 1.05 + 0.10);
+                        else
+                        {
+                            // Mercury is a mirror: bright sky above, a sharp dark horizon, the bench below.
+                            float up = r.y + 0.5 * p.y + 0.10 * (noise3(p * 2.6 + clock * 0.15) - 0.5);
+                            float3 mirror = lerp(float3(0.34, 0.36, 0.40), float3(0.05, 0.055, 0.07), smoothstep(-0.95, -0.35, up));
+                            mirror = lerp(mirror, float3(0.58, 0.64, 0.74), smoothstep(0.02, 0.60, up));
+                            colour = f * (mirror + studio(r, yaw) * 0.8);
+                        }
                     }
                     else if (finish < 2.5)
                         colour = tint * light * (0.75 + 0.5 * noise3(p * 23.0)) + studio(r, yaw) * (0.02 + 0.1 * edge);
