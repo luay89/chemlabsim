@@ -1,7 +1,7 @@
 [
   {
     "id": "mat_ag",
-    "displayNameAr": "",
+    "displayNameAr": "فضة",
     "displayNameEn": "Silver",
     "formula": "Ag",
     "color": "#C0C0C0",
@@ -13,7 +13,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "فضة",
     "name_en": "Silver",
     "default_state": "solid",
     "roles": [
@@ -23,7 +23,7 @@
   },
   {
     "id": "mat_agcl",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الفضة",
     "displayNameEn": "Silver Chloride",
     "formula": "AgCl",
     "color": "#F5F5F5",
@@ -35,7 +35,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الفضة",
     "name_en": "Silver Chloride",
     "default_state": "solid",
     "roles": [
@@ -48,7 +48,7 @@
   },
   {
     "id": "mat_agno3",
-    "displayNameAr": "",
+    "displayNameAr": "نترات الفضة",
     "displayNameEn": "Silver Nitrate",
     "formula": "AgNO3",
     "color": "",
@@ -60,7 +60,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نترات الفضة",
     "name_en": "Silver Nitrate",
     "default_state": "aqueous",
     "roles": [
@@ -74,7 +74,7 @@
   },
   {
     "id": "mat_al",
-    "displayNameAr": "",
+    "displayNameAr": "ألمنيوم",
     "displayNameEn": "Aluminum",
     "formula": "Al",
     "color": "#C0C0C0",
@@ -87,7 +87,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ألمنيوم",
     "name_en": "Aluminum",
     "default_state": "solid",
     "roles": [
@@ -99,7 +99,7 @@
   },
   {
     "id": "mat_aloh3",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد الألمنيوم",
     "displayNameEn": "Aluminum Hydroxide",
     "formula": "Al(OH)3",
     "color": "#FFFFFF",
@@ -111,7 +111,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد الألمنيوم",
     "name_en": "Aluminum Hydroxide",
     "default_state": "solid",
     "roles": [
@@ -122,7 +122,7 @@
   },
   {
     "id": "mat_al2o3",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الألمنيوم",
     "displayNameEn": "Aluminum Oxide",
     "formula": "Al2O3",
     "color": "#FFFFFF",
@@ -134,7 +134,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الألمنيوم",
     "name_en": "Aluminum Oxide",
     "default_state": "solid",
     "roles": [
@@ -144,7 +144,7 @@
   },
   {
     "id": "mat_ar",
-    "displayNameAr": "",
+    "displayNameAr": "أرغون",
     "displayNameEn": "Argon",
     "formula": "Ar",
     "color": "",
@@ -156,7 +156,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "أرغون",
     "name_en": "Argon",
     "default_state": "gas",
     "roles": [],
@@ -164,7 +164,7 @@
   },
   {
     "id": "mat_baoh2",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد الباريوم",
     "displayNameEn": "Barium Hydroxide",
     "formula": "Ba(OH)2",
     "color": "",
@@ -176,7 +176,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد الباريوم",
     "name_en": "Barium Hydroxide",
     "default_state": "aqueous",
     "roles": [
@@ -188,7 +188,7 @@
   },
   {
     "id": "mat_bacl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الباريوم",
     "displayNameEn": "Barium Chloride",
     "formula": "BaCl2",
     "color": "",
@@ -200,7 +200,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الباريوم",
     "name_en": "Barium Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -212,7 +212,7 @@
   },
   {
     "id": "mat_bao",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الباريوم",
     "displayNameEn": "Barium Oxide",
     "formula": "BaO",
     "color": "#FFFFFF",
@@ -224,7 +224,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الباريوم",
     "name_en": "Barium Oxide",
     "default_state": "solid",
     "roles": [
@@ -235,7 +235,7 @@
   },
   {
     "id": "mat_baso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات الباريوم",
     "displayNameEn": "Barium Sulfate",
     "formula": "BaSO4",
     "color": "#FFFFFF",
@@ -247,7 +247,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات الباريوم",
     "name_en": "Barium Sulfate",
     "default_state": "solid",
     "roles": [
@@ -258,7 +258,7 @@
   },
   {
     "id": "mat_br2",
-    "displayNameAr": "",
+    "displayNameAr": "بروم",
     "displayNameEn": "Bromine",
     "formula": "Br2",
     "color": "#8B0000",
@@ -270,7 +270,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بروم",
     "name_en": "Bromine",
     "default_state": "liquid",
     "roles": [
@@ -282,7 +282,7 @@
   },
   {
     "id": "mat_c",
-    "displayNameAr": "",
+    "displayNameAr": "كربون",
     "displayNameEn": "Carbon",
     "formula": "C",
     "color": "#1C1C1C",
@@ -295,7 +295,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كربون",
     "name_en": "Carbon",
     "default_state": "solid",
     "roles": [
@@ -305,7 +305,7 @@
   },
   {
     "id": "mat_c12h22o11",
-    "displayNameAr": "",
+    "displayNameAr": "سكروز (سكر المائدة)",
     "displayNameEn": "Sucrose (Table Sugar)",
     "formula": "C12H22O11",
     "color": "#FFFFFF",
@@ -317,7 +317,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "سكروز (سكر المائدة)",
     "name_en": "Sucrose (Table Sugar)",
     "default_state": "solid",
     "roles": [
@@ -327,7 +327,7 @@
   },
   {
     "id": "mat_c2h2",
-    "displayNameAr": "",
+    "displayNameAr": "أسيتيلين",
     "displayNameEn": "Acetylene",
     "formula": "C2H2",
     "color": "",
@@ -340,7 +340,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أسيتيلين",
     "name_en": "Acetylene",
     "default_state": "gas",
     "roles": [
@@ -350,7 +350,7 @@
   },
   {
     "id": "mat_c2h5oh",
-    "displayNameAr": "",
+    "displayNameAr": "إيثانول",
     "displayNameEn": "Ethanol",
     "formula": "C2H5OH",
     "color": "",
@@ -363,7 +363,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "إيثانول",
     "name_en": "Ethanol",
     "default_state": "liquid",
     "roles": [
@@ -389,7 +389,7 @@
   },
   {
     "id": "mat_c6h12o6",
-    "displayNameAr": "",
+    "displayNameAr": "غلوكوز",
     "displayNameEn": "Glucose",
     "formula": "C6H12O6",
     "color": "#FFFFFF",
@@ -401,7 +401,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "غلوكوز",
     "name_en": "Glucose",
     "default_state": "solid",
     "roles": [
@@ -411,7 +411,7 @@
   },
   {
     "id": "mat_c6h6",
-    "displayNameAr": "",
+    "displayNameAr": "بنزين عطري",
     "displayNameEn": "Benzene",
     "formula": "C6H6",
     "color": "",
@@ -424,7 +424,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بنزين عطري",
     "name_en": "Benzene",
     "default_state": "liquid",
     "roles": [
@@ -437,7 +437,7 @@
   },
   {
     "id": "mat_ca",
-    "displayNameAr": "",
+    "displayNameAr": "كالسيوم",
     "displayNameEn": "Calcium",
     "formula": "Ca",
     "color": "#E0E0E0",
@@ -450,7 +450,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كالسيوم",
     "name_en": "Calcium",
     "default_state": "solid",
     "roles": [
@@ -460,7 +460,7 @@
   },
   {
     "id": "mat_caoh2",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد الكالسيوم (ماء الجير)",
     "displayNameEn": "Calcium Hydroxide",
     "formula": "Ca(OH)2",
     "color": "",
@@ -472,7 +472,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد الكالسيوم (ماء الجير)",
     "name_en": "Calcium Hydroxide",
     "default_state": "aqueous",
     "roles": [
@@ -484,7 +484,7 @@
   },
   {
     "id": "mat_cacl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الكالسيوم",
     "displayNameEn": "Calcium Chloride",
     "formula": "CaCl2",
     "color": "",
@@ -496,7 +496,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الكالسيوم",
     "name_en": "Calcium Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -510,7 +510,7 @@
   },
   {
     "id": "mat_caco3",
-    "displayNameAr": "",
+    "displayNameAr": "كربونات الكالسيوم",
     "displayNameEn": "Calcium Carbonate",
     "formula": "CaCO3",
     "color": "#FFFFFF",
@@ -522,7 +522,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كربونات الكالسيوم",
     "name_en": "Calcium Carbonate",
     "default_state": "solid",
     "roles": [
@@ -534,7 +534,7 @@
   },
   {
     "id": "mat_cao",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الكالسيوم (الجير الحي)",
     "displayNameEn": "Calcium Oxide (Quicklime)",
     "formula": "CaO",
     "color": "#FFFFFF",
@@ -546,7 +546,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الكالسيوم (الجير الحي)",
     "name_en": "Calcium Oxide (Quicklime)",
     "default_state": "solid",
     "roles": [
@@ -557,7 +557,7 @@
   },
   {
     "id": "mat_caso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات الكالسيوم",
     "displayNameEn": "Calcium Sulfate",
     "formula": "CaSO4",
     "color": "#FFFFFF",
@@ -569,7 +569,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات الكالسيوم",
     "name_en": "Calcium Sulfate",
     "default_state": "solid",
     "roles": [
@@ -580,7 +580,7 @@
   },
   {
     "id": "mat_ch3coch3",
-    "displayNameAr": "",
+    "displayNameAr": "أسيتون",
     "displayNameEn": "Acetone",
     "formula": "CH3COCH3",
     "color": "",
@@ -592,7 +592,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أسيتون",
     "name_en": "Acetone",
     "default_state": "liquid",
     "roles": [
@@ -605,7 +605,7 @@
   },
   {
     "id": "mat_ch3cooh",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الأسيتيك (حمض الخل)",
     "displayNameEn": "Acetic Acid (Vinegar)",
     "formula": "CH3COOH",
     "color": "",
@@ -617,7 +617,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الأسيتيك (حمض الخل)",
     "name_en": "Acetic Acid (Vinegar)",
     "default_state": "aqueous",
     "roles": [
@@ -631,7 +631,7 @@
   },
   {
     "id": "mat_ch3coona",
-    "displayNameAr": "",
+    "displayNameAr": "أسيتات الصوديوم",
     "displayNameEn": "Sodium Acetate",
     "formula": "CH3COONa",
     "color": "",
@@ -643,7 +643,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أسيتات الصوديوم",
     "name_en": "Sodium Acetate",
     "default_state": "aqueous",
     "roles": [
@@ -657,7 +657,7 @@
   },
   {
     "id": "mat_ch3oh",
-    "displayNameAr": "",
+    "displayNameAr": "ميثانول",
     "displayNameEn": "Methanol",
     "formula": "CH3OH",
     "color": "",
@@ -670,7 +670,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ميثانول",
     "name_en": "Methanol",
     "default_state": "liquid",
     "roles": [
@@ -683,7 +683,7 @@
   },
   {
     "id": "mat_ch4",
-    "displayNameAr": "",
+    "displayNameAr": "ميثان",
     "displayNameEn": "Methane",
     "formula": "CH4",
     "color": "",
@@ -696,7 +696,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ميثان",
     "name_en": "Methane",
     "default_state": "gas",
     "roles": [
@@ -706,7 +706,7 @@
   },
   {
     "id": "mat_cl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلور",
     "displayNameEn": "Chlorine",
     "formula": "Cl2",
     "color": "#C8D96F",
@@ -718,7 +718,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلور",
     "name_en": "Chlorine",
     "default_state": "gas",
     "roles": [
@@ -729,7 +729,7 @@
   },
   {
     "id": "mat_co2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد الكربون",
     "displayNameEn": "Carbon Dioxide",
     "formula": "CO2",
     "color": "",
@@ -741,7 +741,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد الكربون",
     "name_en": "Carbon Dioxide",
     "default_state": "gas",
     "roles": [
@@ -755,7 +755,7 @@
   },
   {
     "id": "mat_cr",
-    "displayNameAr": "",
+    "displayNameAr": "كروم",
     "displayNameEn": "Chromium",
     "formula": "Cr",
     "color": "#C0C0C0",
@@ -767,7 +767,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كروم",
     "name_en": "Chromium",
     "default_state": "solid",
     "roles": [
@@ -777,7 +777,7 @@
   },
   {
     "id": "mat_cr2o3",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الكروم الثلاثي",
     "displayNameEn": "Chromium(III) Oxide",
     "formula": "Cr2O3",
     "color": "#006400",
@@ -789,7 +789,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الكروم الثلاثي",
     "name_en": "Chromium(III) Oxide",
     "default_state": "solid",
     "roles": [
@@ -799,7 +799,7 @@
   },
   {
     "id": "mat_cu",
-    "displayNameAr": "",
+    "displayNameAr": "نحاس",
     "displayNameEn": "Copper",
     "formula": "Cu",
     "color": "#B87333",
@@ -812,7 +812,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نحاس",
     "name_en": "Copper",
     "default_state": "solid",
     "roles": [
@@ -822,7 +822,7 @@
   },
   {
     "id": "mat_cucl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد النحاس الثنائي",
     "displayNameEn": "Copper(II) Chloride",
     "formula": "CuCl2",
     "color": "#2E9E8F",
@@ -834,7 +834,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد النحاس الثنائي",
     "name_en": "Copper(II) Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -846,7 +846,7 @@
   },
   {
     "id": "mat_cuo",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد النحاس الثنائي",
     "displayNameEn": "Copper(II) Oxide",
     "formula": "CuO",
     "color": "#1C1C1C",
@@ -859,7 +859,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد النحاس الثنائي",
     "name_en": "Copper(II) Oxide",
     "default_state": "solid",
     "roles": [
@@ -870,7 +870,7 @@
   },
   {
     "id": "mat_cuso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات النحاس الثنائي",
     "displayNameEn": "Copper(II) Sulfate",
     "formula": "CuSO4",
     "color": "#3D8FD6",
@@ -883,7 +883,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات النحاس الثنائي",
     "name_en": "Copper(II) Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -895,7 +895,7 @@
   },
   {
     "id": "mat_fe",
-    "displayNameAr": "",
+    "displayNameAr": "حديد",
     "displayNameEn": "Iron",
     "formula": "Fe",
     "color": "#808080",
@@ -908,7 +908,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حديد",
     "name_en": "Iron",
     "default_state": "solid",
     "roles": [
@@ -920,7 +920,7 @@
   },
   {
     "id": "mat_fe2o3",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الحديد الثلاثي (الصدأ)",
     "displayNameEn": "Iron(III) Oxide (Rust)",
     "formula": "Fe2O3",
     "color": "#B7410E",
@@ -932,7 +932,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الحديد الثلاثي (الصدأ)",
     "name_en": "Iron(III) Oxide (Rust)",
     "default_state": "solid",
     "roles": [
@@ -944,7 +944,7 @@
   },
   {
     "id": "mat_fecl3",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الحديد الثلاثي",
     "displayNameEn": "Iron(III) Chloride",
     "formula": "FeCl3",
     "color": "#C9A227",
@@ -957,7 +957,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الحديد الثلاثي",
     "name_en": "Iron(III) Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -970,7 +970,7 @@
   },
   {
     "id": "mat_fescn2p",
-    "displayNameAr": "",
+    "displayNameAr": "أيون ثيوسيانات الحديد الثلاثي",
     "displayNameEn": "Iron(III) Thiocyanate Complex",
     "formula": "FeSCN2+",
     "color": "#B11226",
@@ -982,7 +982,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أيون ثيوسيانات الحديد الثلاثي",
     "name_en": "Iron(III) Thiocyanate Complex",
     "default_state": "aqueous",
     "roles": [
@@ -994,7 +994,7 @@
   },
   {
     "id": "mat_feso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات الحديد الثنائي",
     "displayNameEn": "Iron(II) Sulfate",
     "formula": "FeSO4",
     "color": "#B8D8A8",
@@ -1006,7 +1006,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات الحديد الثنائي",
     "name_en": "Iron(II) Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -1020,7 +1020,7 @@
   },
   {
     "id": "mat_h2",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروجين",
     "displayNameEn": "Hydrogen",
     "formula": "H2",
     "color": "",
@@ -1032,7 +1032,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروجين",
     "name_en": "Hydrogen",
     "default_state": "gas",
     "roles": [
@@ -1047,7 +1047,7 @@
   },
   {
     "id": "mat_h2co3",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الكربونيك",
     "displayNameEn": "Carbonic Acid",
     "formula": "H2CO3",
     "color": "",
@@ -1060,7 +1060,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الكربونيك",
     "name_en": "Carbonic Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1070,7 +1070,7 @@
   },
   {
     "id": "mat_h2o",
-    "displayNameAr": "",
+    "displayNameAr": "ماء",
     "displayNameEn": "Water",
     "formula": "H2O",
     "color": "",
@@ -1082,7 +1082,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ماء",
     "name_en": "Water",
     "default_state": "liquid",
     "roles": [
@@ -1118,7 +1118,7 @@
   },
   {
     "id": "mat_h2o2",
-    "displayNameAr": "",
+    "displayNameAr": "بيروكسيد الهيدروجين (ماء الأكسجين)",
     "displayNameEn": "Hydrogen Peroxide",
     "formula": "H2O2",
     "color": "",
@@ -1131,7 +1131,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بيروكسيد الهيدروجين (ماء الأكسجين)",
     "name_en": "Hydrogen Peroxide",
     "default_state": "aqueous",
     "roles": [
@@ -1147,7 +1147,7 @@
   },
   {
     "id": "mat_h2s",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتيد الهيدروجين",
     "displayNameEn": "Hydrogen Sulfide",
     "formula": "H2S",
     "color": "",
@@ -1160,7 +1160,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتيد الهيدروجين",
     "name_en": "Hydrogen Sulfide",
     "default_state": "gas",
     "roles": [
@@ -1171,7 +1171,7 @@
   },
   {
     "id": "mat_h2so4",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الكبريتيك",
     "displayNameEn": "Sulfuric Acid",
     "formula": "H2SO4",
     "color": "",
@@ -1183,7 +1183,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الكبريتيك",
     "name_en": "Sulfuric Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1198,7 +1198,7 @@
   },
   {
     "id": "mat_h3po4",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الفوسفوريك",
     "displayNameEn": "Phosphoric Acid",
     "formula": "H3PO4",
     "color": "",
@@ -1210,7 +1210,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الفوسفوريك",
     "name_en": "Phosphoric Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1222,7 +1222,7 @@
   },
   {
     "id": "mat_hbr",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الهيدروبروميك",
     "displayNameEn": "Hydrobromic Acid",
     "formula": "HBr",
     "color": "",
@@ -1234,7 +1234,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الهيدروبروميك",
     "name_en": "Hydrobromic Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1246,7 +1246,7 @@
   },
   {
     "id": "mat_hcho",
-    "displayNameAr": "",
+    "displayNameAr": "فورمالدهيد",
     "displayNameEn": "Formaldehyde",
     "formula": "HCHO",
     "color": "",
@@ -1259,7 +1259,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "فورمالدهيد",
     "name_en": "Formaldehyde",
     "default_state": "aqueous",
     "roles": [
@@ -1269,7 +1269,7 @@
   },
   {
     "id": "mat_hcl",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الهيدروكلوريك",
     "displayNameEn": "Hydrochloric Acid",
     "formula": "HCl",
     "color": "",
@@ -1281,7 +1281,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الهيدروكلوريك",
     "name_en": "Hydrochloric Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1297,7 +1297,7 @@
   },
   {
     "id": "mat_he",
-    "displayNameAr": "",
+    "displayNameAr": "هيليوم",
     "displayNameEn": "Helium",
     "formula": "He",
     "color": "",
@@ -1309,7 +1309,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "هيليوم",
     "name_en": "Helium",
     "default_state": "gas",
     "roles": [],
@@ -1317,7 +1317,7 @@
   },
   {
     "id": "mat_hf",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الهيدروفلوريك",
     "displayNameEn": "Hydrofluoric Acid",
     "formula": "HF",
     "color": "",
@@ -1329,7 +1329,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الهيدروفلوريك",
     "name_en": "Hydrofluoric Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1341,7 +1341,7 @@
   },
   {
     "id": "mat_hi",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الهيدرويوديك",
     "displayNameEn": "Hydroiodic Acid",
     "formula": "HI",
     "color": "",
@@ -1353,7 +1353,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض الهيدرويوديك",
     "name_en": "Hydroiodic Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1365,7 +1365,7 @@
   },
   {
     "id": "mat_hno3",
-    "displayNameAr": "",
+    "displayNameAr": "حمض النتريك",
     "displayNameEn": "Nitric Acid",
     "formula": "HNO3",
     "color": "",
@@ -1378,7 +1378,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "حمض النتريك",
     "name_en": "Nitric Acid",
     "default_state": "aqueous",
     "roles": [
@@ -1390,7 +1390,7 @@
   },
   {
     "id": "mat_i2",
-    "displayNameAr": "",
+    "displayNameAr": "يود",
     "displayNameEn": "Iodine",
     "formula": "I2",
     "color": "#4B0082",
@@ -1402,7 +1402,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "يود",
     "name_en": "Iodine",
     "default_state": "solid",
     "roles": [
@@ -1412,7 +1412,7 @@
   },
   {
     "id": "mat_k",
-    "displayNameAr": "",
+    "displayNameAr": "بوتاسيوم",
     "displayNameEn": "Potassium",
     "formula": "K",
     "color": "#C0C0C0",
@@ -1425,7 +1425,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بوتاسيوم",
     "name_en": "Potassium",
     "default_state": "solid",
     "roles": [
@@ -1435,7 +1435,7 @@
   },
   {
     "id": "mat_k2cr2o7",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي كرومات البوتاسيوم",
     "displayNameEn": "Potassium Dichromate",
     "formula": "K2Cr2O7",
     "color": "#FF4500",
@@ -1447,7 +1447,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي كرومات البوتاسيوم",
     "name_en": "Potassium Dichromate",
     "default_state": "solid",
     "roles": [
@@ -1457,7 +1457,7 @@
   },
   {
     "id": "mat_k2so4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات البوتاسيوم",
     "displayNameEn": "Potassium Sulfate",
     "formula": "K2SO4",
     "color": "",
@@ -1469,7 +1469,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات البوتاسيوم",
     "name_en": "Potassium Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -1484,7 +1484,7 @@
   },
   {
     "id": "mat_kbr",
-    "displayNameAr": "",
+    "displayNameAr": "بروميد البوتاسيوم",
     "displayNameEn": "Potassium Bromide",
     "formula": "KBr",
     "color": "",
@@ -1496,7 +1496,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بروميد البوتاسيوم",
     "name_en": "Potassium Bromide",
     "default_state": "aqueous",
     "roles": [
@@ -1508,7 +1508,7 @@
   },
   {
     "id": "mat_kcl",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد البوتاسيوم",
     "displayNameEn": "Potassium Chloride",
     "formula": "KCl",
     "color": "",
@@ -1520,7 +1520,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد البوتاسيوم",
     "name_en": "Potassium Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -1532,7 +1532,7 @@
   },
   {
     "id": "mat_ki",
-    "displayNameAr": "",
+    "displayNameAr": "يوديد البوتاسيوم",
     "displayNameEn": "Potassium Iodide",
     "formula": "KI",
     "color": "",
@@ -1545,7 +1545,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "يوديد البوتاسيوم",
     "name_en": "Potassium Iodide",
     "default_state": "aqueous",
     "roles": [
@@ -1557,7 +1557,7 @@
   },
   {
     "id": "mat_kmno4",
-    "displayNameAr": "",
+    "displayNameAr": "برمنغنات البوتاسيوم",
     "displayNameEn": "Potassium Permanganate",
     "formula": "KMnO4",
     "color": "#7B1FA2",
@@ -1569,7 +1569,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "برمنغنات البوتاسيوم",
     "name_en": "Potassium Permanganate",
     "default_state": "aqueous",
     "roles": [
@@ -1583,7 +1583,7 @@
   },
   {
     "id": "mat_kno3",
-    "displayNameAr": "",
+    "displayNameAr": "نترات البوتاسيوم",
     "displayNameEn": "Potassium Nitrate",
     "formula": "KNO3",
     "color": "#FFFFFF",
@@ -1595,7 +1595,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نترات البوتاسيوم",
     "name_en": "Potassium Nitrate",
     "default_state": "solid",
     "roles": [
@@ -1605,7 +1605,7 @@
   },
   {
     "id": "mat_koh",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد البوتاسيوم",
     "displayNameEn": "Potassium Hydroxide",
     "formula": "KOH",
     "color": "",
@@ -1617,7 +1617,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد البوتاسيوم",
     "name_en": "Potassium Hydroxide",
     "default_state": "aqueous",
     "roles": [
@@ -1629,7 +1629,7 @@
   },
   {
     "id": "mat_kscn",
-    "displayNameAr": "",
+    "displayNameAr": "ثيوسيانات البوتاسيوم",
     "displayNameEn": "Potassium Thiocyanate",
     "formula": "KSCN",
     "color": "",
@@ -1641,7 +1641,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثيوسيانات البوتاسيوم",
     "name_en": "Potassium Thiocyanate",
     "default_state": "aqueous",
     "roles": [
@@ -1655,7 +1655,7 @@
   },
   {
     "id": "mat_li",
-    "displayNameAr": "",
+    "displayNameAr": "ليثيوم",
     "displayNameEn": "Lithium",
     "formula": "Li",
     "color": "#C0C0C0",
@@ -1668,7 +1668,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ليثيوم",
     "name_en": "Lithium",
     "default_state": "solid",
     "roles": [
@@ -1678,7 +1678,7 @@
   },
   {
     "id": "mat_lioh",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد الليثيوم",
     "displayNameEn": "Lithium Hydroxide",
     "formula": "LiOH",
     "color": "",
@@ -1690,7 +1690,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد الليثيوم",
     "name_en": "Lithium Hydroxide",
     "default_state": "aqueous",
     "roles": [
@@ -1702,7 +1702,7 @@
   },
   {
     "id": "mat_mg",
-    "displayNameAr": "",
+    "displayNameAr": "مغنيسيوم",
     "displayNameEn": "Magnesium",
     "formula": "Mg",
     "color": "#C0C0C0",
@@ -1715,7 +1715,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "مغنيسيوم",
     "name_en": "Magnesium",
     "default_state": "solid",
     "roles": [
@@ -1727,7 +1727,7 @@
   },
   {
     "id": "mat_mgoh2",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد المغنيسيوم",
     "displayNameEn": "Magnesium Hydroxide",
     "formula": "Mg(OH)2",
     "color": "#FFFFFF",
@@ -1739,7 +1739,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد المغنيسيوم",
     "name_en": "Magnesium Hydroxide",
     "default_state": "solid",
     "roles": [
@@ -1749,7 +1749,7 @@
   },
   {
     "id": "mat_mgcl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد المغنيسيوم",
     "displayNameEn": "Magnesium Chloride",
     "formula": "MgCl2",
     "color": "",
@@ -1761,7 +1761,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد المغنيسيوم",
     "name_en": "Magnesium Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -1773,7 +1773,7 @@
   },
   {
     "id": "mat_mgo",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد المغنيسيوم",
     "displayNameEn": "Magnesium Oxide",
     "formula": "MgO",
     "color": "#FFFFFF",
@@ -1785,7 +1785,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد المغنيسيوم",
     "name_en": "Magnesium Oxide",
     "default_state": "solid",
     "roles": [
@@ -1797,7 +1797,7 @@
   },
   {
     "id": "mat_mgso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات المغنيسيوم",
     "displayNameEn": "Magnesium Sulfate",
     "formula": "MgSO4",
     "color": "",
@@ -1809,7 +1809,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات المغنيسيوم",
     "name_en": "Magnesium Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -1821,7 +1821,7 @@
   },
   {
     "id": "mat_mn",
-    "displayNameAr": "",
+    "displayNameAr": "منغنيز",
     "displayNameEn": "Manganese",
     "formula": "Mn",
     "color": "#808080",
@@ -1833,7 +1833,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "منغنيز",
     "name_en": "Manganese",
     "default_state": "solid",
     "roles": [
@@ -1843,7 +1843,7 @@
   },
   {
     "id": "mat_mno2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد المنغنيز",
     "displayNameEn": "Manganese Dioxide",
     "formula": "MnO2",
     "color": "#1C1C1C",
@@ -1855,7 +1855,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد المنغنيز",
     "name_en": "Manganese Dioxide",
     "default_state": "solid",
     "roles": [
@@ -1867,7 +1867,7 @@
   },
   {
     "id": "mat_mnso4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات المنغنيز الثنائي",
     "displayNameEn": "Manganese(II) Sulfate",
     "formula": "MnSO4",
     "color": "#F3D6DC",
@@ -1879,7 +1879,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات المنغنيز الثنائي",
     "name_en": "Manganese(II) Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -1893,7 +1893,7 @@
   },
   {
     "id": "mat_n2",
-    "displayNameAr": "",
+    "displayNameAr": "نيتروجين",
     "displayNameEn": "Nitrogen",
     "formula": "N2",
     "color": "",
@@ -1905,7 +1905,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نيتروجين",
     "name_en": "Nitrogen",
     "default_state": "gas",
     "roles": [
@@ -1915,7 +1915,7 @@
   },
   {
     "id": "mat_na",
-    "displayNameAr": "",
+    "displayNameAr": "صوديوم",
     "displayNameEn": "Sodium",
     "formula": "Na",
     "color": "#C0C0C0",
@@ -1928,7 +1928,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "صوديوم",
     "name_en": "Sodium",
     "default_state": "solid",
     "roles": [
@@ -1940,7 +1940,7 @@
   },
   {
     "id": "mat_na2co3",
-    "displayNameAr": "",
+    "displayNameAr": "كربونات الصوديوم",
     "displayNameEn": "Sodium Carbonate",
     "formula": "Na2CO3",
     "color": "#FFFFFF",
@@ -1953,7 +1953,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كربونات الصوديوم",
     "name_en": "Sodium Carbonate",
     "default_state": "solid",
     "roles": [
@@ -1963,7 +1963,7 @@
   },
   {
     "id": "mat_na2o",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الصوديوم",
     "displayNameEn": "Sodium Oxide",
     "formula": "Na2O",
     "color": "#FFFFFF",
@@ -1975,7 +1975,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الصوديوم",
     "name_en": "Sodium Oxide",
     "default_state": "solid",
     "roles": [
@@ -1985,7 +1985,7 @@
   },
   {
     "id": "mat_na2s2o3",
-    "displayNameAr": "",
+    "displayNameAr": "ثيوكبريتات الصوديوم",
     "displayNameEn": "Sodium Thiosulfate",
     "formula": "Na2S2O3",
     "color": "",
@@ -1997,7 +1997,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثيوكبريتات الصوديوم",
     "name_en": "Sodium Thiosulfate",
     "default_state": "aqueous",
     "roles": [
@@ -2009,7 +2009,7 @@
   },
   {
     "id": "mat_na2so4",
-    "displayNameAr": "",
+    "displayNameAr": "كبريتات الصوديوم",
     "displayNameEn": "Sodium Sulfate",
     "formula": "Na2SO4",
     "color": "",
@@ -2021,7 +2021,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريتات الصوديوم",
     "name_en": "Sodium Sulfate",
     "default_state": "aqueous",
     "roles": [
@@ -2033,7 +2033,7 @@
   },
   {
     "id": "mat_na3po4",
-    "displayNameAr": "",
+    "displayNameAr": "فوسفات الصوديوم",
     "displayNameEn": "Trisodium Phosphate",
     "formula": "Na3PO4",
     "color": "",
@@ -2045,7 +2045,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "فوسفات الصوديوم",
     "name_en": "Trisodium Phosphate",
     "default_state": "aqueous",
     "roles": [
@@ -2057,7 +2057,7 @@
   },
   {
     "id": "mat_naalo2",
-    "displayNameAr": "",
+    "displayNameAr": "ألومينات الصوديوم",
     "displayNameEn": "Sodium Aluminate",
     "formula": "NaAlO2",
     "color": "",
@@ -2069,7 +2069,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ألومينات الصوديوم",
     "name_en": "Sodium Aluminate",
     "default_state": "aqueous",
     "roles": [
@@ -2083,7 +2083,7 @@
   },
   {
     "id": "mat_nabr",
-    "displayNameAr": "",
+    "displayNameAr": "بروميد الصوديوم",
     "displayNameEn": "Sodium Bromide",
     "formula": "NaBr",
     "color": "",
@@ -2095,7 +2095,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بروميد الصوديوم",
     "name_en": "Sodium Bromide",
     "default_state": "aqueous",
     "roles": [
@@ -2108,7 +2108,7 @@
   },
   {
     "id": "mat_nacl",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الصوديوم (ملح الطعام)",
     "displayNameEn": "Sodium Chloride (Table Salt)",
     "formula": "NaCl",
     "color": "",
@@ -2120,7 +2120,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الصوديوم (ملح الطعام)",
     "name_en": "Sodium Chloride (Table Salt)",
     "default_state": "aqueous",
     "roles": [
@@ -2136,7 +2136,7 @@
   },
   {
     "id": "mat_nahco3",
-    "displayNameAr": "",
+    "displayNameAr": "بيكربونات الصوديوم",
     "displayNameEn": "Sodium Bicarbonate (Baking Soda)",
     "formula": "NaHCO3",
     "color": "#FFFFFF",
@@ -2148,7 +2148,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "بيكربونات الصوديوم",
     "name_en": "Sodium Bicarbonate (Baking Soda)",
     "default_state": "solid",
     "roles": [
@@ -2160,7 +2160,7 @@
   },
   {
     "id": "mat_nano3",
-    "displayNameAr": "",
+    "displayNameAr": "نترات الصوديوم",
     "displayNameEn": "Sodium Nitrate",
     "formula": "NaNO3",
     "color": "",
@@ -2172,7 +2172,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نترات الصوديوم",
     "name_en": "Sodium Nitrate",
     "default_state": "aqueous",
     "roles": [
@@ -2186,7 +2186,7 @@
   },
   {
     "id": "mat_naoh",
-    "displayNameAr": "",
+    "displayNameAr": "هيدروكسيد الصوديوم",
     "displayNameEn": "Sodium Hydroxide",
     "formula": "NaOH",
     "color": "",
@@ -2198,7 +2198,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "هيدروكسيد الصوديوم",
     "name_en": "Sodium Hydroxide",
     "default_state": "aqueous",
     "roles": [
@@ -2215,7 +2215,7 @@
   },
   {
     "id": "mat_ne",
-    "displayNameAr": "",
+    "displayNameAr": "نيون",
     "displayNameEn": "Neon",
     "formula": "Ne",
     "color": "",
@@ -2227,7 +2227,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "نيون",
     "name_en": "Neon",
     "default_state": "gas",
     "roles": [],
@@ -2235,7 +2235,7 @@
   },
   {
     "id": "mat_nh3",
-    "displayNameAr": "",
+    "displayNameAr": "أمونيا",
     "displayNameEn": "Ammonia",
     "formula": "NH3",
     "color": "",
@@ -2248,7 +2248,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أمونيا",
     "name_en": "Ammonia",
     "default_state": "gas",
     "roles": [
@@ -2258,7 +2258,7 @@
   },
   {
     "id": "mat_nh4cl",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الأمونيوم",
     "displayNameEn": "Ammonium Chloride",
     "formula": "NH4Cl",
     "color": "#FFFFFF",
@@ -2270,7 +2270,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الأمونيوم",
     "name_en": "Ammonium Chloride",
     "default_state": "solid",
     "roles": [
@@ -2281,7 +2281,7 @@
   },
   {
     "id": "mat_nh4no3",
-    "displayNameAr": "",
+    "displayNameAr": "نترات الأمونيوم",
     "displayNameEn": "Ammonium Nitrate",
     "formula": "NH4NO3",
     "color": "#FFFFFF",
@@ -2293,7 +2293,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نترات الأمونيوم",
     "name_en": "Ammonium Nitrate",
     "default_state": "solid",
     "roles": [
@@ -2303,7 +2303,7 @@
   },
   {
     "id": "mat_ni",
-    "displayNameAr": "",
+    "displayNameAr": "نيكل",
     "displayNameEn": "Nickel",
     "formula": "Ni",
     "color": "#A0A0A0",
@@ -2316,7 +2316,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نيكل",
     "name_en": "Nickel",
     "default_state": "solid",
     "roles": [
@@ -2327,7 +2327,7 @@
   },
   {
     "id": "mat_no2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد النيتروجين",
     "displayNameEn": "Nitrogen Dioxide",
     "formula": "NO2",
     "color": "#8B4513",
@@ -2340,7 +2340,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد النيتروجين",
     "name_en": "Nitrogen Dioxide",
     "default_state": "gas",
     "roles": [
@@ -2351,7 +2351,7 @@
   },
   {
     "id": "mat_o2",
-    "displayNameAr": "",
+    "displayNameAr": "أكسجين",
     "displayNameEn": "Oxygen",
     "formula": "O2",
     "color": "",
@@ -2363,7 +2363,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسجين",
     "name_en": "Oxygen",
     "default_state": "gas",
     "roles": [
@@ -2380,7 +2380,7 @@
   },
   {
     "id": "mat_p",
-    "displayNameAr": "",
+    "displayNameAr": "فوسفور",
     "displayNameEn": "Phosphorus",
     "formula": "P",
     "color": "#FFFFFF",
@@ -2392,7 +2392,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "فوسفور",
     "name_en": "Phosphorus",
     "default_state": "solid",
     "roles": [
@@ -2402,7 +2402,7 @@
   },
   {
     "id": "mat_p2o5",
-    "displayNameAr": "",
+    "displayNameAr": "خامس أكسيد الفوسفور",
     "displayNameEn": "Phosphorus Pentoxide",
     "formula": "P2O5",
     "color": "#FFFFFF",
@@ -2414,7 +2414,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "خامس أكسيد الفوسفور",
     "name_en": "Phosphorus Pentoxide",
     "default_state": "solid",
     "roles": [
@@ -2424,7 +2424,7 @@
   },
   {
     "id": "mat_pb",
-    "displayNameAr": "",
+    "displayNameAr": "رصاص",
     "displayNameEn": "Lead",
     "formula": "Pb",
     "color": "#5C5C5C",
@@ -2436,7 +2436,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "رصاص",
     "name_en": "Lead",
     "default_state": "solid",
     "roles": [
@@ -2446,7 +2446,7 @@
   },
   {
     "id": "mat_pbno32",
-    "displayNameAr": "",
+    "displayNameAr": "نترات الرصاص الثنائي",
     "displayNameEn": "Lead(II) Nitrate",
     "formula": "Pb(NO3)2",
     "color": "",
@@ -2458,7 +2458,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "نترات الرصاص الثنائي",
     "name_en": "Lead(II) Nitrate",
     "default_state": "aqueous",
     "roles": [
@@ -2470,7 +2470,7 @@
   },
   {
     "id": "mat_pbi2",
-    "displayNameAr": "",
+    "displayNameAr": "يوديد الرصاص الثنائي",
     "displayNameEn": "Lead(II) Iodide",
     "formula": "PbI2",
     "color": "#FFD700",
@@ -2482,7 +2482,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "يوديد الرصاص الثنائي",
     "name_en": "Lead(II) Iodide",
     "default_state": "solid",
     "roles": [
@@ -2493,7 +2493,7 @@
   },
   {
     "id": "mat_pt",
-    "displayNameAr": "",
+    "displayNameAr": "بلاتين",
     "displayNameEn": "Platinum",
     "formula": "Pt",
     "color": "#D0D0D0",
@@ -2505,7 +2505,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "بلاتين",
     "name_en": "Platinum",
     "default_state": "solid",
     "roles": [
@@ -2515,7 +2515,7 @@
   },
   {
     "id": "mat_s",
-    "displayNameAr": "",
+    "displayNameAr": "كبريت",
     "displayNameEn": "Sulfur",
     "formula": "S",
     "color": "#FFFF00",
@@ -2527,7 +2527,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كبريت",
     "name_en": "Sulfur",
     "default_state": "solid",
     "roles": [
@@ -2537,7 +2537,7 @@
   },
   {
     "id": "mat_si",
-    "displayNameAr": "",
+    "displayNameAr": "سيليكون",
     "displayNameEn": "Silicon",
     "formula": "Si",
     "color": "#808080",
@@ -2549,7 +2549,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "سيليكون",
     "name_en": "Silicon",
     "default_state": "solid",
     "roles": [
@@ -2559,7 +2559,7 @@
   },
   {
     "id": "mat_sio2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد السيليكون (الرمل)",
     "displayNameEn": "Silicon Dioxide (Sand)",
     "formula": "SiO2",
     "color": "#F5F5DC",
@@ -2571,7 +2571,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد السيليكون (الرمل)",
     "name_en": "Silicon Dioxide (Sand)",
     "default_state": "solid",
     "roles": [
@@ -2581,7 +2581,7 @@
   },
   {
     "id": "mat_sn",
-    "displayNameAr": "",
+    "displayNameAr": "قصدير",
     "displayNameEn": "Tin",
     "formula": "Sn",
     "color": "#D3D4D5",
@@ -2593,7 +2593,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "قصدير",
     "name_en": "Tin",
     "default_state": "solid",
     "roles": [
@@ -2603,7 +2603,7 @@
   },
   {
     "id": "mat_so2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد الكبريت",
     "displayNameEn": "Sulfur Dioxide",
     "formula": "SO2",
     "color": "",
@@ -2616,7 +2616,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد الكبريت",
     "name_en": "Sulfur Dioxide",
     "default_state": "gas",
     "roles": [
@@ -2627,7 +2627,7 @@
   },
   {
     "id": "mat_so3",
-    "displayNameAr": "",
+    "displayNameAr": "ثلاثي أكسيد الكبريت",
     "displayNameEn": "Sulfur Trioxide",
     "formula": "SO3",
     "color": "",
@@ -2639,7 +2639,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثلاثي أكسيد الكبريت",
     "name_en": "Sulfur Trioxide",
     "default_state": "gas",
     "roles": [
@@ -2649,7 +2649,7 @@
   },
   {
     "id": "mat_tio2",
-    "displayNameAr": "",
+    "displayNameAr": "ثنائي أكسيد التيتانيوم",
     "displayNameEn": "Titanium Dioxide",
     "formula": "TiO2",
     "color": "#FFFFFF",
@@ -2661,7 +2661,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "ثنائي أكسيد التيتانيوم",
     "name_en": "Titanium Dioxide",
     "default_state": "solid",
     "roles": [
@@ -2671,7 +2671,7 @@
   },
   {
     "id": "mat_v2o5",
-    "displayNameAr": "",
+    "displayNameAr": "خامس أكسيد الفاناديوم",
     "displayNameEn": "Vanadium Pentoxide",
     "formula": "V2O5",
     "color": "#FF8C00",
@@ -2683,7 +2683,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "خامس أكسيد الفاناديوم",
     "name_en": "Vanadium Pentoxide",
     "default_state": "solid",
     "roles": [
@@ -2693,7 +2693,7 @@
   },
   {
     "id": "mat_zn",
-    "displayNameAr": "",
+    "displayNameAr": "خارصين (زنك)",
     "displayNameEn": "Zinc",
     "formula": "Zn",
     "color": "#D3D4D5",
@@ -2706,7 +2706,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "خارصين (زنك)",
     "name_en": "Zinc",
     "default_state": "solid",
     "roles": [
@@ -2718,7 +2718,7 @@
   },
   {
     "id": "mat_zncl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الخارصين",
     "displayNameEn": "Zinc Chloride",
     "formula": "ZnCl2",
     "color": "",
@@ -2730,7 +2730,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "كلوريد الخارصين",
     "name_en": "Zinc Chloride",
     "default_state": "aqueous",
     "roles": [
@@ -2744,7 +2744,7 @@
   },
   {
     "id": "mat_zno",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الخارصين",
     "displayNameEn": "Zinc Oxide",
     "formula": "ZnO",
     "color": "#FFFFFF",
@@ -2756,7 +2756,7 @@
     ],
     "requiresHeating": true,
     "supportsCatalyst": true,
-    "name_ar": "",
+    "name_ar": "أكسيد الخارصين",
     "name_en": "Zinc Oxide",
     "default_state": "solid",
     "roles": [
@@ -2766,7 +2766,7 @@
   },
   {
     "id": "mat_alcl3",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الألمنيوم",
     "displayNameEn": "Aluminum Chloride",
     "formula": "AlCl3",
     "color": "#EEEEDD",
@@ -2778,7 +2778,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "كلوريد الألمنيوم",
     "name_en": "Aluminum Chloride",
     "default_state": "solid",
     "roles": [
@@ -2788,7 +2788,7 @@
   },
   {
     "id": "mat_nicl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد النيكل الثنائي",
     "displayNameEn": "Nickel(II) Chloride",
     "formula": "NiCl2",
     "color": "#4CAF50",
@@ -2800,7 +2800,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "كلوريد النيكل الثنائي",
     "name_en": "Nickel(II) Chloride",
     "default_state": "solid",
     "roles": [
@@ -2810,7 +2810,7 @@
   },
   {
     "id": "mat_pbcl2",
-    "displayNameAr": "",
+    "displayNameAr": "كلوريد الرصاص الثنائي",
     "displayNameEn": "Lead(II) Chloride",
     "formula": "PbCl2",
     "color": "#FFFFFF",
@@ -2822,7 +2822,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "كلوريد الرصاص الثنائي",
     "name_en": "Lead(II) Chloride",
     "default_state": "solid",
     "roles": [
@@ -2832,7 +2832,7 @@
   },
   {
     "id": "mat_cuno32",
-    "displayNameAr": "",
+    "displayNameAr": "نترات النحاس الثنائي",
     "displayNameEn": "Copper(II) Nitrate",
     "formula": "Cu(NO3)2",
     "color": "#3D8FD6",
@@ -2844,7 +2844,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "نترات النحاس الثنائي",
     "name_en": "Copper(II) Nitrate",
     "default_state": "solid",
     "roles": [
@@ -2854,7 +2854,7 @@
   },
   {
     "id": "mat_feno33",
-    "displayNameAr": "",
+    "displayNameAr": "نترات الحديد الثلاثي",
     "displayNameEn": "Iron(III) Nitrate",
     "formula": "Fe(NO3)3",
     "color": "#C9A227",
@@ -2866,7 +2866,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "نترات الحديد الثلاثي",
     "name_en": "Iron(III) Nitrate",
     "default_state": "solid",
     "roles": [
@@ -2876,7 +2876,7 @@
   },
   {
     "id": "mat_fe3o4",
-    "displayNameAr": "",
+    "displayNameAr": "أكسيد الحديد المغناطيسي",
     "displayNameEn": "Iron(II,III) Oxide (Magnetite)",
     "formula": "Fe3O4",
     "color": "#212121",
@@ -2888,7 +2888,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "أكسيد الحديد المغناطيسي",
     "name_en": "Magnetite",
     "default_state": "solid",
     "roles": [
@@ -2898,7 +2898,7 @@
   },
   {
     "id": "mat_hclo",
-    "displayNameAr": "",
+    "displayNameAr": "حمض الهيبوكلوروز",
     "displayNameEn": "Hypochlorous Acid",
     "formula": "HClO",
     "color": "#E0F7FA",
@@ -2910,7 +2910,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "حمض الهيبوكلوروز",
     "name_en": "Hypochlorous Acid",
     "default_state": "liquid",
     "roles": [
@@ -2920,7 +2920,7 @@
   },
   {
     "id": "mat_naclo",
-    "displayNameAr": "",
+    "displayNameAr": "هيبوكلوريت الصوديوم (المبيّض)",
     "displayNameEn": "Sodium Hypochlorite (Bleach)",
     "formula": "NaClO",
     "color": "#FFF9C4",
@@ -2932,7 +2932,7 @@
     ],
     "requiresHeating": false,
     "supportsCatalyst": false,
-    "name_ar": "",
+    "name_ar": "هيبوكلوريت الصوديوم (المبيّض)",
     "name_en": "Sodium Hypochlorite",
     "default_state": "liquid",
     "roles": [
@@ -2951,7 +2951,7 @@
     "state": "aq",
     "default_state": "aq",
     "category": "Salt",
-    "hazardLevel": 2,
+    "hazardLevel": "medium",
     "reactionTags": [
       "redox"
     ],
@@ -2970,15 +2970,15 @@
   {
     "id": "mat_124",
     "formula": "ZnSO4",
-    "displayNameAr": "كبريتات الزنك",
+    "displayNameAr": "كبريتات الخارصين",
     "displayNameEn": "Zinc Sulfate",
-    "name_ar": "كبريتات الزنك",
+    "name_ar": "كبريتات الخارصين",
     "name_en": "Zinc Sulfate",
     "color": "",
     "state": "aq",
     "default_state": "aq",
     "category": "Salt",
-    "hazardLevel": 1,
+    "hazardLevel": "low",
     "reactionTags": [
       "redox"
     ],
@@ -2992,5 +2992,232 @@
     ],
     "stockConcentrationM": 0.1,
     "stockLabel": "0.1 M bench stock"
+  },
+  {
+    "id": "mat_citric_acid",
+    "displayNameAr": "حمض الستريك (حمض الليمون)",
+    "displayNameEn": "Citric Acid",
+    "formula": "C6H8O7",
+    "color": "",
+    "state": "aqueous",
+    "category": "Acid",
+    "hazardLevel": "low",
+    "reactionTags": [
+      "neutralization",
+      "gas_evolution"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "حمض الستريك (حمض الليمون)",
+    "name_en": "Citric Acid",
+    "default_state": "aqueous",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": [],
+    "stockConcentrationM": 1.0,
+    "stockLabel": "1.0 M bench stock"
+  },
+  {
+    "id": "mat_sodium_stearate",
+    "displayNameAr": "ستيارات الصوديوم (صابون)",
+    "displayNameEn": "Sodium Stearate (Soap)",
+    "formula": "C18H35O2Na",
+    "color": "#F4F1E4",
+    "state": "aqueous",
+    "category": "Organic",
+    "hazardLevel": "low",
+    "reactionTags": [
+      "precipitation"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "ستيارات الصوديوم (صابون)",
+    "name_en": "Sodium Stearate (Soap)",
+    "default_state": "aqueous",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": [],
+    "stockConcentrationM": 0.0326,
+    "stockLabel": "1 % w/v soap solution"
+  },
+  {
+    "id": "mat_milk",
+    "displayNameAr": "حليب",
+    "displayNameEn": "Milk",
+    "formula": "Milk",
+    "color": "#FBFAF2",
+    "state": "aqueous",
+    "category": "Organic",
+    "hazardLevel": "low",
+    "reactionTags": [
+      "precipitation"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "حليب",
+    "name_en": "Milk",
+    "default_state": "aqueous",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_o3",
+    "displayNameAr": "أوزون",
+    "displayNameEn": "Ozone",
+    "formula": "O3",
+    "color": "",
+    "state": "gas",
+    "category": "Gas",
+    "hazardLevel": "high",
+    "reactionTags": [
+      "decomposition"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "أوزون",
+    "name_en": "Ozone",
+    "default_state": "gas",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_c2h4",
+    "displayNameAr": "إيثيلين",
+    "displayNameEn": "Ethylene",
+    "formula": "C2H4",
+    "color": "",
+    "state": "gas",
+    "category": "Gas",
+    "hazardLevel": "high",
+    "reactionTags": [
+      "addition",
+      "organic"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "إيثيلين",
+    "name_en": "Ethylene",
+    "default_state": "gas",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_cuco3",
+    "displayNameAr": "كربونات النحاس الثنائي",
+    "displayNameEn": "Copper(II) Carbonate",
+    "formula": "CuCO3",
+    "color": "#6FB98F",
+    "state": "solid",
+    "category": "Salt",
+    "hazardLevel": "medium",
+    "reactionTags": [
+      "decomposition"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "كربونات النحاس الثنائي",
+    "name_en": "Copper(II) Carbonate",
+    "default_state": "solid",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_caf2",
+    "displayNameAr": "فلوريد الكالسيوم",
+    "displayNameEn": "Calcium Fluoride",
+    "formula": "CaF2",
+    "color": "#F5F5F5",
+    "state": "solid",
+    "category": "Salt",
+    "hazardLevel": "low",
+    "reactionTags": [
+      "precipitation"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "فلوريد الكالسيوم",
+    "name_en": "Calcium Fluoride",
+    "default_state": "solid",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_ethyl_acetate",
+    "displayNameAr": "أسيتات الإيثيل",
+    "displayNameEn": "Ethyl Acetate",
+    "formula": "CH3COOC2H5",
+    "color": "",
+    "state": "liquid",
+    "category": "Organic",
+    "hazardLevel": "medium",
+    "reactionTags": [
+      "organic"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "أسيتات الإيثيل",
+    "name_en": "Ethyl Acetate",
+    "default_state": "liquid",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_decane",
+    "displayNameAr": "ديكان",
+    "displayNameEn": "Decane",
+    "formula": "C10H22",
+    "color": "",
+    "state": "liquid",
+    "category": "Organic",
+    "hazardLevel": "medium",
+    "reactionTags": [
+      "combustion",
+      "organic"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "ديكان",
+    "name_en": "Decane",
+    "default_state": "liquid",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
+  },
+  {
+    "id": "mat_tristearin",
+    "displayNameAr": "ثلاثي الستيارين (دهن)",
+    "displayNameEn": "Tristearin (Fat)",
+    "formula": "C3H5(C18H35O2)3",
+    "color": "#F7EFC9",
+    "state": "liquid",
+    "category": "Organic",
+    "hazardLevel": "low",
+    "reactionTags": [
+      "organic"
+    ],
+    "requiresHeating": false,
+    "supportsCatalyst": true,
+    "name_ar": "ثلاثي الستيارين (دهن)",
+    "name_en": "Tristearin (Fat)",
+    "default_state": "liquid",
+    "roles": [
+      "reactant"
+    ],
+    "used_in_reactions": []
   }
 ]

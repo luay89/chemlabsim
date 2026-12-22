@@ -73,6 +73,14 @@ namespace ChemLabSimV3.Views.Layout
             return button;
         }
 
+        /// <summary>Arabic text in one font, so every line has the same height (see SymbolFontFallback.Font).</summary>
+        public static void SetArabic(TextMeshProUGUI label, string text)
+        {
+            var font = SymbolFontFallback.Font;
+            if (font != null && label.font != font) label.font = font;
+            ArabicText.Set(label, text);
+        }
+
         public static TextMeshProUGUI Text(RectTransform parent, string name, float size, Color colour)
         {
             var go = new GameObject(name, typeof(RectTransform));

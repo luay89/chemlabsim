@@ -1,7 +1,7 @@
 // ChemLabSim v3 — LabV3 screen layout (phone + desktop)
 // Keeps the 3D beaker in the middle of the screen:
 //   • left   : Lab Controls (scaled down if taller than the screen)
-//   • centre : free for the beaker
+//   • centre : free for the beaker; the material picker's category bar at the bottom
 //   • right  : one column of tabs, each a vertical scroll list — "Learn" (guided
 //              experiments), "Result" (result, identity, details, explanation, safety,
 //              quiz), "Progress" (objective, challenge, progress, notebook), "Assistant"
@@ -57,6 +57,7 @@ namespace ChemLabSimV3.Views.Layout
         private int activeTab;
         private LabAssistantView assistantView;
         private SimulationSpeedBar speedBar;
+        private MaterialPickerView materialPicker;
         private ReactionHeadline headline;
         private GameObject quizPanel, quizHintPanel;
         private Rect lastSafeArea;
@@ -100,6 +101,8 @@ namespace ChemLabSimV3.Views.Layout
 
             controlsPanel = FindPanel("LabInputPanel");
 
+            materialPicker = MaterialPickerView.Create(safeArea);   // first, so full-screen panels cover it
+
             var column = NewRect("InfoColumn", safeArea);
             column.anchorMin = new Vector2(1f, 0f);
             column.anchorMax = new Vector2(1f, 1f);
@@ -142,6 +145,7 @@ namespace ChemLabSimV3.Views.Layout
             // a full-screen panel, like the periodic table.
             var molecules = MoleculeLauncher.Create(scrolls[ResultTab].content, MoleculeView.Create(safeArea));
             molecules.transform.SetSiblingIndex(2);
+            ContentsPanelView.Create(scrolls[ResultTab].content).transform.SetSiblingIndex(0);   // the beaker, live
             assistantView = LabAssistantView.Create(scrolls[AssistantTab].content);
             assistantView.SetWidth(columnWidth);
             LabTestsView.Create(scrolls[TestsTab].content);
@@ -286,7 +290,7 @@ namespace ChemLabSimV3.Views.Layout
                     bar.sizeDelta = new Vector2(controlsPanel.rect.width, SpeedBarHeight);
             }
 
-            // Free space between the side columns: headline on top, toast above the hint.
+            // Free space between the side columns: headline on top, picker bar above the hint, toast above the bar.
             float leftEdge = controlsPanel != null ? controlsPanel.rect.width * controlsPanel.localScale.x + 2f * Margin : Margin;
             float rightEdge = safeArea.rect.width - columnWidth - 2f * Margin;
             float centreX = (leftEdge + rightEdge) * 0.5f - safeArea.rect.width * 0.5f;
@@ -299,12 +303,15 @@ namespace ChemLabSimV3.Views.Layout
                 rect.sizeDelta = new Vector2(freeWidth, rect.sizeDelta.y);
             }
 
+            float hintHeight = hint != null ? hint.sizeDelta.y : 0f;
+            if (materialPicker != null)
+                materialPicker.Place(centreX, hintHeight + 2f * Margin, freeWidth, safeArea.rect.height);
+
             var toast = FindPanel("AchievementToastPanel");
             if (toast != null)
             {
-                float hintHeight = hint != null ? hint.sizeDelta.y : 0f;
                 toast.anchorMin = toast.anchorMax = toast.pivot = new Vector2(0.5f, 0f);
-                toast.anchoredPosition = new Vector2(centreX, hintHeight + 2f * Margin);
+                toast.anchoredPosition = new Vector2(centreX, hintHeight + 3f * Margin + MaterialPickerView.BarHeight);
             }
         }
 
