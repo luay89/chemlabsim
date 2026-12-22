@@ -501,6 +501,7 @@ namespace ChemLabSimV3.DebugTools
             view.SetSearch("26");
             yield return new WaitForSeconds(0.6f);
             yield return Capture("periodic_b_iron");
+            Verify("periodic_iron_card", "eca~حديد;eca~فلز انتقالي;eca~1811 K | 1538 °C | 2800 °F;eco=3dz²;ecl=yes");
             Verify("periodic_iron", "ptn=1;ptd~Iron;ptd~55.845;ptd~1811 K;ptd~IN THIS LAB;ptd~Reactions in the lab");
 
             view.SetSearch("118");
@@ -511,6 +512,8 @@ namespace ChemLabSimV3.DebugTools
             view.SetSearch("2");
             yield return new WaitForSeconds(0.4f);
             Verify("periodic_he", "ptd~Helium;ptd~not at 1 atm;ptd~does not solidify");
+
+            yield return ElementCardTour(view);
 
             view.SetSearch("");
             view.SetCategory("halogen");
@@ -527,6 +530,37 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             yield return Capture("periodic_f_back_in_lab");
             Verify("periodic_use", "ra=Na;ptopen=no");
+        }
+
+        /// <summary>One element of each kind of sample, the lamp, and the lower half of the card.</summary>
+        private IEnumerator ElementCardTour(PeriodicTableView view)
+        {
+            foreach (int z in new[] { 80, 35, 17, 16, 79, 87 })
+            {
+                view.SetSearch(z.ToString());
+                yield return new WaitForSeconds(0.6f);
+                yield return Capture("element_card_" + view.Selected.symbol);
+            }
+            Verify("card_francium", "eca~لم تُحضّر منه عيّنة مرئية قط");
+
+            view.SetSearch("10");
+            yield return new WaitForSeconds(0.4f);
+            Click(GameObject.Find("DischargeLamp")?.GetComponent<Button>());
+            yield return new WaitForSeconds(1f);
+            yield return Capture("element_card_Ne_lamp");
+            Verify("card_neon", "eca~نيون;eca~غاز نبيل;ecg=yes;ecl=yes");
+
+            view.SetSearch("29");
+            yield return new WaitForSeconds(0.4f);
+            Click(GameObject.Find("NextOrbital")?.GetComponent<Button>());
+            Verify("card_copper", "eco=3dxz");
+            var scroll = view.Card.GetComponentInParent<ScrollRect>();
+            foreach (float at in new[] { 340f, 720f })
+            {
+                scroll.content.anchoredPosition = new Vector2(0f, at);
+                yield return new WaitForSeconds(0.5f);
+                yield return Capture("element_card_Cu_" + (int)at);
+            }
         }
 
         // ── Checks on what the UI actually shows ───────────────────────
@@ -565,6 +599,10 @@ namespace ChemLabSimV3.DebugTools
                 case "heat":   return FindObjectOfType<LabTestsView>(true)?.HeatingText;
                 case "ptn":    return FindObjectOfType<PeriodicTableView>(true)?.VisibleCount.ToString();
                 case "ptd":    return FindObjectOfType<PeriodicTableView>(true)?.DetailText;
+                case "eca":    return FindObjectOfType<PeriodicTableView>(true)?.Card.CardText;
+                case "eco":    return FindObjectOfType<PeriodicTableView>(true)?.Card.OrbitalShown;
+                case "ecl":    var lines = FindObjectOfType<PeriodicTableView>(true); return lines == null ? null : lines.Card.LineCount > 0 ? "yes" : "no";
+                case "ecg":    var lampCard = FindObjectOfType<PeriodicTableView>(true); return lampCard == null ? null : lampCard.Card.LampOn ? "yes" : "no";
                 case "ptopen": var pt = FindObjectOfType<PeriodicTableView>(true); return pt == null ? null : pt.IsOpen ? "yes" : "no";
                 case "ra":     return FindObjectsOfType<ReagentDropdownView>(true).FirstOrDefault(v => v.name.StartsWith("ReagentA"))?.GetSelectedValue();
                 case "volc":   return CardLine("VolumeTag", 2);

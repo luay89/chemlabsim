@@ -277,6 +277,21 @@ then fix whatever the summary reports. Until then every "not tested on a device"
 - **Emulator setup notes:** emulator 37.x and the API 34 image were installed by hand into Unity's embedded SDK (sdkmanager could not be used with a nearly full disk). The AVD is `chemlabsim_api34`, with a 2 GB ext4 `userdata-qemu.img` made with `mkfs.ext4`, because the emulator demanded 7.4 GB free otherwise. Run it with `-feature -Vulkan`: Vulkan on the host GPU crashed the emulator when Unity started.
 - **Not done yet:** physical phone test (kept as the final QA stage).
 
+## Arabic element card in the periodic table (2026-12-22, branch `claude/project-thread-xcmde4`)
+
+- **What:** the detail panel of `PeriodicTableView` now opens with an Arabic card (`ElementCardView`). The sourced English texts stay below it, unchanged.
+  - **Sample:** a turning glass cube with the element in its real state: lustrous nugget, dull solid, crystals, mercury, bromine with vapour, or gas (colourless gases show an empty-looking cube). At, Fr and Z >= 100 show an empty cube and the text says no visible sample was ever made. One ray-marched UI shader (`Shaders/ElementSample.shader`, kept in builds by `Resources/RuntimeShaders/ElementSample.mat`); no camera, light, layer or scene change.
+  - **Lamp:** H, He, Ne, Ar, Kr, Xe and Hg can be lit as a discharge lamp.
+  - **Orbitals:** a cloud of 2200 points sampled from |psi|^2 for the whole atom or any s, p, d or f orbital, with a scale bar in pm (`OrbitalModel`, `ElectronShells`). Sideways drags turn the picture; other drags scroll the card.
+  - **Spectrum:** visible lines of the neutral atom for 92 elements (`EmissionSpectrum`), over a continuous strip from 380 to 750 nm.
+  - **Facts in Arabic:** name, origin of the name, state, position with a miniature table, mass, density, melting and boiling points in K, °C and °F, electrons per shell. Estimated and predicted values say so.
+- **Data:** `Resources/Data/element_card.json`, from `tools/elements/build_element_card.py` (`element_card_ar.py` + the NIST snapshot `nist_strong_lines.json`, made by `extract_nist_lines.py`).
+- **Arabic text** uses `ArabicText` (commit f9374b04, shared with branch `claude/project-thread-pmxfoq`).
+- **Verified in Unity 2022.3.62f3 (2026-12-22, commit e540c91f):** EditMode 445/445, Linux build OK without shader warnings, tour 156/156 checks with 0 exceptions (isolated save), screenshots read at 1920×1080. Not tested: 2400×1080, the phone layout, Android.
+- **Arabic font:** `NotoSansArabic-Regular SDF`, the default TMP fallback, holds only some letter shapes and has a 2.1 em line height, so mixed lines doubled in height. Arabic labels set `SymbolFontFallback.Font` (DejaVu Sans) as their own font.
+- **Warning:** `ScreenshotTour` plays the real game, so it writes points and notebook entries into the player's own PlayerPrefs. Run the player with `XDG_CONFIG_HOME` set to an empty folder. This run did not, and changed the developer's saved progress (385 to 885 points).
+- **ScreenshotTour** has new steps (`element_card_*`) and checks (`eca`, `eco`, `ecl`, `ecg`).
+
 ## Data Status
 
 Primary JSON content:

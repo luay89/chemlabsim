@@ -6,6 +6,7 @@
 // "In this lab" links the element to the materials (substances) and reactions that already exist
 // in the lab's databases; nothing here can run a reaction by itself — "Use as reagent A" only
 // selects the material in Lab Controls.
+// The detail panel opens with an Arabic card (ElementCardView): 3D sample, orbitals, emission spectrum.
 // English UI; text comes from the data's English fields and can later be keyed by nameKey.
 
 using System.Collections.Generic;
@@ -43,6 +44,7 @@ namespace ChemLabSimV3.Views.Layout
         private RectTransform grid, detail, detailContent, chips;
         private TMP_InputField search;
         private TextMeshProUGUI detailText, countText;
+        private ElementCardView card;
         private readonly Dictionary<int, (RectTransform Rect, Image Bg, Outline Ring)> cells = new Dictionary<int, (RectTransform, Image, Outline)>();
         private readonly List<GameObject> placeholders = new List<GameObject>();
         private readonly List<GameObject> actionButtons = new List<GameObject>();
@@ -54,6 +56,7 @@ namespace ChemLabSimV3.Views.Layout
         public ElementRecord Selected { get; private set; }
         public int VisibleCount { get; private set; }
         public string DetailText => detailText != null && detail.gameObject.activeSelf ? detailText.text : string.Empty;
+        public ElementCardView Card => card;
         public bool IsOpen => gameObject.activeSelf;
 
         // ── Construction ───────────────────────────────────────────────
@@ -112,7 +115,7 @@ namespace ChemLabSimV3.Views.Layout
             float top = Pad * 3 + HeaderHeight + ChipsHeight;
             grid = Stretch("Grid", root, Vector2.zero, Vector2.one, new Vector2(Pad, Pad), new Vector2(-Pad, -top));
             detail = Stretch("ElementDetail", root, new Vector2(0.56f, 0), new Vector2(1, 1), new Vector2(0, Pad), new Vector2(-Pad, -top));
-            LabTheme.Round(detail.gameObject.AddComponent<Image>(), new Color(0.06f, 0.09f, 0.14f, 0.98f));
+            LabTheme.Round(detail.gameObject.AddComponent<Image>(), new Color(0.06f, 0.09f, 0.14f, 1f));
             BuildDetail(detail);
             detail.gameObject.SetActive(false);
         }
@@ -261,6 +264,7 @@ namespace ChemLabSimV3.Views.Layout
             detailContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
             scroll.content = detailContent;
+            card = ElementCardView.Create(detailContent);
             detailText = Label(detailContent, "DetailText", string.Empty, 14f, LabTheme.TextColor, FontStyles.Normal);
             detailText.enableWordWrapping = true;
             var close = MakeButton(parent, "CloseDetail", "×", LabTheme.ControlColor, 34f, () => detail.gameObject.SetActive(false));
@@ -293,6 +297,8 @@ namespace ChemLabSimV3.Views.Layout
                 }
             detail.gameObject.SetActive(true);
             detail.SetAsLastSibling();
+            card.Show(e, table, ElementCardData.Load(), CategoryColours);
+            detailContent.anchoredPosition = Vector2.zero;   // a new element starts at the top of its card
             Canvas.ForceUpdateCanvases();
         }
 
