@@ -12,6 +12,7 @@ using System.Linq;
 using UnityEngine;
 using ChemLabSimV3.Core;
 using ChemLabSimV3.Data;
+using ChemLabSimV3.Engine.Materials;
 using ChemLabSimV3.Events;
 using ChemLabSimV3.Services;
 using ChemLabSimV3.Views;
@@ -55,6 +56,7 @@ namespace ChemLabSimV3.Controllers
 
         // Built at runtime as a copy of the catalyst row (no scene change needed).
         private CatalystToggleView currentToggle;
+        private ElectricCurrentView currentField;
 
         // Amount rows under reagents A–D (built at runtime) and what the student typed.
         private readonly ReagentAmountView[] amountViews = new ReagentAmountView[4];
@@ -82,7 +84,11 @@ namespace ChemLabSimV3.Controllers
         private LabInputViewModel inputState;
         private List<string> availableReagents = new List<string>();
         private Dictionary<string, ChemicalMaterial> materialLookup = new Dictionary<string, ChemicalMaterial>();
-        private int currentLanguageIndex;
+        // Bottles chosen in the material picker (a household product, a dilution): formula → choice and
+        // the material record with that bottle's data. A reagent without an entry is the lab's own bottle.
+        private readonly Dictionary<string, BottleChoice> bottles = new Dictionary<string, BottleChoice>();
+        private readonly Dictionary<string, ChemicalMaterial> bottledMaterials = new Dictionary<string, ChemicalMaterial>();
+        private bool keepBottles;   // true while the reagent lists are set by code, not by the student
 
         // -- Read-only -----------------------------------------
         public LabInputViewModel CurrentInput => inputState;
@@ -119,17 +125,13 @@ namespace ChemLabSimV3.Controllers
                                  "dropdowns will fall back to materials.json formulas.");
             }
 
-            var langService = ServiceLocator.Get<LanguageService>();
-            currentLanguageIndex = langService != null ? (int)langService.CurrentLanguage : 0;
-
             currentToggle = CreateElectricCurrentToggle();
+            if (currentToggle != null) currentField = ElectricCurrentView.Attach(currentToggle);
             CreateAmountRows();
             PopulateReagentOptions();
             SetDefaults();
             BindViews();
             ConfigureAllAmounts();
-
-            EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
 
             // Emit an initial idle preview so the vessel view renders the
             // default Reagent A's physical state immediately after the scene loads.
@@ -145,7 +147,6 @@ namespace ChemLabSimV3.Controllers
         protected override void OnTeardown()
         {
             UnbindViews();
-            EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         // -- Material Lookup -----------------------------------
@@ -245,7 +246,7 @@ namespace ChemLabSimV3.Controllers
         {
             if (materialLookup.TryGetValue(formula, out var mat))
             {
-                string name = mat.GetDisplayName(0); // English only
+                string name = mat.GetDisplayName(0);   // English; UiLocalizer shows the Arabic name
                 if (!string.IsNullOrEmpty(name) && name != formula)
                     return $"{formula}  -  {name}";   // formula first: the list sorts by formula (NaOH under N)
             }
@@ -288,46 +289,19 @@ namespace ChemLabSimV3.Controllers
             // Build parallel label list
             var labels = availableReagents.Select(f => GetDisplayLabel(f)).ToList();
 
+            // The search box also finds the Arabic names.
+            var arabicNames = availableReagents
+                .Select(f => materialLookup.TryGetValue(f, out var mat) ? mat.GetDisplayName(1) : string.Empty).ToList();
+
             // Populate dropdowns with labels + formulas
-            if (reagentADropdown != null) reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false);
-            if (reagentBDropdown != null) reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
-            if (reagentCDropdown != null) reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
-            if (reagentDDropdown != null) reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true);
+            if (reagentADropdown != null) reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false, arabicNames);
+            if (reagentBDropdown != null) reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
+            if (reagentCDropdown != null) reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
+            if (reagentDDropdown != null) reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true, arabicNames);
 
             // Medium always has 3 fixed options
             if (mediumDropdown != null)
                 mediumDropdown.SetOptions(new List<string> { "Neutral", "Acidic", "Basic" });
-        }
-
-        // -- Language Change Handler ---------------------------
-
-        private void OnLanguageChanged(LanguageChangedEvent evt)
-        {
-            currentLanguageIndex = evt.LanguageIndex;
-            RefreshDropdownLabels();
-        }
-
-        private void RefreshDropdownLabels()
-        {
-            if (availableReagents.Count == 0) return;
-
-            // Capture current selections
-            string selA = reagentADropdown != null ? reagentADropdown.GetSelectedValue() : string.Empty;
-            string selB = reagentBDropdown != null ? reagentBDropdown.GetSelectedValue() : string.Empty;
-            string selC = reagentCDropdown != null ? reagentCDropdown.GetSelectedValue() : string.Empty;
-            string selD = reagentDDropdown != null ? reagentDDropdown.GetSelectedValue() : string.Empty;
-
-            // Re-sort by new language
-            availableReagents.Sort((a, b) =>
-                string.Compare(GetDisplayLabel(a), GetDisplayLabel(b), StringComparison.CurrentCultureIgnoreCase));
-
-            var labels = availableReagents.Select(f => GetDisplayLabel(f)).ToList();
-
-            // Re-populate and restore selections
-            if (reagentADropdown != null) { reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false); reagentADropdown.SelectFormula(selA); }
-            if (reagentBDropdown != null) { reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true); reagentBDropdown.SelectFormula(selB); }
-            if (reagentCDropdown != null) { reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentCDropdown.SelectFormula(selC); }
-            if (reagentDDropdown != null) { reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentDDropdown.SelectFormula(selD); }
         }
 
         private void SetDefaults()
@@ -342,7 +316,8 @@ namespace ChemLabSimV3.Controllers
                 Temperature = 25f,
                 Stirring = 0.5f,
                 Grinding = 0f,
-                HasCatalyst = false
+                HasCatalyst = false,
+                CurrentAmps = (float)Engine.Chemistry.ElectrolysisModel.DefaultAmps
             };
 
             // Push defaults to views
@@ -351,6 +326,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.SetValue(inputState.Grinding);
             if (catalystToggle != null) catalystToggle.SetValue(inputState.HasCatalyst);
             if (currentToggle != null) currentToggle.SetValue(inputState.HasElectricCurrent);
+            if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
         }
 
         // -- View Binding --------------------------------------
@@ -367,6 +343,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged += OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged += OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged += OnCurrentChanged;
+            if (currentField != null) currentField.OnValueChanged += OnAmpsChanged;
             if (mixButton != null) mixButton.OnMixClicked += OnMix;
         }
 
@@ -382,6 +359,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged -= OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged -= OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged -= OnCurrentChanged;
+            if (currentField != null) currentField.OnValueChanged -= OnAmpsChanged;
             if (mixButton != null) mixButton.OnMixClicked -= OnMix;
         }
 
@@ -390,13 +368,67 @@ namespace ChemLabSimV3.Controllers
         private void OnReagentAChanged(string value)
         {
             inputState.ReagentA = value;
+            UseLabBottle(0, value);
             ConfigureAmount(0, value);
             NotifyInputChanged();
             PublishMaterialPreview();
         }
-        private void OnReagentBChanged(string value) { inputState.ReagentB = value; ConfigureAmount(1, value); NotifyInputChanged(); }
-        private void OnReagentCChanged(string value) { inputState.ReagentC = value; ConfigureAmount(2, value); NotifyInputChanged(); }
-        private void OnReagentDChanged(string value) { inputState.ReagentD = value; ConfigureAmount(3, value); NotifyInputChanged(); }
+        private void OnReagentBChanged(string value) { inputState.ReagentB = value; UseLabBottle(1, value); ConfigureAmount(1, value); NotifyInputChanged(); }
+        private void OnReagentCChanged(string value) { inputState.ReagentC = value; UseLabBottle(2, value); ConfigureAmount(2, value); NotifyInputChanged(); }
+        private void OnReagentDChanged(string value) { inputState.ReagentD = value; UseLabBottle(3, value); ConfigureAmount(3, value); NotifyInputChanged(); }
+
+        // -- Bottles (material picker) --------------------------
+
+        /// <summary>Puts a bottle in reagent slot 0–3 (A–D) and starts a new experiment with it.</summary>
+        public bool SelectBottle(int slot, BottleChoice bottle)
+        {
+            var rows = new[] { reagentADropdown, reagentBDropdown, reagentCDropdown, reagentDDropdown };
+            if (bottle == null || slot < 0 || slot >= rows.Length || rows[slot] == null
+                || !availableReagents.Contains(bottle.Formula) || !materialLookup.TryGetValue(bottle.Formula, out var lab))
+                return false;
+
+            bottles[bottle.Formula] = bottle;
+            bottledMaterials[bottle.Formula] = bottle.AsMaterial(lab);
+
+            keepBottles = true;
+            rows[slot].SelectFormula(bottle.Formula);
+            keepBottles = false;
+
+            // The list only reports a change of formula; the same formula from another bottle is new too.
+            ConfigureAmount(slot, bottle.Formula);
+            NotifyInputChanged();
+            PublishMaterialPreview();
+            return true;
+        }
+
+        /// <summary>Empties reagent slot B, C or D (reagent A is always filled).</summary>
+        public void ClearReagent(int slot)
+        {
+            var rows = new[] { reagentADropdown, reagentBDropdown, reagentCDropdown, reagentDDropdown };
+            if (slot > 0 && slot < rows.Length && rows[slot] != null) rows[slot].SelectNone();
+        }
+
+        /// <summary>The bottle chosen in the picker for a reagent, or null for the lab's own bottle.</summary>
+        public BottleChoice BottleOf(string formula)
+            => !string.IsNullOrEmpty(formula) && bottles.TryGetValue(formula.Trim(), out var bottle) ? bottle : null;
+
+        /// <summary>The lab's own record of a reagent, whatever bottle is chosen for it.</summary>
+        public bool TryGetLabMaterial(string formula, out ChemicalMaterial material)
+        {
+            material = null;
+            return !string.IsNullOrEmpty(formula) && materialLookup.TryGetValue(formula.Trim(), out material) && material != null;
+        }
+
+        /// <summary>A reagent picked in the list comes from the lab's bottle, unless another slot uses the chosen one.</summary>
+        private void UseLabBottle(int slot, string formula)
+        {
+            if (keepBottles || string.IsNullOrEmpty(formula)) return;
+            var formulas = new[] { inputState.ReagentA, inputState.ReagentB, inputState.ReagentC, inputState.ReagentD };
+            for (int i = 0; i < formulas.Length; i++)
+                if (i != slot && formulas[i] == formula) return;
+            bottles.Remove(formula);
+            bottledMaterials.Remove(formula);
+        }
 
         // -- Amounts (Stage 5) ----------------------------------
 
@@ -429,7 +461,7 @@ namespace ChemLabSimV3.Controllers
         private void ConfigureAmount(int slot, string formula)
         {
             var view = amountViews[slot];
-            if (string.IsNullOrWhiteSpace(formula) || !materialLookup.TryGetValue(formula.Trim(), out var mat) || mat == null)
+            if (string.IsNullOrWhiteSpace(formula) || !TryGetMaterial(formula, out var mat))
             {
                 amountValues[slot] = double.NaN;
                 amountUnits[slot] = string.Empty;
@@ -473,7 +505,7 @@ namespace ChemLabSimV3.Controllers
             {
                 if (string.IsNullOrWhiteSpace(formulas[i])) continue;
                 string f = formulas[i].Trim();
-                materialLookup.TryGetValue(f, out var mat);
+                TryGetMaterial(f, out var mat);
                 list.Add(AmountInputFor(f, mat, amountValues[i], amountUnits[i]));
             }
             return list;
@@ -498,7 +530,25 @@ namespace ChemLabSimV3.Controllers
         private void OnStirringChanged(float val)     { inputState.Stirring = val; NotifyInputChanged(); PublishEnvironment(); }
         private void OnGrindingChanged(float val)     { inputState.Grinding = val; NotifyInputChanged(); }
         private void OnCatalystChanged(bool val)      { inputState.HasCatalyst = val; NotifyInputChanged(); }
-        private void OnCurrentChanged(bool val)       { inputState.HasElectricCurrent = val; NotifyInputChanged(); }
+        private void OnCurrentChanged(bool val)
+        {
+            inputState.HasElectricCurrent = val;
+            if (val && inputState.CurrentAmps <= 0f)   // on with 0 A would be off
+            {
+                inputState.CurrentAmps = (float)Engine.Chemistry.ElectrolysisModel.DefaultAmps;
+                if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
+            }
+            NotifyInputChanged();
+        }
+
+        /// <summary>Typing a current switches the supply on; 0 A switches it off.</summary>
+        private void OnAmpsChanged(float amps)
+        {
+            inputState.CurrentAmps = amps;
+            inputState.HasElectricCurrent = amps > 0f;
+            if (currentToggle != null) currentToggle.SetValue(inputState.HasElectricCurrent);
+            NotifyInputChanged();
+        }
 
         /// <summary>"Electric current (DC)" switch: a copy of the catalyst row placed right below it.</summary>
         private CatalystToggleView CreateElectricCurrentToggle()
@@ -547,19 +597,24 @@ namespace ChemLabSimV3.Controllers
         {
             state = "solid";
             colorHex = string.Empty;
-            if (string.IsNullOrEmpty(formula) || !materialLookup.TryGetValue(formula, out var mat) || mat == null)
+            if (!TryGetMaterial(formula, out var mat))
                 return false;
             state = mat.GetState();
             colorHex = mat.color ?? string.Empty;
             return true;
         }
 
-        /// <summary>The material record of a reagent (read-only use).</summary>
+        /// <summary>The material record of a reagent, with the data of the bottle chosen for it (read-only use).</summary>
         public bool TryGetMaterial(string formula, out ChemicalMaterial material)
         {
             material = null;
-            return !string.IsNullOrEmpty(formula) && materialLookup.TryGetValue(formula.Trim(), out material) && material != null;
+            if (string.IsNullOrEmpty(formula)) return false;
+            string f = formula.Trim();
+            return (bottledMaterials.TryGetValue(f, out material) || materialLookup.TryGetValue(f, out material)) && material != null;
         }
+
+        /// <summary>The selected reagents with their amounts, as the Mix button would send them.</summary>
+        public List<ReagentAmountInput> CurrentAmounts() => BuildAmounts();
 
         /// <summary>Amount typed for reagent slot 0–3 (A–D).</summary>
         public bool TryGetAmount(int slot, out double value, out string unit)
@@ -573,8 +628,7 @@ namespace ChemLabSimV3.Controllers
         public bool TryGetStockConcentration(string formula, out double molar)
         {
             molar = double.NaN;
-            if (string.IsNullOrEmpty(formula) || !materialLookup.TryGetValue(formula, out var mat) || mat == null
-                || mat.stockConcentrationM <= 0f)
+            if (!TryGetMaterial(formula, out var mat) || mat.stockConcentrationM <= 0f)
                 return false;
             molar = mat.stockConcentrationM;
             return true;
@@ -587,8 +641,7 @@ namespace ChemLabSimV3.Controllers
             string state = "solid";
             string colorHex = string.Empty;
 
-            if (!string.IsNullOrEmpty(formula)
-                && materialLookup.TryGetValue(formula, out var mat) && mat != null)
+            if (TryGetMaterial(formula, out var mat))
             {
                 state = mat.GetState();
                 colorHex = mat.color ?? string.Empty;

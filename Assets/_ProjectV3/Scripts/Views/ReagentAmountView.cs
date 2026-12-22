@@ -6,6 +6,7 @@
 
 using System;
 using System.Globalization;
+using ChemLabSimV3.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -49,7 +50,7 @@ namespace ChemLabSimV3.Views
 
         private void Build(Transform parent, TMP_FontAsset font)
         {
-            field = CreateField(parent, font);
+            field = NumberField.Create(parent, "Amount", 78f, font, 15f);
             field.onEndEdit.AddListener(_ => ReadField());
 
             var button = CreateBox(parent, "Unit", 52f, new Color(0.16f, 0.22f, 0.32f));
@@ -94,35 +95,11 @@ namespace ChemLabSimV3.Views
 
         private void ReadField()
         {
-            string text = (field.text ?? string.Empty).Trim().Replace(',', '.');
-            Value = double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : double.NaN;
+            Value = NumberText.TryParse(field.text, out double v) ? v : double.NaN;
             OnAmountChanged?.Invoke(Value, Unit);
         }
 
         // ── Building blocks ────────────────────────────────────────────
-
-        private static TMP_InputField CreateField(Transform parent, TMP_FontAsset font)
-        {
-            var box = CreateBox(parent, "Amount", 70f, new Color(0.04f, 0.06f, 0.10f));
-            box.gameObject.SetActive(false);   // configure before TMP_InputField.OnEnable runs
-            var area = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
-            var ar = (RectTransform)area.transform;
-            ar.SetParent(box, false);
-            ar.anchorMin = Vector2.zero;
-            ar.anchorMax = Vector2.one;
-            ar.offsetMin = new Vector2(6f, 0f);
-            ar.offsetMax = new Vector2(-6f, 0f);
-            var text = CreateText(ar, font, 13f, TextAlignmentOptions.MidlineRight, Color.white);
-            var field = box.gameObject.AddComponent<TMP_InputField>();
-            field.textViewport = ar;
-            field.textComponent = text;
-            field.contentType = TMP_InputField.ContentType.DecimalNumber;
-            field.lineType = TMP_InputField.LineType.SingleLine;
-            field.characterLimit = 8;
-            field.targetGraphic = box.GetComponent<Image>();
-            box.gameObject.SetActive(true);
-            return field;
-        }
 
         private static RectTransform CreateBox(Transform parent, string name, float width, Color colour)
         {

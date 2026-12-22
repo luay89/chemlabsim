@@ -11,6 +11,9 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using ChemLabSimV3.Controllers;
+using ChemLabSimV3.Core;
+using ChemLabSimV3.Services;
 using ChemLabSimV3.Views;
 using ChemLabSimV3.Views.Bench3D;
 using ChemLabSimV3.Views.Layout;
@@ -32,6 +35,8 @@ namespace ChemLabSimV3.DebugTools
         //                  phv=text    pH card value is exactly text      phc~text  pH caption contains text
         //                  tc~text     temperature caption contains text   tv=text  temperature value
         //                  labelA~text / labelB~text  reagent label caption contains text)
+        //                  prec~text / precc~text  precipitate card: amount / caption
+        //                  boil=text   liquid in the beaker and whether it boils
         //                  vol=text    volume tag next to the beaker
         //      | ready checks (optional, same syntax, read before Mix is pressed)
         //        Each check logs "[TourCheck] PASS|FAIL step: check"; the totals are logged at the end.
@@ -49,6 +54,7 @@ namespace ChemLabSimV3.DebugTools
                 // ΔH° = −467.0 kJ/mol; ξ = 5 mmol in 10 mL → 0.005 × 467 000 / (10 × 4.184) = 55.8 K.
                 "panel~ΔH° = −467 kJ per mol of reaction;panel~2.335 kJ given out;tc~calculated from ΔH° and your amounts;tv=80.8 °C;beaker=80.8 held",
             "silver_chloride|AgNO3|NaCl|Neutral|25|0.6|0.5|0|0|25|25|" +
+                "prec~0.36 g;prec~AgCl;" +
                 "panel~Exact proportions;panel~= 0.358 g;phv=--;phc~AgNO3 is not a strong acid or base;labelA~0.1 M bench stock;vol=50 mL;" +
                 // ΔH° = −65.72 kJ/mol; 2.5 mmol in 50 mL → +0.79 K.
                 "panel~ΔH° = −65.72 kJ per mol of reaction;panel~Sources: CODATA Key Values 1989;tc~calculated from ΔH° and your amounts;tv=25.8 °C",
@@ -56,6 +62,12 @@ namespace ChemLabSimV3.DebugTools
             "cold_pack|NH4NO3|H2O|Neutral|25|0.5|0.6|0|0|||tc~calculated from ΔH° and your amounts;panel~endothermic: takes in heat;beaker=9.8 held",
             "copper_hydroxide|CuSO4|NaOH|Basic|25|0.6|0.5|0",
             "lead_iodide|KI|Pb(NO3)2|Neutral|25|0.6|0.5|0",
+            // Lead chloride is slightly soluble: Ksp keeps part of it in solution (common ion: exact amounts, 50 mL).
+            "lead_chloride|Pb(NO3)2|NaCl|Neutral|25|0.6|0.5|0|0|25|25|precc~stays dissolved (from Ksp)",
+            // Same hot plate setting, different liquids: methanol (64.7 °C) boils, water does not.
+            "methanol_75C|CH3OH|H2O|Neutral|75|0.2|0|0|0|40|5|vol=45 mL|boil=CH3OH boiling",
+            "water_70C|H2O|NaCl|Neutral|70|0.2|0|0|0|40|||boil=H2O not boiling",
+            "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling;tv=100.0 °C",
             "zinc_acid|Zn|HCl|Acidic|25|0.6|0.6|0",
             "vinegar_soda|CH3COOH|NaHCO3|Acidic|25|0.6|0.5|0",
             "iron_copper|Fe|CuSO4|Neutral|25|0.6|0.6|0",
@@ -101,6 +113,8 @@ namespace ChemLabSimV3.DebugTools
         {
             Directory.CreateDirectory(outDir);
             yield return new WaitForSeconds(2.5f);
+            SetArabic(false);   // the checks below read the English texts
+            yield return new WaitForSeconds(0.5f);
             yield return Capture("idle");
 
             foreach (var step in Steps)
@@ -123,10 +137,14 @@ namespace ChemLabSimV3.DebugTools
                 }
                 yield return new WaitForSeconds(1f);
                 yield return Capture(p[0] + "_a_ready");
-                if (p.Length > 12) Verify(p[0] + "_ready", p[12]);
+                if (p.Length > 12)
+                {
+                    if (p[12].Contains("tv=")) yield return ThermometerSteady();
+                    Verify(p[0] + "_ready", p[12]);
+                }
 
                 Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
-                yield return new WaitForSeconds(1.2f);
+                yield return new WaitForSeconds(1.9f);   // the stream is landing and the colour spreads
                 yield return Capture(p[0] + "_b_early");
                 yield return new WaitForSeconds(4f);
                 yield return Capture(p[0] + "_c_late");
@@ -147,6 +165,7 @@ namespace ChemLabSimV3.DebugTools
             yield return PeriodicTableTour();
             yield return LearnTour();
             yield return PredictTour();
+            yield return MaterialPickerTour();
 
             Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.6f);
@@ -161,6 +180,10 @@ namespace ChemLabSimV3.DebugTools
             Click(GameObject.Find("ProgressTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.8f);
             yield return Capture("progress_tab");
+
+            yield return ScreenTour();
+            yield return TypedNumbersTour();
+            yield return ArabicTour();
 
             Debug.Log($"[TourCheck] TOTAL passed={checksPassed} failed={checksFailed}");
             Debug.Log($"[ScreenshotTour] Done — {shot} screenshots in {outDir}");
@@ -219,6 +242,145 @@ namespace ChemLabSimV3.DebugTools
             if (view != null && !string.IsNullOrEmpty(value) && double.TryParse(value, System.Globalization.NumberStyles.Float,
                                                 System.Globalization.CultureInfo.InvariantCulture, out double v))
                 view.SetValue(v);
+        }
+
+        private static void SetArabic(bool arabic) => ServiceLocator.Get<LanguageService>()?.SetArabic(arabic);
+
+        private static void Type(string fieldName, string text)
+        {
+            var field = GameObject.Find(fieldName)?.GetComponent<TMP_InputField>();
+            if (field == null) return;
+            field.text = text;
+            field.onEndEdit.Invoke(field.text);
+        }
+
+        // The panels open, close and clear the whole screen for the bench.
+        private IEnumerator ScreenTour()
+        {
+            var screen = FindObjectOfType<LabScreenLayout>();
+            screen.SetOpen(true, false);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("screen_controls");
+            Verify("screen_controls", "drawers=controls");
+            screen.SetOpen(false, true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("screen_results");
+            Verify("screen_results", "drawers=results");
+            Click(GameObject.Find("FullViewHandle")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("screen_full_view");
+            Verify("screen_full_view", "drawers=none");
+            Click(GameObject.Find("FullViewHandle")?.GetComponent<Button>());
+            screen.SetOpen(true, false);
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        // Temperature and electrolysis current typed as numbers, also with Arabic digits.
+        private IEnumerator TypedNumbersTour()
+        {
+            ResetConditions();
+            Select("ReagentA", "H2O");
+            Select("ReagentB", null);
+            Type("TemperatureField", "87.5");
+            yield return new WaitForSeconds(0.3f);
+            Verify("typed_temperature", "input=87.5 °C, 0 A");
+            Type("TemperatureField", "٣٠");
+            Type("CurrentField", "٢٫٥");
+            yield return new WaitForSeconds(0.3f);
+            Verify("typed_current", "input=30 °C, 2.5 A");
+            var controls = GameObject.Find("ControlsDrawer")?.GetComponent<ScrollRect>();
+            if (controls != null) controls.verticalNormalizedPosition = 0f;   // the current is the last row
+            yield return new WaitForSeconds(0.3f);
+            yield return Capture("typed_numbers");
+            if (controls != null) controls.verticalNormalizedPosition = 1f;
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(9f);
+            yield return Capture("typed_electrolysis");
+            Verify("typed_electrolysis", "elec~2.5 A;elec~H<sub>2</sub>;elec~O<sub>2</sub>");
+        }
+
+        // The same lab in Arabic; every text that has no translation is logged.
+        private IEnumerator ArabicTour()
+        {
+            SetArabic(true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("ar_electrolysis");
+            var screen = FindObjectOfType<LabScreenLayout>();
+            screen.SetOpen(true, false);
+            ResetConditions();
+            Select("ReagentA", "AgNO3");
+            Select("ReagentB", "NaCl");
+            yield return new WaitForSeconds(1f);
+            yield return Capture("ar_controls");
+            Verify("ar_controls", "arabic=yes");
+
+            Click(GameObject.Find("PredictButton")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("ar_predict");
+            Click(GameObject.Find("PredictClose")?.GetComponent<Button>());
+
+            foreach (var pair in new[] { "AgNO3|NaCl", "Zn|HCl", "Mg|O2", "NH4NO3|H2O", "HCl|NaOH" })
+            {
+                var p = pair.Split('|');
+                Select("ReagentA", p[0]);
+                Select("ReagentB", p[1]);
+                yield return new WaitForSeconds(0.3f);
+                Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                yield return new WaitForSeconds(7f);
+                yield return Capture("ar_bench_" + p[0]);
+                foreach (string tab in new[] { "Result", "Assistant", "Progress" })
+                {
+                    Click(GameObject.Find(tab + "Tab")?.GetComponent<Button>());
+                    yield return new WaitForSeconds(0.6f);
+                    yield return CaptureScrolled("ar_" + tab.ToLowerInvariant() + "_" + p[0]);
+                }
+            }
+            Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.4f);
+            foreach (string chip in new[] { "WhyThisResultChip", "WhatToChangeChip", "SafetyChip", "TryNextChip" })
+            {
+                Click(GameObject.Find(chip)?.GetComponent<Button>());
+                yield return new WaitForSeconds(0.8f);
+                yield return Capture("ar_assistant_" + chip.Replace("Chip", string.Empty));
+            }
+            yield return CaptureScrolled("ar_assistant");
+            Click(GameObject.Find("LearnTab")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return CaptureScrolled("ar_learn");
+            Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
+            Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
+            Click(GameObject.Find("Add5")?.GetComponent<Button>());
+            yield return new WaitForSeconds(1f);
+            yield return CaptureScrolled("ar_tests");
+            Click(GameObject.Find("PeriodicTableButton")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("ar_periodic_table");
+            FindObjectOfType<PeriodicTableView>(true)?.Close();
+
+            var missing = UiLocalizer.Instance != null ? UiLocalizer.Instance.Missing.OrderBy(t => t).ToList() : new System.Collections.Generic.List<string>();
+            foreach (string text in missing) Debug.Log("[TourMissing] " + text.Replace("\n", "\\n"));
+            Debug.Log($"[TourMissing] TOTAL {missing.Count}");
+
+            SetArabic(false);
+            yield return new WaitForSeconds(0.6f);
+            Verify("english_again", "arabic=no");
+        }
+
+        /// <summary>One screenshot per page of the open column (at most four).</summary>
+        private IEnumerator CaptureScrolled(string name)
+        {
+            var scroll = FindObjectsOfType<ScrollRect>().FirstOrDefault(s => s.name.EndsWith("Scroll") && s.isActiveAndEnabled);
+            if (scroll == null) { yield return Capture(name); yield break; }
+            Canvas.ForceUpdateCanvases();
+            float page = scroll.viewport.rect.height, length = scroll.content.rect.height;
+            int pages = Mathf.Clamp(Mathf.CeilToInt(length / Mathf.Max(1f, page)), 1, 4);
+            for (int i = 0; i < pages; i++)
+            {
+                scroll.verticalNormalizedPosition = pages == 1 ? 1f : 1f - i / (pages - 1f);
+                yield return new WaitForSeconds(0.3f);
+                yield return Capture(pages == 1 ? name : name + "_" + (i + 1));
+            }
+            scroll.verticalNormalizedPosition = 1f;
         }
 
         // ── Stage 6: titration and flame test, driven through the Tests tab ──
@@ -489,6 +651,43 @@ namespace ChemLabSimV3.DebugTools
             SetCurrent(false);
         }
 
+        // Category bar, household products, dilution and the live contents panel.
+        private IEnumerator MaterialPickerTour()
+        {
+            ResetConditions();
+            Click(GameObject.Find("ResultTab")?.GetComponent<Button>());
+            Click(GameObject.Find("Shelf_Household")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_a_household");
+            Verify("picker_household", "cards=17");
+
+            Click(GameObject.Find("Card_vinegar")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            Verify("picker_vinegar", "ra=CH3COOH;pick~0.833 M;cont~0.833 M;phv=2.42");
+            Click(GameObject.Find("Card_baking_soda")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_b_vinegar_soda");
+
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(8f);
+            yield return Capture("picker_c_fizz");
+            // 25 mL of 0.833 M = 20.8 mmol acid; 2 g NaHCO3 = 23.8 mmol, so 2.98 mmol of it is left.
+            Verify("contents_fizz", "cont~NaHCO3 2.98;cont~CO2 20.8;ionic~CH<sub>3</sub>COOH;why~CO₂");
+
+            Click(GameObject.Find("Shelf_Indicators")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_d_indicators");
+            Verify("picker_indicators", "cards=3");
+            Click(GameObject.Find("Shelf_Acids")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.4f);
+            Click(GameObject.Find("Dilution_100")?.GetComponent<Button>());
+            Click(GameObject.Find("Card_HCl")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_e_dilute_acid");
+            Verify("picker_dilute_acid", "ra=HCl;pick~0.01 M;phv=2.00");
+            Click(GameObject.Find("ClosePicker")?.GetComponent<Button>());
+        }
+
         private IEnumerator PeriodicTableTour()
         {
             Click(GameObject.Find("PeriodicTableButton")?.GetComponent<Button>());
@@ -606,11 +805,27 @@ namespace ChemLabSimV3.DebugTools
                 case "ptopen": var pt = FindObjectOfType<PeriodicTableView>(true); return pt == null ? null : pt.IsOpen ? "yes" : "no";
                 case "ra":     return FindObjectsOfType<ReagentDropdownView>(true).FirstOrDefault(v => v.name.StartsWith("ReagentA"))?.GetSelectedValue();
                 case "volc":   return CardLine("VolumeTag", 2);
+                case "prec":   return CardLine("PrecipitateTag", 1);
+                case "precc":  return CardLine("PrecipitateTag", 2);
+                case "boil":   return FindObjectOfType<LabBench3D>()?.BoilingText;
                 case "learn":  return FindObjectOfType<LearnView>(true)?.StepText;
+                case "cont":   return FindObjectOfType<ContentsPanelView>(true)?.ContentsText;
+                case "why":    return FindObjectOfType<ContentsPanelView>(true)?.WhyText;
+                case "ionic":  return FindObjectOfType<ContentsPanelView>(true)?.IonicText;
+                case "pick":   return FindObjectOfType<MaterialPickerView>(true)?.InfoText;
+                case "cards":  return FindObjectOfType<MaterialPickerView>(true)?.CardCount.ToString();
                 case "learnlist": return FindObjectOfType<LearnView>(true)?.ListText;
                 case "predict": return FindObjectOfType<PredictView>(true)?.CardText;
                 case "beaker": var bench = FindObjectOfType<LabBench3D>(); return bench == null ? null
                     : bench.BeakerTemperatureC.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + (bench.HeatFromAmounts ? " held" : "");
+                case "elec":   return FindObjectOfType<LabBench3D>()?.ElectrolysisText;
+                case "input":  var typed = FindObjectOfType<LabInputController>(); return typed == null ? null
+                    : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##} °C, {1:0.###} A", typed.CurrentInput.Temperature,
+                                    typed.CurrentInput.HasElectricCurrent ? typed.CurrentInput.CurrentAmps : 0f);
+                case "drawers": var layout = FindObjectOfType<LabScreenLayout>(); return layout == null ? null
+                    : layout.ControlsOpen ? layout.ResultsOpen ? "both" : "controls" : layout.ResultsOpen ? "results" : "none";
+                case "arabic": var handle = GameObject.Find("FullViewHandle")?.GetComponentInChildren<TMP_Text>(); return handle == null ? null
+                    : handle.isRightToLeftText ? "yes" : "no";
                 default:       return null;
             }
         }

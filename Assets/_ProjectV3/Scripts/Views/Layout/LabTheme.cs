@@ -85,7 +85,7 @@ namespace ChemLabSimV3.Views.Layout
                 if (text.gameObject.name == "PanelTitle")
                 {
                     text.color = TitleColor;
-                    text.fontSize = 13;
+                    text.fontSize = 14;
                     text.characterSpacing = 4;
                 }
             }

@@ -22,7 +22,7 @@ namespace ChemLabSimV3.Views.Layout
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
-            var t = Text((RectTransform)go.transform, "PanelTitle", 13f, LabTheme.TitleColor);
+            var t = Text((RectTransform)go.transform, "PanelTitle", 14f, LabTheme.TitleColor);
             t.text = title;
             t.fontStyle = FontStyles.Bold;
             t.characterSpacing = 4;
@@ -34,7 +34,7 @@ namespace ChemLabSimV3.Views.Layout
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
-            go.AddComponent<LayoutElement>().preferredHeight = 34f;
+            go.AddComponent<LayoutElement>().preferredHeight = 42f;
             var layout = go.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 6f;
             layout.childControlWidth = layout.childControlHeight = true;
@@ -62,15 +62,23 @@ namespace ChemLabSimV3.Views.Layout
             tr.offsetMax = new Vector2(-4f, 0f);
             var tmp = text.AddComponent<TextMeshProUGUI>();
             tmp.text = label;
-            tmp.fontSize = 14f;
+            tmp.fontSize = 15f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.enableAutoSizing = true;
             tmp.fontSizeMin = 10f;
-            tmp.fontSizeMax = 14f;
+            tmp.fontSizeMax = 15f;
             tmp.color = Color.white;
             tmp.raycastTarget = false;
             return button;
+        }
+
+        /// <summary>Arabic text in one font, so every line has the same height (see SymbolFontFallback.Font).</summary>
+        public static void SetArabic(TextMeshProUGUI label, string text)
+        {
+            var font = SymbolFontFallback.Font;
+            if (font != null && label.font != font) label.font = font;
+            ArabicText.Set(label, text);
         }
 
         public static TextMeshProUGUI Text(RectTransform parent, string name, float size, Color colour)

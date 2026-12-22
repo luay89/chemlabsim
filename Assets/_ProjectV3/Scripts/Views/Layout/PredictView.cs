@@ -45,7 +45,12 @@ namespace ChemLabSimV3.Views.Layout
         public bool IsOpen => card != null && card.gameObject.activeSelf;
 
         /// <summary>Puts the Predict button next to Mix and builds the (hidden) card over the controls.</summary>
-        public static PredictView Create(RectTransform controlsPanel)
+        /// <summary>Raised before the questions are shown, so that their column can be opened.</summary>
+        public event System.Action Opening;
+        public RectTransform Card => card;
+
+        /// <param name="cardHost">Parent of the questions; the caller places the card.</param>
+        public static PredictView Create(RectTransform controlsPanel, RectTransform cardHost)
         {
             var mixView = FindObjectOfType<MixButtonView>(true);
             var mix = mixView != null ? mixView.GetComponentInChildren<Button>(true) : null;
@@ -79,13 +84,13 @@ namespace ChemLabSimV3.Views.Layout
             label.text = "Predict";
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 14f;
-            label.fontSizeMax = 30f;
+            label.fontSizeMin = 11f;
+            label.fontSizeMax = 20f;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
             label.raycastTarget = false;
 
-            view.BuildCard(controlsPanel);
+            view.BuildCard(cardHost);
             return view;
         }
 
@@ -105,41 +110,40 @@ namespace ChemLabSimV3.Views.Layout
 
         // ── Card ───────────────────────────────────────────────────────
 
-        private void BuildCard(RectTransform controlsPanel)
+        private void BuildCard(RectTransform host)
         {
-            card = Panel(controlsPanel, "PredictCard", "PREDICT FIRST");
-            card.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;   // floats over the controls
-            card.anchorMin = Vector2.zero;
-            card.anchorMax = Vector2.one;
-            card.offsetMin = card.offsetMax = Vector2.zero;
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(22, 22, 18, 18);
-            card.GetComponent<VerticalLayoutGroup>().spacing = 12f;
+            card = Panel(host, "PredictCard", "PREDICT FIRST");
+            card.anchorMin = new Vector2(0f, 0f);   // over the controls column, full height
+            card.anchorMax = new Vector2(0f, 1f);
+            card.pivot = new Vector2(0f, 0.5f);
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(14, 14, 10, 10);
+            card.GetComponent<VerticalLayoutGroup>().spacing = 7f;
 
-            intro = Text(card, "Intro", 20f, Color.white);
+            intro = Text(card, "Intro", 15f, Color.white);
             questions = new GameObject("Questions", typeof(RectTransform)).GetComponent<RectTransform>();
             questions.SetParent(card, false);
             var ql = questions.gameObject.AddComponent<VerticalLayoutGroup>();
-            ql.spacing = 10f;
+            ql.spacing = 6f;
             ql.childControlWidth = ql.childControlHeight = true;
             ql.childForceExpandWidth = true;
             ql.childForceExpandHeight = false;
 
-            Text(questions, "QHeat", 18f, LabTheme.TitleColor).text = "1. Heat: the mixture will…";
+            Text(questions, "QHeat", 15f, LabTheme.TitleColor).text = "1. Heat: the mixture will…";
             heatButtons = Choices(questions, "Heat", new[] { "Warm up", "Cool down", "Hardly change" },
                 i => { answers.Heat = (HeatAnswer)i; Mark(heatButtons, i); });
-            Text(questions, "QSolid", 18f, LabTheme.TitleColor).text = "2. Will a new solid form?";
+            Text(questions, "QSolid", 15f, LabTheme.TitleColor).text = "2. Will a new solid form?";
             solidButtons = Choices(questions, "Solid", new[] { "Yes", "No" },
                 i => { answers.Solid = i == 0; Mark(solidButtons, i); });
-            Text(questions, "QGas", 18f, LabTheme.TitleColor).text = "3. Will a gas be given off?";
+            Text(questions, "QGas", 15f, LabTheme.TitleColor).text = "3. Will a gas be given off?";
             gasButtons = Choices(questions, "Gas", new[] { "Yes", "No" },
                 i => { answers.Gas = i == 0; Mark(gasButtons, i); });
 
-            result = Text(card, "Result", 18f, LabTheme.TextColor);
+            result = Text(card, "Result", 15f, LabTheme.TextColor);
             // The card fills the controls panel: the spare height goes to this spacer, not to the rows.
             new GameObject("Spacer", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(card, false);
             card.Find("Spacer").GetComponent<LayoutElement>().flexibleHeight = 1f;
             var row = Row(card, "PredictButtons");
-            Fixed(row, 52f);
+            Fixed(row, 46f);
             checkButton = AddButton(row, "PredictMix", "Mix and check", LabTheme.Accent, MixAndCheck);
             AddButton(row, "PredictClose", "Close", Off, Close);
             card.gameObject.SetActive(false);
@@ -148,7 +152,7 @@ namespace ChemLabSimV3.Views.Layout
         private Image[] Choices(RectTransform parent, string name, string[] labels, System.Action<int> pick)
         {
             var row = Row(parent, name + "Choices");
-            Fixed(row, 48f);
+            Fixed(row, 42f);
             var images = new Image[labels.Length];
             for (int i = 0; i < labels.Length; i++)
             {
@@ -156,7 +160,7 @@ namespace ChemLabSimV3.Views.Layout
                 var b = AddButton(row, name + "_" + i, labels[i], Off, () => pick(index));
                 images[i] = b.GetComponent<Image>();
                 var t = b.GetComponentInChildren<TextMeshProUGUI>();
-                t.fontSizeMax = 20f;
+                t.fontSizeMax = 15f;
             }
             return images;
         }
@@ -180,6 +184,7 @@ namespace ChemLabSimV3.Views.Layout
         /// <summary>Opens the questions for the reagents now selected (Predict button; screenshot tour).</summary>
         public void Open()
         {
+            Opening?.Invoke();
             answers = new PredictionAnswers { Heat = HeatAnswer.None };
             foreach (var set in new[] { heatButtons, solidButtons, gasButtons })
                 foreach (var img in set) img.color = Off;

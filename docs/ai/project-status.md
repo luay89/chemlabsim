@@ -1,6 +1,16 @@
 # Project Status
 
-Last reviewed: `2026-12-03`
+Last reviewed: `2026-12-22`
+
+## Full screen, typed numbers and Arabic (2026-12-22)
+
+- `LabScreenLayout` / `LabScreenMetrics`: the bench fills the screen; controls and results are drawers sized in density-independent units for phone, tablet and desktop. `-chemlab-phone` and `-chemlab-tablet` preview those layouts on a desktop build.
+- `NumberField`: temperature, electrolysis current (0-10 A) and amounts are typed; Arabic digits are accepted. `ElectrolysisModel` turns current and time into amounts with Faraday's law (bench time x60).
+- Language: Arabic by default, switched with `LanguageButton`, stored in the save. Code and data stay in English; `UiLocalizer` translates each label just before it is drawn, using `ArabicUi` and `Resources/Data/ui_ar.txt`. A new English text needs a line there; the screenshot tour logs `[TourMissing]` for texts without one.
+- Names, observations, conditions and explanations of the 436 reactions are generated in Arabic from their data (`ReactionTextAr`, `ReactionWhyAr`), shorter than the authored English. Quoted source texts in the periodic table stay in English.
+- `BenchFraming` moves and shrinks the bench so that the beaker (or the burette) and the reagent tags fit between the headline and the buttons; `PinnedCards` keeps its cards inside `LabScreenLayout.FreeLeft/FreeRight/FreeBottom/FreeTop`.
+- Checked in Unity 2022.3.62f3 on Linux: 648 of 648 EditMode tests, player build, and the screenshot tour (209 checks) at phone (2400x1080), tablet (2048x1536) and desktop (1920x1080) sizes. Not run on a real phone or tablet; no Android or iOS build was made.
+- Known, cosmetic: in English the category bar, picker and beaker-contents card stay Arabic; on a phone the pH card covers the top of the measuring cylinder.
 
 ## High-Level Summary
 
@@ -392,6 +402,30 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
 - Open cosmetic points: in the phone layout the HINT bar covers the feet of the stand and the burn text needs scrolling.
 - The tour saves like a normal play. Run it with `XDG_CONFIG_HOME` set to an empty folder, or it changes the player's real progress.
 - When a verification worktree starts from a copied `Library`, delete `Library/ilpp.pid` first: Unity stops the process it names, which belongs to the original editor.
+- 2026-12-22 (branch `claude/project-thread-pmxfoq`): material picker, live contents and household shelf, in Arabic.
+  - `Views/Shared/ArabicText.cs`: use it for every Arabic label (RTLTMPro shapes the letters; the ordering is our own, because RTLTMPro's breaks H₂O, −55.8, 25.0 °C). Set `SymbolFontFallback.Font` on the label too (`UiKit.SetArabic` does both); otherwise two fallback fonts mix and lines double in height.
+  - `Engine/Materials/`: `MaterialCatalog` (shelves, colours, acid strength), `HouseholdCatalog` (17 products from `Resources/Data/household.json`, written by `tools/reactions/household_007.py`), `BottleChoice` (product + dilution). `LabInputController.SelectBottle` puts a bottle in a slot; `TryGetMaterial` then returns that bottle's data.
+  - `Engine/Chemistry/NetIonicEquation`, `VesselContents` (amounts follow the simulation; partial and equilibrium reactions show no amounts), `Engine/Assistant/ReactionWhyAr`.
+  - Views: `MaterialPickerView` (category bar above the hint), `ContentsPanelView` (first panel of the Result tab). Tour: `MaterialPickerTour`.
+  - Data: `material_names_006.py` (Arabic names, 10 new records: 134 materials), `batch_006.py` (rxn_432–445: 436 reactions; the new ones have no sourced ΔH°), `solution_colours_008.py` (rxn_001, 012, 019, 105 give colourless solutions).
+  - Checked outside Unity only: compiles against Unity reference assemblies, Domain tests run on .NET. Play Mode, the EditMode run in Unity and the layout on screen are pending.
+## Beaker realism (2026-12-22, branch `claude/project-thread-cn4k38`)
+
+Every effect reads one engine model; the bench only draws it.
+
+- `MixingModel` → the poured colour spreads as a cloud (`ChemLiquid.shader`, short ray march while the liquid is uneven); speed from stirring and from the viscosity of water at the liquid's temperature.
+- `BoilingModel` → boiling at the boiling point of the liquid in the beaker (methanol 64.7 °C, acetone 56.1 °C, solutions as water), small bubbles before it, vapour from Clausius–Clapeyron; the level drops on a plate hotter than the boiling point (latent heat, time ×20). No data → no boiling is shown. The boiling point of a mixture is estimated from the vapour pressures (Raoult; separate phases for benzene or bromine with water). The liquid and the thermometer stop at the boiling point; the plate setting only makes it boil harder.
+- `PrecipitateModel` → solid = theoretical yield − what K_sp keeps dissolved (common-ion effect included; UW–Madison table); below K_sp no solid forms and the card says so. The liquid clears from the top while the layer grows; four habits (metal, crystalline, curdy, gelatinous) with illustrative settling times and layer densities.
+- `PourStream` → continuous stream on a free-fall path with splash and ripples; the level follows the volume that has arrived.
+- A solid reactant is used up gradually and its excess stays on the bottom.
+- Tests: `VesselVisualModelTests` (31). New tour steps: `lead_chloride`, `methanol_75C`, `water_70C`, `water_120C`; new check keys `prec`, `precc`, `boil`.
+- First run in Unity 2022.3 (commit bb1c8e3a): EditMode 415/415, Linux build OK, tour 148 passed / 3 failed (`predict_result`, probably timing: the speed had changed to 3× during the run), 0 exceptions. It showed that the stream was never visible, the layer looked hollow, steam drifted through the glass and boiling water read 119 °C. All of these were confirmed fixed in the second run.
+- Second run (commit 401e000b): EditMode 418/418, build OK, tour 151 passed / 1 failed (`water_120C_ready` read the thermometer while it was still rising; the tour now waits). It showed: a white layer left after vinegar + baking soda, a red dot in the beaker (attributed to the hot plate's point light, not proven), foam as rows of dots, the previous experiment's volume after a mix without a reaction, a bubble left in a fresh beaker. All fixed in the third run except the bubble.
+- Third run (commit fb7977ad): EditMode 426/426, build OK, tour 153/153, 0 exceptions. It showed bubbles or flakes outside the glass, faint straight lines near the bottom, and the bubble in a fresh beaker still there. All fixed in the fourth run.
+- Fourth run (commit c279b3c3): EditMode 426/426, build OK without shader warnings, tour 153/153, 0 exceptions. It showed that the electrodes ended above the surface of 10 mL of water; they now reach almost to the bottom. Android and phone sizes: not tested.
+- An excess of a sodium, potassium or ammonium salt or a nitrate is taken as dissolved (general rule, no solubility limit).
+- The tour writes to the player's normal save (`~/.config/unity3d/ChemLabSim`). Run it with a temporary `HOME`/`XDG_CONFIG_HOME`.
+- Known limits: the Result tab shows the theoretical yield, the precipitate card what is really solid; pour rate is not adjustable; no burner flame.
 
 ## Factual Constraints For Future Tasks
 

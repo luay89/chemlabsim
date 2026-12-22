@@ -44,8 +44,6 @@ namespace ChemLabSimV3.Views.Bench3D
         private float flameHeight, flameWidth, strength;   // eased towards the state, scene units
         private float clock, viewHeight = MinViewHeight;
         private bool open;
-        private RectTransform infoColumn;
-        private readonly Vector3[] corners = new Vector3[4];
         private Vector3 returnPosition, lastSetPosition;
         private Quaternion returnRotation, lastSetRotation;
 
@@ -68,7 +66,11 @@ namespace ChemLabSimV3.Views.Bench3D
         }
 
         private void OnEnable() => EventBus.Subscribe<BurnUpdatedEvent>(OnBurn);
-        private void OnDisable() => EventBus.Unsubscribe<BurnUpdatedEvent>(OnBurn);
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<BurnUpdatedEvent>(OnBurn);
+            Layout.LabScreenLayout.HintOff = false;
+        }
 
         private void OnBurn(BurnUpdatedEvent e)
         {
@@ -230,7 +232,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private void SetOpen(bool value)
         {
             open = value;
+            Layout.LabScreenLayout.HintOff = open;
             var cam = Camera.main;
+            if (cam != null) BenchFraming.Of(cam).FixedZoom = open;   // this bench sets its own distance
             if (open)
             {
                 flameHeight = flameWidth = strength = 0f;
@@ -397,14 +401,8 @@ namespace ChemLabSimV3.Views.Bench3D
         /// <summary>Smallest view height that keeps the ruler's numbers left of the info column (narrow screens).</summary>
         private float MinHeightInView(Camera cam)
         {
-            if (infoColumn == null)
-            {
-                var go = GameObject.Find("InfoColumn");
-                if (go == null) return MinViewHeight;
-                infoColumn = (RectTransform)go.transform;
-            }
-            infoColumn.GetWorldCorners(corners);   // overlay canvas: screen pixels
-            float freeShare = corners[0].x / Mathf.Max(1, Screen.width) * 2f - 1f;   // of the right half of the picture
+            // Half of the free width, in halves of the picture (BenchFraming centres the picture in it).
+            float freeShare = ChemLabSimV3.Views.Layout.LabScreenLayout.FreeRight - ChemLabSimV3.Views.Layout.LabScreenLayout.FreeLeft;
             if (freeShare < 0.1f) return MinViewHeight;
             return Mathf.Clamp(2f * RulerRightEdge / (cam.aspect * freeShare), MinViewHeight, 4f);
         }

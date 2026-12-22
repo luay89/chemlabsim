@@ -87,11 +87,11 @@ namespace ChemLabSimV3.Core
             sceneService = new SceneService();
 
             saveService.Initialize();
+            ServiceLocator.Register(saveService);   // the language service reads the stored language
             audioService.Initialize();
             languageService.Initialize();
             sceneService.Initialize();
 
-            ServiceLocator.Register(saveService);
             ServiceLocator.Register(audioService);
             ServiceLocator.Register(languageService);
             ServiceLocator.Register(sceneService);

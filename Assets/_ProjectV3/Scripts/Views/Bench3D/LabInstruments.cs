@@ -31,6 +31,10 @@ namespace ChemLabSimV3.Views.Bench3D
 
         // Thermometer state
         private float setPointC = 25f;
+        /// <summary>Boiling point of the liquid in the beaker, set by the bench: the liquid gets no hotter.</summary>
+        public BoilingPoint BoilingPoint { get; set; }
+        /// <summary>There is liquid in the beaker for the probe to measure.</summary>
+        public bool InLiquid { get; set; }
         private float simulatedC = float.NaN;
         private TemperatureBasis basis = TemperatureBasis.SetPoint;
         private bool reactionVisible;
@@ -261,12 +265,26 @@ namespace ChemLabSimV3.Views.Bench3D
             bool showCalc = !double.IsNaN(rise);
             bool showSim = !showCalc && !titrating && reactionVisible && basis != TemperatureBasis.SetPoint && !float.IsNaN(simulatedC);
             float target = showCalc ? setPointC + (float)rise : showSim ? simulatedC : setPointC;
+            bool boils = InLiquid && BoilingPoint.Known && target > BoilingPoint.Celsius + 0.05;
+            if (boils) target = (float)BoilingModel.LiquidTemperatureC(BoilingPoint, target);
             shownC = Mathf.Lerp(shownC, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f / ProbeResponseSeconds));
             tempCard.Value.text = $"{shownC:0.0} °C";
             var calcBasis = titrating ? TemperatureBasis.Calculated : calculatedBasis;
             tempCard.Caption.text = Thermometry.Label(showCalc ? calcBasis : showSim ? basis : TemperatureBasis.SetPoint);
+            if (boils) tempCard.Caption.text = "boiling: the liquid stays at its boiling point";
             UpdatePh();
         }
+
+        /// <summary>True once the poured reagent has reached the beaker and the reaction's readings are shown.</summary>
+        public bool ReactionVisible => reactionVisible;
+
+        /// <summary>The temperature the thermometer shows.</summary>
+        public float ShownTemperatureC => shownC;
+
+        /// <summary>The pH the meter shows (or why it shows none).</summary>
+        public PhResult ShownPh => shownPh;
+
+        private PhResult shownPh = PhResult.Unsupported("no experiment yet");
 
         private void UpdatePh()
         {
@@ -274,6 +292,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // The pH models are for 25 °C (Kw = 1.0 × 10⁻¹⁴); a heated sample is outside them.
             if (heatingActive && Math.Abs(heatingC - 25.0) > 1.0)
                 ph = PhResult.Unsupported("pH is modelled at 25 °C only (Kw changes with temperature)");
+            shownPh = ph;
             PhDisplay(ph, out string value, out string caption);
             if (titrating && ph.IsCalculated) caption += " · titration";
             phCard.Value.text = value;

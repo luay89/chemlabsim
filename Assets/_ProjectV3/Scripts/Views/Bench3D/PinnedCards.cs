@@ -20,9 +20,20 @@ namespace ChemLabSimV3.Views.Bench3D
             public Vector3 LocalPoint;     // point on the anchor that the card is pinned to
             public Vector2 Offset;         // in canvas units
             public bool Hidden;
+            public bool Covered;           // keeps its place but is not drawn
+            public CanvasGroup Group;
+            public string Beside;          // name of a card this one moves to the right of instead of covering it
+            public string Under;           // name of a card this one moves below instead of covering it
         }
 
+        /// <summary>Off while another bench is in front; the cards keep their texts.</summary>
+        public bool Shown { set => canvas.enabled = value; }
+
+        private Canvas canvas;
         private RectTransform canvasRect;
+        private CanvasScaler scaler;
+        // The same units as the panels; a little smaller on a phone, where the cards share the bench with the beaker.
+        private const float PhoneShare = 0.72f;
         private readonly System.Collections.Generic.List<Card> cards = new System.Collections.Generic.List<Card>();
 
         public static PinnedCards Create(Transform parent)
@@ -33,12 +44,11 @@ namespace ChemLabSimV3.Views.Bench3D
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = -1;   // under the lab panels
             var scaler = go.AddComponent<CanvasScaler>();
-            bool phone = UnityEngine.Application.isMobilePlatform;
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = phone ? new Vector2(1280f, 720f) : new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = phone ? 1f : 0.5f;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             var cards = go.AddComponent<PinnedCards>();
+            cards.canvas = canvas;
             cards.canvasRect = (RectTransform)go.transform;
+            cards.scaler = scaler;
             return cards;
         }
 
@@ -63,12 +73,13 @@ namespace ChemLabSimV3.Views.Bench3D
             var card = new Card
             {
                 Rect = rect,
+                Group = go.AddComponent<CanvasGroup>(),
                 Anchor = anchor,
                 LocalPoint = localPoint,
                 Offset = offset,
-                Title = Label(rect, title, 11f, new Color(0.55f, 0.85f, 0.7f), FontStyles.Bold),
+                Title = Label(rect, title, 12f, new Color(0.55f, 0.85f, 0.7f), FontStyles.Bold),
                 Value = Label(rect, "--", valueSize, new Color(0.65f, 1f, 0.82f), FontStyles.Bold),
-                Caption = Label(rect, string.Empty, 11f, new Color(0.6f, 0.82f, 0.72f), FontStyles.Normal)
+                Caption = Label(rect, string.Empty, 13f, new Color(0.6f, 0.82f, 0.72f), FontStyles.Normal)
             };
             card.Title.characterSpacing = 4;
             card.Title.gameObject.SetActive(!string.IsNullOrEmpty(title));
@@ -92,8 +103,52 @@ namespace ChemLabSimV3.Views.Bench3D
             return tmp;
         }
 
+        /// <summary>Keeps a card between the open panels, over the hint and the materials, and off the card it belongs under.</summary>
+        private Vector2 Inside(Card card, Vector2 at)
+        {
+            const float gap = 6f;
+            Vector2 canvas = canvasRect.rect.size, size = card.Rect.rect.size, pivot = card.Rect.pivot;
+            float left = LabScreenLayout.FreeLeft * canvas.x + gap + pivot.x * size.x;
+            float right = LabScreenLayout.FreeRight * canvas.x - gap - (1f - pivot.x) * size.x;
+            float bottom = LabScreenLayout.FreeBottom * canvas.y + gap + pivot.y * size.y;
+            float top = LabScreenLayout.FreeTop * canvas.y - gap - (1f - pivot.y) * size.y;
+            if (left < right) at.x = Mathf.Clamp(at.x, left, right);
+            foreach (var other in cards)
+                if (other.Rect.name == card.Under && other.Rect.gameObject.activeSelf
+                    && At(other.Rect.anchoredPosition, other.Rect).xMax > at.x - pivot.x * size.x
+                    && At(other.Rect.anchoredPosition, other.Rect).xMin < at.x + (1f - pivot.x) * size.x)
+                    at.y = Mathf.Min(at.y, other.Rect.anchoredPosition.y - other.Rect.pivot.y * other.Rect.rect.height - gap - (1f - pivot.y) * size.y);
+            if (bottom < top) at.y = Mathf.Clamp(at.y, bottom, top);
+            foreach (var other in cards)
+            {
+                if (other.Rect.name != card.Beside || !other.Rect.gameObject.activeSelf) continue;
+                Rect a = At(other.Rect.anchoredPosition, other.Rect), b = At(at, card.Rect);
+                if (!a.Overlaps(b)) continue;
+                at.x += a.xMax + gap - b.xMin;
+                float over = at.x - right;
+                if (over <= 0f || left >= right) continue;
+                // No room at the right: the other card makes way to the left, as far as it can.
+                at.x = right;
+                float otherLeft = LabScreenLayout.FreeLeft * canvas.x + gap + other.Rect.pivot.x * other.Rect.rect.width;
+                Vector2 moved = other.Rect.anchoredPosition;
+                moved.x = Mathf.Max(Mathf.Min(otherLeft, moved.x), moved.x - over);
+                other.Rect.anchoredPosition = moved;
+            }
+            return at;
+        }
+
+        private static Rect At(Vector2 position, RectTransform rect)
+            => new Rect(position - Vector2.Scale(rect.pivot, rect.rect.size), rect.rect.size);
+
+        /// <summary>Height of a card as a share of the screen.</summary>
+        public float ShareOfHeight(Card card)
+            => card.Rect.gameObject.activeSelf ? card.Rect.rect.height / Mathf.Max(1f, canvasRect.rect.height) : 0f;
+
         private void LateUpdate()
         {
+            var metrics = LabScreenLayout.Metrics;
+            float scale = metrics.ScaleFactor * (metrics.Phone ? PhoneShare : 1f);
+            if (!Mathf.Approximately(scaler.scaleFactor, scale)) scaler.scaleFactor = scale;
             var cam = Camera.main;
             if (cam == null) return;
             foreach (var card in cards)
@@ -102,8 +157,9 @@ namespace ChemLabSimV3.Views.Bench3D
                 Vector3 screen = show ? cam.WorldToScreenPoint(card.Anchor.TransformPoint(card.LocalPoint)) : Vector3.zero;
                 show &= screen.z > 0f;
                 if (card.Rect.gameObject.activeSelf != show) card.Rect.gameObject.SetActive(show);
+                card.Group.alpha = card.Covered ? 0f : 1f;
                 if (show && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
-                    card.Rect.anchoredPosition = local + canvasRect.rect.size * 0.5f + card.Offset;
+                    card.Rect.anchoredPosition = Inside(card, local + canvasRect.rect.size * 0.5f + card.Offset);
             }
         }
     }

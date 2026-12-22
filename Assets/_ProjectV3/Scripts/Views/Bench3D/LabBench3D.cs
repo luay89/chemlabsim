@@ -1,7 +1,10 @@
 // ChemLabSim v3 — 3D Lab Bench (vertical slice V0)
 // A dark lab scene with one glass beaker whose contents follow the chemistry:
 //   • liquid color      ← reaction color_change (and Reagent A preview)
-//   • precipitate layer ← precipitate + precipitate_color
+//   • colour cloud      ← MixingModel: the new colour spreads from the pour, faster when warm or stirred
+//   • precipitate       ← precipitate + precipitate_color; amount, K_sp and settling from
+//                         PrecipitateModel: cloud and flakes first, then a layer on the bottom
+//   • boiling, vapour   ← BoilingModel: the boiling point of the liquid that is in the beaker
 //   • bubbles / foam    ← gas + effervescence level / foam
 //   • steam             ← bench temperature (slider + reaction ΔT) and vapor
 //   • heat glow / frost ← reaction temperature_delta; when the temperature change is calculated
@@ -26,6 +29,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using ChemLabSimV3.Views.Layout;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine;
@@ -58,6 +62,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private static readonly Color FrostTint    = new Color(0.55f, 0.65f, 0.75f, 0.45f);
         private static readonly Color HeatColor    = new Color(1.00f, 0.45f, 0.12f);
         private static readonly Color MoltenColor  = new Color(1.00f, 0.55f, 0.15f, 0.95f);
+        private static readonly Color SteamWhite   = new Color(0.92f, 0.95f, 1f, 1f);
         private static readonly Color DefaultFlame = new Color(1.00f, 0.62f, 0.22f);
         private const float GlowStartC = 15f;    // reaction ΔT below this gives no visible glow
         private const float GlowFullC  = 80f;
@@ -67,6 +72,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private Material meniscusMat;
         private Material liquidMat, glassBackMat, glassFrontMat;
         private ParticleSystem bubbles, steam, smoke, sparks, flame;
+        private Transform flakeFloor;
         private Light glowLight;
         private bool liquidShaderOk;
 
@@ -75,7 +81,6 @@ namespace ChemLabSimV3.Views.Bench3D
         private float solidTarget, liquidTarget, foamTarget;
         private Color liquidColor = WaterColor, liquidTargetColor = WaterColor;
         private Color solidColor = PowderColor, solidTargetColor = PowderColor;
-        private float turbidity, turbidityTarget;
 
         // ── Reaction / environment drivers ──────────────────────────────
         private bool  reacting;
@@ -85,10 +90,43 @@ namespace ChemLabSimV3.Views.Bench3D
         private float calculatedDeltaC = float.NaN;   // from the amounts, for the current mix
         private bool heatHeld;                        // reactionDeltaC is the calculated value
 
+        // Mixing: the liquid's colour goes from mixFrom to liquidTargetColor as the pour evens out.
+        private bool  mixing;
+        private float mixRateTime;                    // ∫k dt (MixingModel)
+        private float stirring;
+        private Color mixFrom = WaterColor;
+        private Vector3 mixPoint;
+        private float rippleStrength;
+        private float levelAtPour = -1f;              // level when the stream landed; −1 = not pouring
+
+        // Precipitate of the current mix (null = none).
+        private PrecipitateResult precipitate;
+        private StoichiometryEvaluatedEvent? mixAmounts;
+        private SettlingState settling;
+        private float reactantLayer, excessLayer;     // solid reactant: level at the start and what is left over
+        // Time constant of its disappearance: shorter the harder it fizzes (illustrative, no rate data).
+        private float ConsumeS => effervescence >= 3 ? 0.5f : effervescence == 2 ? 0.8f : 2.5f;
+        private Transform sediment;
+        private Material sedimentMat;
+        private ParticleSystem flakes;
+        private PinnedCards.Card precipitateTag;
+        private string precipitateTagKey;
+
+        // Boiling of the liquid in the beaker.
+        private BoilingPoint boilingPoint;
+        private bool mixed;                           // the beaker holds the mix, not only reagent A
+        private ParticleSystem vapourBubbles, simmerBubbles;
+        private Color steamColor = SteamWhite;
+        private BoilingLook boilLook;
+        private double boiledOffMl, boilStartMl;
+        private const string BoilingBasis = "liquid left while boiling (time ×20)";
+
         /// <summary>Temperature of the beaker's contents the effects are drawn for (screenshot checks).</summary>
         public float BeakerTemperatureC { get; private set; } = 25f;
         /// <summary>True when that temperature is the one calculated from the student's amounts.</summary>
         public bool HeatFromAmounts => heatHeld;
+        /// <summary>The liquid in the beaker and whether it boils now (screenshot checks).</summary>
+        public string BoilingText => !boilingPoint.Known ? "unknown" : boilingPoint.Solvent + (boilLook.Boil > 0 ? " boiling" : " not boiling");
         private int   effervescence;
         private bool  vapor, smokeOn, glowOn, foamOn, precipitateOn;
         private float envSteamRate, stirSpin;
@@ -103,6 +141,16 @@ namespace ChemLabSimV3.Views.Bench3D
         private bool plating;
         private ParticleSystem cathodeBubbles, anodeBubbles;
         private bool currentOn, electrolysis;
+        private double currentAmps, passedCoulombs, passedSeconds;   // of the current mix, on the lab's clock
+        private ElectrolysisState electrolysisState;
+        private PinnedCards.Card electrolysisCard;
+        private double shownCoulombs = -1;
+
+        /// <summary>Text of the electrolysis card, empty while it is hidden (screenshot checks).</summary>
+        public string ElectrolysisText => electrolysisCard == null || electrolysisCard.Hidden
+            ? string.Empty : electrolysisCard.Value.text + "\n" + electrolysisCard.Caption.text;
+        /// <summary>Charge, time and products of the running electrolysis (screenshot checks).</summary>
+        public ElectrolysisState Electrolysis => electrolysisState;
         private float cathodeShare, anodeShare;   // gas split between the electrodes, from the equation
         private LabInputController labInput;
 
@@ -111,6 +159,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private PourFlask pourFlask;
         private LabInstruments instruments;
         private PinnedCards cards;
+        private BenchFraming framing;
         private PinnedCards.Card labelA, labelB;
         private Transform beakerRoot;
         private string shownReagentB;
@@ -172,6 +221,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             // Show the default reagent B as soon as the controllers have set up the inputs.
             labInput = FindObjectOfType<LabInputController>();
+            RefreshBoilingPoint();
             if (labInput != null) ShowReagentB(labInput.CurrentInput.ReagentB);
             if (instruments != null) instruments.BeginExperiment(labInput != null ? labInput.CurrentInput.ReagentA : null);
             RefreshLabels();
@@ -235,6 +285,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 cam.nearClipPlane = 0.05f;
                 cam.transform.position = CameraHome;
                 cam.transform.LookAt(CameraHomeTarget);
+                BenchFraming.Of(cam);
             }
 
             RenderSettings.skybox = null;
@@ -282,8 +333,8 @@ namespace ChemLabSimV3.Views.Bench3D
             var table = GameObject.CreatePrimitive(PrimitiveType.Cube);
             table.name = "BenchTop";
             table.transform.SetParent(transform, false);
-            table.transform.localScale = new Vector3(8f, 0.1f, 4f);
-            table.transform.position = new Vector3(0f, -0.05f - HotPlate.Height, 1f);   // the beaker stands on the hot plate
+            table.transform.localScale = new Vector3(12f, 0.1f, 10f);   // reaches behind the camera, so its front edge never shows
+            table.transform.position = new Vector3(0f, -0.05f - HotPlate.Height, -2f);   // the beaker stands on the hot plate
             // Epoxy-resin lab bench: charcoal, satin — a step lighter than the wall so the bench reads.
             table.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.085f, 0.09f, 0.10f), 0.6f);
             Destroy(table.GetComponent<Collider>());
@@ -315,7 +366,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Bench3DMeshes.AddWall(v, n, uv, t, InnerRadius, BaseThick, Height, Segments, inward: true);
             Bench3DMeshes.AddRing(v, n, uv, t, 0f, InnerRadius, BaseThick, Segments, up: true);
             glassBackMat = Bench3DMeshes.Glass(GlassTint, 2990, CullMode.Back);
-            AddRenderer(beaker, "GlassInner", Bench3DMeshes.Build("GlassInner", v, n, uv, t), glassBackMat);
+            AddRenderer(beaker, "GlassInner", Bench3DMeshes.Build("GlassInner", v, n, uv, t), glassBackMat).layer = HotPlate.NoPlateLightLayer;
 
             // Front half: outer wall, rim and underside, drawn after the liquid.
             v.Clear(); n.Clear(); uv.Clear(); t.Clear();
@@ -323,7 +374,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Bench3DMeshes.AddRing(v, n, uv, t, InnerRadius, OuterRadius, Height, Segments, up: true);
             Bench3DMeshes.AddRing(v, n, uv, t, 0f, OuterRadius, 0f, Segments, up: false);
             glassFrontMat = Bench3DMeshes.Glass(GlassTint, 3010, CullMode.Back);
-            AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat);
+            AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat).layer = HotPlate.NoPlateLightLayer;
 
             // Printed volume scale on the side facing the camera: a 100 mL beaker, marks every
             // 10 mL, numbers every 20 mL. Beaker marks are approximate.
@@ -365,6 +416,13 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidGo.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             liquid = liquidGo.transform;
             liquid.localPosition = new Vector3(0f, LiquidBottom, 0f);
+
+            // Solid on the bottom: an uneven surface seen through the liquid.
+            sedimentMat = Bench3DMeshes.Particle(Texture2D.whiteTexture, false, 2998);   // after the glass behind it, before the liquid
+            sedimentMat.SetInt("_Cull", (int)CullMode.Off);
+            sediment = AddRenderer(beaker, "Sediment", Bench3DMeshes.SedimentTop(InnerRadius - 0.006f, Segments), sedimentMat).transform;
+            sediment.localPosition = new Vector3(0f, LiquidBottom, 0f);
+            sediment.gameObject.SetActive(false);
         }
 
         private static GameObject AddRenderer(Transform parent, string name, Mesh mesh, Material mat)
@@ -390,23 +448,73 @@ namespace ChemLabSimV3.Views.Bench3D
             main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.032f);
             main.startColor = new Color(0.92f, 0.97f, 1f, 0.42f);
             main.maxParticles = 600;
+            ParticleSystem.ShapeModule shape;
             var noise = bubbles.noise;
             noise.enabled = true;
             noise.strength = 0.08f;
             noise.frequency = 1.5f;
 
-            steam = CreateEmitter("Steam", new Vector3(0f, Height - 0.05f, 0f), InnerRadius * 0.7f,
+            // Boiling: small bubbles that cling to the hot glass before the boiling point, then large
+            // vapour bubbles that start on the bottom and grow as they rise.
+            simmerBubbles = CreateEmitter("SimmerBubbles", new Vector3(0f, LiquidBottom + 0.01f, 0f), InnerRadius * 0.9f,
+                                          Bench3DMeshes.Particle(bead, false, 3005));
+            main = simmerBubbles.main;
+            main.startSpeed = 0.16f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.005f, 0.012f);
+            main.startColor = new Color(0.95f, 0.98f, 1f, 0.5f);
+            main.maxParticles = 400;
+
+            vapourBubbles = CreateEmitter("VapourBubbles", new Vector3(0f, LiquidBottom + 0.01f, 0f), InnerRadius * 0.7f,
+                                          Bench3DMeshes.Particle(bead, false, 3005));
+            main = vapourBubbles.main;
+            main.startSpeed = 0.62f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.045f, 0.095f);
+            main.startColor = new Color(0.95f, 0.98f, 1f, 0.34f);
+            main.maxParticles = 300;
+            var grow = vapourBubbles.sizeOverLifetime;
+            grow.enabled = true;
+            grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.25f, 1f, 1f));
+            noise = vapourBubbles.noise;
+            noise.enabled = true;
+            noise.strength = 0.10f;
+            noise.frequency = 1.2f;
+
+            // Flakes of precipitate sinking through the liquid; they vanish on the layer (plane below).
+            flakes = CreateEmitter("PrecipitateFlakes", Vector3.zero, 0.1f, Bench3DMeshes.Particle(bead, false, 3004));
+            shape = flakes.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            main = flakes.main;
+            main.startSpeed = 0f;
+            main.maxParticles = 500;
+            noise = flakes.noise;
+            noise.enabled = true;
+            noise.strength = 0.03f;
+            noise.frequency = 1.5f;
+            var floor = new GameObject("FlakeFloor").transform;
+            floor.SetParent(transform, false);
+            flakeFloor = floor;
+            var collision = flakes.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.Planes;
+            collision.AddPlane(floor);
+            collision.lifetimeLoss = 1f;
+
+            steam = CreateEmitter("Steam", new Vector3(0f, Height - 0.05f, 0f), InnerRadius * 0.5f,
                                   Bench3DMeshes.Particle(soft, false, 3020));
             main = steam.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.2f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.18f, 0.35f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.13f, 0.24f);
             main.startColor = new Color(0.92f, 0.95f, 1f, 0.16f);
             main.maxParticles = 300;
-            GrowAndFade(steam, 2.6f);
+            GrowAndFade(steam, 4.5f);
+            shape = steam.shape;
+            shape.angle = 0f;   // straight up between the walls
             noise = steam.noise;
             noise.enabled = true;
-            noise.strength = 0.25f;
+            // The air moves it only once it is out of the beaker.
+            noise.strength = new ParticleSystem.MinMaxCurve(0.22f, new AnimationCurve(
+                new Keyframe(0f, 0f), new Keyframe(0.45f, 0f), new Keyframe(1f, 1f)));
             noise.frequency = 0.6f;
 
             smoke = CreateEmitter("Smoke", new Vector3(0f, Height - 0.05f, 0f), InnerRadius * 0.6f,
@@ -432,7 +540,7 @@ namespace ChemLabSimV3.Views.Bench3D
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.4f), new Color(1f, 0.5f, 0.1f));
             main.gravityModifier = 0.8f;
             main.maxParticles = 400;
-            var shape = sparks.shape;
+            shape = sparks.shape;
             shape.angle = 40f;
 
             flame = CreateEmitter("Flame", new Vector3(0f, LiquidBottom + 0.06f, 0f), InnerRadius * 0.45f,
@@ -463,8 +571,8 @@ namespace ChemLabSimV3.Views.Bench3D
             var cathode = AddRod(electrodes.transform, "Cathode", -0.16f, cathodeMat);
             var anode   = AddRod(electrodes.transform, "Anode",    0.16f, graphite);
 
-            cathodeBubbles = Instantiate(bubbles, cathode.position + Vector3.down * 0.42f, bubbles.transform.rotation, transform);
-            anodeBubbles   = Instantiate(bubbles, anode.position + Vector3.down * 0.42f, bubbles.transform.rotation, transform);
+            cathodeBubbles = Instantiate(bubbles, cathode.position + Vector3.down * RodTipOffset, bubbles.transform.rotation, transform);
+            anodeBubbles   = Instantiate(bubbles, anode.position + Vector3.down * RodTipOffset, bubbles.transform.rotation, transform);
             foreach (var ps in new[] { cathodeBubbles, anodeBubbles })
             {
                 var shape = ps.shape;
@@ -504,13 +612,68 @@ namespace ChemLabSimV3.Views.Bench3D
             cathodeMat.SetFloat("_Metallic", Mathf.Lerp(0f, 0.8f, amount));
         }
 
+        /// <summary>Charge, amounts formed (Faraday's law) and the coating on the cathode, while the current flows.</summary>
+        private void RunElectrolysis(float dt)
+        {
+            bool known = electrolysis && reacting && lastReaction != null
+                         && ElectrolysisModel.ElectronsPerReaction(lastReaction) > 0;
+            if (electrolysisCard != null) electrolysisCard.Hidden = !known || !currentOn;
+            if (!known) return;
+
+            if (currentOn && !electrolysisState.Finished)
+            {
+                double seconds = dt * ElectrolysisModel.ClockFactor;
+                passedSeconds += seconds;
+                passedCoulombs += currentAmps * seconds;
+            }
+            double limit = mixAmounts.HasValue && mixAmounts.Value.Evaluation != null && mixAmounts.Value.Evaluation.Success
+                ? mixAmounts.Value.Evaluation.Stoichiometry.Extent : double.NaN;
+            if (!ElectrolysisModel.TryState(lastReaction, currentAmps, passedSeconds, passedCoulombs, limit, out electrolysisState)) return;
+
+            // The coating is opaque after about 60 mg on these rods.
+            if (plating)
+                foreach (var p in electrolysisState.Products)
+                    if (p.AtCathode && !p.IsGas) SetPlating((float)(p.Grams / 0.06));
+
+            // The numbers change every frame; the text is rebuilt about four times a second.
+            if (electrolysisCard == null || !currentOn) return;
+            if (shownCoulombs >= 0 && !electrolysisState.Finished && passedCoulombs - shownCoulombs < currentAmps * ElectrolysisModel.ClockFactor * 0.25) return;
+            shownCoulombs = passedCoulombs;
+            ShowElectrolysis(electrolysisState);
+        }
+
+        private void ShowElectrolysis(ElectrolysisState s)
+        {
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<string>();
+            foreach (var p in s.Products)
+            {
+                string amount = p.IsGas
+                    ? (p.MilliLitres < 100 ? p.MilliLitres.ToString("0.0", c) : p.MilliLitres.ToString("0", c)) + " mL"
+                    : p.Grams < 1 ? (p.Grams * 1000).ToString("0", c) + " mg" : p.Grams.ToString("0.00", c) + " g";
+                lines.Add($"{(p.AtCathode ? "(−)" : "(+)")} {ChemText.Formula(p.Formula)}  {amount}");
+            }
+            electrolysisCard.Value.text = string.Join("\n", lines);
+
+            double volts = ElectrolysisModel.MinimumVolts(lastReaction);
+            string caption = $"{s.Amps.ToString("0.##", c)} A · {(s.Seconds / 60).ToString("0.0", c)} min · {s.Coulombs.ToString("0", c)} C"
+                           + "\nFaraday's law, time ×60, gas at 25 °C and 1 atm";
+            if (!double.IsNaN(volts)) caption += $"\nneeds at least {volts.ToString("0.00", c)} V";
+            if (s.Finished) caption += "\n<color=#FFBD47>the reagent is used up</color>";
+            electrolysisCard.Caption.text = caption;
+        }
+
+        // The rods reach almost to the bottom, so that even 10 mL of water covers their ends.
+        private const float RodTop = 1.17f, RodTip = LiquidBottom + 0.02f;
+        private const float RodTipOffset = (RodTop - RodTip) * 0.5f - 0.02f;   // gas starts just above the tip
+
         private static Transform AddRod(Transform parent, string name, float x, Material mat)
         {
             var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             rod.name = name;
             rod.transform.SetParent(parent, false);
-            rod.transform.localScale = new Vector3(0.035f, 0.45f, 0.035f);       // 0.9 tall
-            rod.transform.localPosition = new Vector3(x, 0.72f, 0f);              // tip at 0.27
+            rod.transform.localScale = new Vector3(0.035f, (RodTop - RodTip) * 0.5f, 0.035f);   // a cylinder is 2 units tall
+            rod.transform.localPosition = new Vector3(x, (RodTop + RodTip) * 0.5f, 0f);
             rod.GetComponent<Renderer>().sharedMaterial = mat;
             Destroy(rod.GetComponent<Collider>());
             return rod.transform;
@@ -520,6 +683,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (labInput == null) labInput = FindObjectOfType<LabInputController>();
             currentOn = labInput != null && labInput.CurrentInput.HasElectricCurrent;
+            currentAmps = currentOn ? labInput.CurrentInput.CurrentAmps : 0;
             electrodes.SetActive(currentOn);
             ShowReagentB(labInput != null ? labInput.CurrentInput.ReagentB : null);
             RefreshLabels();
@@ -557,6 +721,7 @@ namespace ChemLabSimV3.Views.Bench3D
             hotPlate.transform.localPosition = new Vector3(0f, -HotPlate.Height, 0f);
             hotPlate.TargetC = benchTemperatureC;
             pourFlask = PourFlask.Create(transform, -HotPlate.Height, bead, soft);
+            pourFlask.SurfaceY = () => liquid.position.y + Mathf.Max(liquidLevel, solidLevel) * MaxFill;
             cards = PinnedCards.Create(transform);
             instruments = LabInstruments.Create(transform, cards);
             LabTestRigs.Create(transform, soft);
@@ -566,12 +731,34 @@ namespace ChemLabSimV3.Views.Bench3D
                                   new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), 150f, 17f);
             volumeTag.Hidden = true;
 
+            // What settles on the bottom and how much of it (below the volume tag).
+            precipitateTag = cards.Add("PrecipitateTag", string.Empty, new Color(0.03f, 0.07f, 0.12f, 0.88f), beakerRoot,
+                                       new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 1f), new Vector2(10f, 6f), 190f, 15f);
+            precipitateTag.Hidden = true;
+
+            // Charge passed and what it has formed, beside the anode.
+            electrolysisCard = cards.Add("ElectrolysisCard", "ELECTROLYSIS", new Color(0.05f, 0.05f, 0.12f, 0.9f), electrodes.transform,
+                                         new Vector3(0.18f, RodTop - 0.05f, 0f), new Vector2(0f, 0.5f), new Vector2(18f, -86f), 230f, 18f);
+            electrolysisCard.Value.enableWordWrapping = true;
+            electrolysisCard.Hidden = true;
+            electrolysisCard.Under = "TemperatureCard";
+
             // Labels of the selected reagents: A in the beaker, B in the pouring flask.
             var labelTint = new Color(0.07f, 0.1f, 0.16f, 0.9f);
-            labelA = cards.Add("ReagentALabel", string.Empty, labelTint, beakerRoot, new Vector3(0f, 0f, -OuterRadius),
-                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 230f, 16f);
             labelB = cards.Add("ReagentBLabel", string.Empty, labelTint, pourFlask.transform, new Vector3(0f, 0f, -0.17f),
                                new Vector2(0.5f, 1f), new Vector2(0f, -8f), 190f, 16f);
+            labelA = cards.Add("ReagentALabel", string.Empty, labelTint, beakerRoot, new Vector3(0f, 0f, -OuterRadius),
+                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 230f, 16f);
+            labelA.Value.enableWordWrapping = labelB.Value.enableWordWrapping = true;   // long names stay inside
+            labelA.Beside = "ReagentBLabel";   // the cylinder stands at the left, so its tag stays there
+            volumeTag.Under = "TemperatureCard";
+            precipitateTag.Under = "VolumeTag";
+            framing = BenchFraming.Of(Camera.main);
+            if (framing != null)
+            {
+                framing.Foot = beakerRoot;
+                framing.FootPoint = new Vector3(0f, 0f, -OuterRadius);
+            }
             LabAtmosphere.SetUp(Camera.main, transform, UnityEngine.Application.isMobilePlatform);
         }
 
@@ -633,6 +820,7 @@ namespace ChemLabSimV3.Views.Bench3D
         /// <summary>What the pour adds to the beaker before the reaction itself takes over.</summary>
         private void AddPouredReagent()
         {
+            BeginMixing();
             switch (pourFlask.Holds)
             {
                 case PourFlask.Content.Liquid:
@@ -645,6 +833,59 @@ namespace ChemLabSimV3.Views.Bench3D
                     solidTargetColor = pourFlask.Colour;
                     break;
             }
+        }
+
+        /// <summary>The pour has reached the beaker: from here its colour spreads until the liquid is even.</summary>
+        private void BeginMixing()
+        {
+            mixed = true;
+            RefreshBoilingPoint();
+            levelAtPour = liquidLevel;
+            bool isLiquid = pourFlask.Holds == PourFlask.Content.Liquid;
+            mixing = isLiquid || (pourFlask.Holds == PourFlask.Content.Powder && liquidLevel > 0.02f);
+            if (!mixing) return;
+            mixRateTime = 0f;
+            mixPoint = isLiquid ? pourFlask.Impact : new Vector3(-0.08f, 0f, 0f);
+            if (liquidLevel <= 0.02f) liquidColor = pourFlask.Colour;   // poured into an empty beaker
+            mixFrom = liquidColor;
+        }
+
+        /// <summary>Boiling point and vapour colour of what is in the beaker now.</summary>
+        private void RefreshBoilingPoint()
+        {
+            boilingPoint = BoilingPoint.Unknown("no reagents");
+            steamColor = SteamWhite;
+            if (labInput == null) labInput = FindObjectOfType<LabInputController>();
+            if (labInput == null) return;
+            labInput.TryGetMaterial("H2O", out var water);
+            var input = labInput.CurrentInput;
+            var formulas = mixed ? new[] { input.ReagentA, input.ReagentB, input.ReagentC, input.ReagentD } : new[] { input.ReagentA };
+            var liquids = new List<BoilingPoint>();
+            for (int slot = 0; slot < formulas.Length; slot++)
+            {
+                string formula = formulas[slot];
+                if (string.IsNullOrWhiteSpace(formula)) continue;
+                labInput.TryGetMaterial(formula.Trim(), out var mat);
+                var state = SubstanceSpec.ParseState(mat != null ? mat.GetState() : null);
+                if (state == MatterState.Liquid || state == MatterState.Aqueous)
+                {
+                    var bp = BoilingModel.Of(formula, state, mat, water);
+                    if (TryAmount(slot, formula, out var amount)) bp.Moles = BoilingModel.MolesIn(bp, VesselVolume.Of(amount).Ml);
+                    liquids.Add(bp);
+                }
+            }
+            // No liquid reagent, but the reaction gives a solution or water.
+            if (liquids.Count == 0 && mixed && lastReaction != null && (HasProduct(lastReaction, "aq")
+                || (lastReaction.products != null && lastReaction.products.Exists(c => c.formula == "H2O" && c.state == "l"))))
+                liquids.Add(BoilingModel.Of("H2O", MatterState.Aqueous, water, water));
+            boilingPoint = BoilingModel.OfMixture(liquids);
+            if (instruments != null) instruments.BoilingPoint = boilingPoint;
+
+            // Only water condenses to a white mist above a beaker; other vapours are nearly invisible
+            // unless they are coloured (bromine).
+            if (boilingPoint.Known && boilingPoint.Solvent != "H2O")
+                steamColor = labInput.TryGetMaterialLook(boilingPoint.Solvent, out _, out string hex) && TryParseHex(hex, out var c)
+                    ? new Color(c.r, c.g, c.b, 1.6f) : new Color(1f, 1f, 1f, 0.3f);
         }
 
         private void SetFlameColor(Color c)
@@ -729,6 +970,18 @@ namespace ChemLabSimV3.Views.Bench3D
             effervescence = 0;
             reactionDeltaC = 0f;
             heatHeld = false;
+            mixing = mixed = false;
+            reactantLayer = excessLayer = 0f;
+            levelAtPour = -1f;
+            precipitate = null;
+            settling = default;
+            foreach (var ps in new[] { flakes, bubbles, simmerBubbles, vapourBubbles })
+            {
+                if (ps == null) continue;
+                SetRate(ps, 0f);   // or this frame still emits a few at the old rate
+                ps.Clear();
+            }
+            RefreshBoilingPoint();
             SetPlating(0f);
             beakerVolume = VolumeOfReagentA();
             SetIdle(previewState, previewHex);
@@ -739,7 +992,6 @@ namespace ChemLabSimV3.Views.Bench3D
             solidLevel = solidTarget;
             liquidLevel = liquidTarget;
             foamLevel = foamTarget = 0f;
-            turbidity = turbidityTarget = 0f;
             solidColor = solidTargetColor;
             liquidColor = liquidTargetColor;
         }
@@ -750,7 +1002,6 @@ namespace ChemLabSimV3.Views.Bench3D
             string s = (state ?? string.Empty).Trim().ToLowerInvariant();
             bool hasColor = TryParseHex(colorHex, out var c);
             foamTarget = 0f;
-            turbidityTarget = 0f;
 
             if (s == "solid" || s == "s")
             {
@@ -769,16 +1020,6 @@ namespace ChemLabSimV3.Views.Bench3D
                 liquidTarget = LevelFor(beakerVolume, 0.55f);
                 liquidTargetColor = hasColor ? new Color(c.r, c.g, c.b, 0.55f) : WaterColor;
             }
-        }
-
-        /// <summary>The beaker holds a water-based solution (aqueous reagent or reaction).</summary>
-        private bool AqueousBeaker()
-        {
-            if (previewState == "aqueous" || previewState == "aq") return true;
-            if (lastReaction == null) return false;
-            foreach (var c in lastReaction.reactants) if (c.state == "aq") return true;
-            foreach (var c in lastReaction.products) if (c.state == "aq") return true;
-            return false;
         }
 
         // ── Volume ─────────────────────────────────────────────────────
@@ -869,6 +1110,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private void OnEnvironment(EnvironmentChangedEvent e)
         {
             benchTemperatureC = e.Temperature;
+            stirring = e.Stirring;
             if (hotPlate != null) hotPlate.TargetC = e.Temperature;
         }
 
@@ -882,13 +1124,14 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             lastReaction = e.Input.reaction;
             calculatedDeltaC = float.NaN;   // StoichiometryEvaluatedEvent follows with this mix's value
+            mixAmounts = null;
             mixVolume = VolumeOfMix();
             experimentSignature = ExperimentSignature();
         }
 
         // Heating lab: the bench shows the model's state — liquid left, ice, boiling, vapour.
         private bool heatingShown, heatingBoiling;
-        private float heatingTempC, heatingEvaporation;
+        private float heatingTempC;
         private static readonly Color IceColor = new Color(0.86f, 0.93f, 1f, 0.95f);
 
         private void OnHeating(HeatingUpdatedEvent e)
@@ -911,7 +1154,6 @@ namespace ChemLabSimV3.Views.Bench3D
             heatingShown = true;
             heatingTempC = (float)e.TemperatureC;
             heatingBoiling = e.Phase == SamplePhase.Boiling;
-            heatingEvaporation = e.EvaporationVisual;
             // The plate's ring shows only that the heater is on (its surface temperature is not modelled).
             if (hotPlate != null) hotPlate.TargetC = e.HeaterOn ? 150f : benchTemperatureC;
 
@@ -958,10 +1200,15 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             lastReaction = null;
             calculatedDeltaC = float.NaN;
+            mixAmounts = null;
+            mixVolume = VolumeOfMix();   // the liquids still mix; without this the last experiment's volume stayed
         }
 
         private void OnStoichiometry(StoichiometryEvaluatedEvent e)
-            => calculatedDeltaC = (float)LabInstruments.RiseAfterMix(e, benchTemperatureC, out _);
+        {
+            calculatedDeltaC = (float)LabInstruments.RiseAfterMix(e, benchTemperatureC, out _);
+            mixAmounts = e;
+        }
 
         private void OnFx(FxTriggeredEvent e)
         {
@@ -978,7 +1225,6 @@ namespace ChemLabSimV3.Views.Bench3D
                 vapor = smokeOn = glowOn = foamOn = precipitateOn = flameOn = false;
                 reactionDeltaC = 0f;
                 foamTarget = 0f;
-                turbidityTarget = 0f;
             }
             if (!fx.PlaySuccess)
             {
@@ -988,12 +1234,17 @@ namespace ChemLabSimV3.Views.Bench3D
 
             reacting = true;
             reactionTime = 0f;
+            passedCoulombs = passedSeconds = 0;
+            shownCoulombs = -1;
+            electrolysisState = default;
 
             Phase phase = PhaseOf(reaction);
             electrolysis = ElectricityCondition.IsElectrolysis(reaction);
             plating = electrolysis && fx.PlaySuccess && TryParseHex(fx.PrecipitateColorHex, out platingColor);
             if (!plating) SetPlating(0f);
             SplitElectrodeGas(reaction);
+            precipitate = null;
+            settling = default;
             Color target = Color.clear;
             bool hasColour = fx.PlayColorChange && TryParseHex(fx.ColorChangeHex, out target);
 
@@ -1002,7 +1253,10 @@ namespace ChemLabSimV3.Views.Bench3D
                 // The products end up as a solution in the beaker; its volume is the mix's.
                 beakerVolume = mixVolume;
                 liquidTarget = LevelFor(mixVolume, Mathf.Max(liquidLevel, 0.6f));
-                solidTarget = 0f;
+                // A solid reactant is used up gradually; what is in excess stays on the bottom.
+                reactantLayer = Mathf.Max(solidLevel, solidTarget);
+                excessLayer = reactantLayer * LeftOverSolidShare();
+                solidTarget = reactantLayer;
                 liquidTargetColor = hasColour ? new Color(target.r, target.g, target.b, 0.6f) : WaterColor;
             }
             else
@@ -1010,9 +1264,11 @@ namespace ChemLabSimV3.Views.Bench3D
                 // Solids and gases only: no liquid. A solid product replaces the solid reactant
                 // (grey Mg → white MgO); with gaseous products only, the solid is used up.
                 // A dry reaction starts in a clean, dry vessel.
+                reactantLayer = excessLayer = 0f;
                 liquidTarget = phase == Phase.Molten ? 0.16f : 0f;
                 beakerVolume = VolumeReading.Of(0, "no liquid");   // a melt is not a measured volume
-                foamLevel = turbidity = turbidityTarget = 0f;
+                foamLevel = 0f;
+                mixing = false;
                 if (phase == Phase.Molten) liquidTargetColor = liquidColor = MoltenColor;
                 else liquidLevel = 0f;
                 bool solidProduct = HasProduct(reaction, "s");
@@ -1031,9 +1287,13 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 solidTargetColor = TryParseHex(fx.PrecipitateColorHex, out var p) ? new Color(p.r, p.g, p.b, 1f) : PowderColor;
                 solidColor = solidTargetColor;
-                turbidity = 0f;
-                turbidityTarget = 1f;
+                // Amounts are used only when the reaction ran to completion; otherwise the layer is illustrative.
+                var known = mixAmounts.HasValue && mixAmounts.Value.Complete ? mixAmounts.Value.Evaluation?.Stoichiometry : null;
+                precipitate = PrecipitateModel.Of(reaction, known, mixVolume.Known ? mixVolume.Ml : double.NaN);
+                SetUpFlakes(precipitate.Habit);
             }
+            mixed = true;
+            RefreshBoilingPoint();
 
             effervescence = fx.EffervescenceLevel > 0 ? fx.EffervescenceLevel : (fx.PlayGas ? 1 : 0);
             foamOn = fx.PlayFoam;
@@ -1076,6 +1336,17 @@ namespace ChemLabSimV3.Views.Bench3D
                     ApplyFx(fx, reaction);
             }
 
+            // Room for the taller of the two reagent tags under the glassware, with the gaps around it.
+            if (framing != null && cards != null)
+            {
+                float tag = Mathf.Max(cards.ShareOfHeight(labelA), cards.ShareOfHeight(labelB));
+                framing.FootRoom = tag > 0f ? tag + 0.03f : 0f;
+                framing.HeadPoint = titrationShown ? LabTestRigs.BuretteTop : new Vector3(0f, Height, OuterRadius);
+                cards.Shown = !framing.FixedZoom;   // the burn bench has cards of its own
+                labelA.Covered = LabScreenLayout.HintOverTags;
+                labelB.Covered = LabScreenLayout.HintOverTags || pourFlask != null && pourFlask.Busy;   // its tag would cross the readings
+            }
+
             float dt = Time.deltaTime;
             if (reacting) reactionTime += dt;
 
@@ -1083,30 +1354,206 @@ namespace ChemLabSimV3.Views.Bench3D
             // is held, as the thermometer holds it (its model has no heat loss).
             float heatFade = reacting ? (heatHeld ? 1f : Mathf.Exp(-reactionTime / 20f)) : 0f;
             float temperatureC = heatingShown ? heatingTempC : benchTemperatureC + reactionDeltaC * heatFade;
+            bool inLiquid = liquidLevel > 0.02f;
+            if (instruments != null) instruments.InLiquid = inLiquid;
+            // The plate's setting still decides how hard it boils (boilLook), not how hot the liquid gets.
+            float plateDrivenC = temperatureC;
+            if (inLiquid && !heatingShown) temperatureC = (float)BoilingModel.LiquidTemperatureC(boilingPoint, temperatureC);
             BeakerTemperatureC = temperatureC;
 
-            // Precipitate: the liquid clouds up first, then the solid settles to the bottom.
-            if (precipitateOn)
+            boilLook = BoilingModel.Look(boilingPoint, plateDrivenC);
+            if (heatingShown) boilLook.Boil = heatingBoiling ? 0.8 : 0;   // the heating model knows its own phase
+            BoilAway(dt);
+
+            // Precipitate: the liquid clouds up first, then clears from the top as the solid settles.
+            if (precipitateOn && precipitate != null)
             {
-                if (reactionTime > 1.5f) turbidityTarget = 0.25f;
-                solidTarget = Mathf.Lerp(0f, 0.12f, Mathf.Clamp01((reactionTime - 0.8f) / 5f));
+                settling = PrecipitateModel.Settling(precipitate.Habit, reactionTime);
+                solidTarget = LayerLevel(precipitate) * (float)settling.Settled;
             }
+            else if (reactantLayer > 0f) solidTarget = 0f;
+            if (reacting && reactantLayer > 0f)
+                solidTarget += excessLayer + (reactantLayer - excessLayer) * Mathf.Exp(-reactionTime / ConsumeS);
             if (foamOn && reactionTime > 7f) foamTarget = 0.06f;
 
-            solidLevel  = Approach(solidLevel, solidTarget, 0.6f, dt);
-            liquidLevel = Approach(liquidLevel, liquidTarget, 1.2f, dt);
+            // A solid that is being used up has its own time curve: follow it without a second delay.
+            solidLevel  = Approach(solidLevel, solidTarget, reacting && reactantLayer > 0f ? 5f : 0.6f, dt);
+            // While the stream runs, the level follows the volume that has arrived.
+            bool filling = levelAtPour >= 0f && pourFlask != null && pourFlask.Holds == PourFlask.Content.Liquid && pourFlask.PouredFraction < 1f;
+            if (filling) liquidLevel = Mathf.Lerp(levelAtPour, liquidTarget, pourFlask.PouredFraction);
+            else
+            {
+                levelAtPour = -1f;
+                liquidLevel = Approach(liquidLevel, liquidTarget, 1.2f, dt);
+            }
             foamLevel   = Approach(foamLevel, foamTarget, 1.5f, dt);
-            turbidity   = Approach(turbidity, turbidityTarget, 1.5f, dt);
-            liquidColor = Color.Lerp(liquidColor, liquidTargetColor, 1f - Mathf.Exp(-dt * 1.4f));
+            UpdateMixing(temperatureC, dt);
             solidColor  = Color.Lerp(solidColor, solidTargetColor, 1f - Mathf.Exp(-dt * 2f));
             // Condensation on a cold beaker: held with a calculated cooling (full at −8 K), else it clears.
             frost       = heatHeld && reactionDeltaC < 0f ? Mathf.Clamp01(-reactionDeltaC / 8f) : Mathf.Max(0f, frost - dt / 25f);
 
             UpdateLiquid(temperatureC);
+            UpdateSediment();
             UpdateVolumeTag();
+            UpdatePrecipitateTag();
             UpdateCameraFraming(Time.unscaledDeltaTime);
             UpdateParticles(temperatureC);
             UpdateGlassAndGlow(temperatureC, heatFade);
+        }
+
+        // ── Mixing, precipitate, boiling away ──────────────────────────
+
+        private void UpdateMixing(float temperatureC, float dt)
+        {
+            bool landing = pourFlask != null && pourFlask.StreamLanding;
+            rippleStrength = landing ? 1f : Mathf.MoveTowards(rippleStrength, 0f, dt / 0.9f);
+            if (landing) mixPoint = pourFlask.Impact;
+
+            if (!mixing)
+            {
+                liquidColor = Color.Lerp(liquidColor, liquidTargetColor, 1f - Mathf.Exp(-dt * 1.4f));
+                return;
+            }
+            mixRateTime += dt * (float)MixingModel.RatePerS(stirring, temperatureC);
+            liquidColor = Color.Lerp(mixFrom, liquidTargetColor, (float)MixingModel.Uniformity(mixRateTime));
+            if (mixRateTime > 5.3f) mixing = false;   // 99.5 % even
+        }
+
+        /// <summary>Share of the solid reactants (by amount) that the reaction leaves over, 0..1.</summary>
+        private float LeftOverSolidShare()
+        {
+            if (!mixAmounts.HasValue || !mixAmounts.Value.Complete) return 0f;
+            var stoichiometry = mixAmounts.Value.Evaluation?.Stoichiometry;
+            if (stoichiometry == null || !stoichiometry.Success || lastReaction == null) return 0f;
+            double available = 0, left = 0;
+            for (int i = 0; i < stoichiometry.Reactants.Count && i < lastReaction.reactants.Count; i++)
+            {
+                if (lastReaction.reactants[i].state != "s") continue;
+                available += stoichiometry.Reactants[i].AvailableMol;
+                // An excess of a soluble salt (baking soda) dissolves; metals and the like stay on the bottom.
+                if (!PrecipitateModel.SolubleByRule(lastReaction.reactants[i].formula))
+                    left += stoichiometry.Reactants[i].LeftOverMol;
+            }
+            return available > 0 ? Mathf.Clamp01((float)(left / available)) : 0f;
+        }
+
+        /// <summary>Settled layer as a fraction of MaxFill: its volume on the beaker's scale, thick enough to see.</summary>
+        private float LayerLevel(PrecipitateResult p)
+        {
+            if (p.NothingForms) return 0f;
+            float level = p.Known && beakerScale != null ? (float)(beakerScale.HeightOf(p.LayerMl) / MaxFill) : 0.05f;
+            return Mathf.Clamp(level, 0.012f, Mathf.Max(0.012f, liquidTarget * 0.6f));
+        }
+
+        /// <summary>How cloudy the whole precipitate makes the liquid, 0..1 (light lost grows with g/mL).</summary>
+        private float CloudStrength()
+        {
+            if (!precipitateOn || precipitate == null || precipitate.NothingForms) return 0f;
+            if (!precipitate.Known || !beakerVolume.HasLiquid) return 0.85f;
+            return 1f - Mathf.Exp(-(float)(precipitate.SolidG / beakerVolume.Ml) / 0.0015f);
+        }
+
+        private void SetUpFlakes(PrecipitateHabit habit)
+        {
+            var main = flakes.main;
+            var c = solidTargetColor;
+            bool gel = habit == PrecipitateHabit.Gelatinous, curd = habit == PrecipitateHabit.Curdy;
+            main.startSize = gel ? new ParticleSystem.MinMaxCurve(0.010f, 0.024f)
+                           : curd ? new ParticleSystem.MinMaxCurve(0.014f, 0.03f)
+                           : new ParticleSystem.MinMaxCurve(0.006f, 0.014f);
+            main.startColor = new Color(c.r, c.g, c.b, gel ? 0.55f : curd ? 0.7f : 0.95f);
+        }
+
+        private void UpdateSediment()
+        {
+            float strength = CloudStrength();
+            float liquidHeight = liquidLevel * MaxFill, layer = solidLevel * MaxFill;
+            bool layerShown = liquidHeight > 0.02f && layer > 0.002f;
+            sediment.gameObject.SetActive(layerShown);
+            if (layerShown)
+            {
+                sediment.localScale = new Vector3(1f, layer, 1f);
+                sedimentMat.SetColor("_BaseColor", solidColor);
+                sedimentMat.SetColor("_Color", solidColor);
+            }
+
+            float cloudHeight = (liquidHeight - layer) * (float)settling.CloudTop;
+            if (strength <= 0f || settling.Suspended < 0.03 || cloudHeight < 0.02f || reactionTime < 0.3f)
+            {
+                SetRate(flakes, 0f);
+                return;
+            }
+            flakeFloor.position = liquid.position + Vector3.up * layer;
+            flakes.transform.position = liquid.position + Vector3.up * (layer + cloudHeight * 0.5f);
+            var shape = flakes.shape;
+            shape.scale = new Vector3(InnerRadius * 1.3f, InnerRadius * 1.3f, cloudHeight);
+            float settle = (float)PrecipitateModel.SettlingS(precipitate.Habit);
+            float speed = liquidHeight / settle;
+            var velocity = flakes.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = 0f;
+            velocity.y = -speed;
+            velocity.z = 0f;
+            var main = flakes.main;
+            main.startLifetime = cloudHeight / speed + 0.2f;
+            SetRate(flakes, 450f * strength / Mathf.Max(1f, cloudHeight / speed));
+        }
+
+        private void UpdatePrecipitateTag()
+        {
+            if (precipitateTag == null) return;
+            bool show = precipitateOn && precipitate != null && precipitate.Known && reactionTime > PrecipitateModel.FormationS;
+            precipitateTag.Hidden = !show;
+            if (!show) { precipitateTagKey = null; return; }
+            precipitateTag.LocalPoint = new Vector3(OuterRadius, LiquidBottom + solidLevel * MaxFill, 0f);
+            bool settled = settling.Settled > 0.98;
+            string key = $"{precipitate.Formula}|{precipitate.SolidG}|{settled}";
+            if (key == precipitateTagKey) return;
+            precipitateTagKey = key;
+            PrecipitateTagText(precipitate, settled, out string value, out string caption);
+            precipitateTag.Value.text = value;
+            precipitateTag.Caption.text = caption;
+        }
+
+        /// <summary>What the card next to the layer says.</summary>
+        public static void PrecipitateTagText(PrecipitateResult p, bool settled, out string value, out string caption)
+        {
+            string formula = ChemText.Formula(p.Formula);
+            if (p.NothingForms)
+            {
+                value = $"no {formula} solid";
+                caption = $"too dilute: below its solubility product, all {Mass(p.DissolvedG)} stays dissolved";
+                return;
+            }
+            value = $"{Mass(p.SolidG)} {formula}";
+            caption = settled ? "precipitate, settled" : "precipitate, settling";
+            if (p.DissolvedG > 0.01 * p.FormedG) caption += $"\n{Mass(p.DissolvedG)} stays dissolved (from Ksp)";
+        }
+
+        private static string Mass(double grams)
+        {
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            return grams >= 0.1 ? grams.ToString("0.00", c) + " g" : (grams * 1000).ToString(grams >= 0.01 ? "0" : "0.#", c) + " mg";
+        }
+
+        /// <summary>A hot plate above the boiling point boils the liquid away (its latent heat sets the rate).</summary>
+        private void BoilAway(float dt)
+        {
+            bool still = pourFlask == null || !pourFlask.Busy;
+            if (heatingShown || titrationShown || !still || !beakerVolume.HasLiquid || boilLook.Boil <= 0)
+            {
+                boiledOffMl = 0;
+                return;
+            }
+            boiledOffMl += BoilingModel.BoiledOffMl(boilingPoint, benchTemperatureC, dt);
+            if (boiledOffMl < 0.25) return;   // the tag is rebuilt in steps, not every frame
+            if (beakerVolume.Basis != BoilingBasis) boilStartMl = beakerVolume.Ml;
+            // The dry residue is not modelled, so boiling is shown down to a fifth of the volume.
+            double left = System.Math.Max(0.2 * boilStartMl, beakerVolume.Ml - boiledOffMl);
+            boiledOffMl = 0;
+            beakerVolume = VolumeReading.Of(left, BoilingBasis);
+            liquidTarget = LevelFor(beakerVolume, liquidTarget);
         }
 
         private void UpdateLiquid(float temperatureC)
@@ -1121,7 +1568,8 @@ namespace ChemLabSimV3.Views.Bench3D
             liquid.localScale = new Vector3(1f, meshHeight, 1f);
             liquid.gameObject.SetActive(total > 0.004f);
 
-            var shownLiquid = Color.Lerp(liquidColor, new Color(solidColor.r, solidColor.g, solidColor.b, 0.85f), turbidity * 0.8f);
+            var shownLiquid = Color.Lerp(liquidColor, new Color(solidColor.r, solidColor.g, solidColor.b, 0.85f),
+                                         CloudStrength() * (float)settling.Suspended * 0.8f);
             if (meniscus != null)
             {
                 meniscus.gameObject.SetActive(hasLiquid);
@@ -1129,7 +1577,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 {
                     meniscus.localPosition = new Vector3(0f, LiquidBottom + body * MaxFill, 0f);
                     meniscusMat.SetColor("_BaseColor", new Color(Mathf.Lerp(shownLiquid.r, 1f, 0.55f), Mathf.Lerp(shownLiquid.g, 1f, 0.55f),
-                                                                 Mathf.Lerp(shownLiquid.b, 1f, 0.55f), 0.55f));
+                                                                 Mathf.Lerp(shownLiquid.b, 1f, 0.55f), 0.55f * (1f - 0.8f * (float)boilLook.Boil)));
                 }
             }
 
@@ -1147,18 +1595,28 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidMat.SetFloat("_SolidHeight", solidLevel * inv);
             liquidMat.SetFloat("_LiquidHeight", liquidBand * inv);
             liquidMat.SetFloat("_FoamHeight", foamLevel * inv + 0.03f);
-            liquidMat.SetColor("_LiquidColor", shownLiquid);
-            liquidMat.SetColor("_TopColor", Color.Lerp(shownLiquid, Color.white, 0.25f));
+            liquidMat.SetColor("_LiquidColor", mixing ? mixFrom : liquidColor);
+            liquidMat.SetColor("_MixColor", liquidTargetColor);
+            liquidMat.SetFloat("_MixUniformity", mixing ? (float)MixingModel.Uniformity(mixRateTime) : 1f);
+            liquidMat.SetFloat("_MixTime", mixRateTime);
+            liquidMat.SetVector("_MixPoint", new Vector4(mixPoint.x, mixPoint.z, rippleStrength, 0f));
+            liquidMat.SetVector("_Container", new Vector4(liquid.position.x, liquid.position.z, InnerRadius - 0.004f, 0f));
+            liquidMat.SetColor("_CloudColor", solidColor);
+            liquidMat.SetFloat("_CloudAmount", CloudStrength() * (float)settling.Formed * (settling.CloudTop > 0.01 ? 1f : 0f));
+            liquidMat.SetFloat("_CloudTop", (float)settling.CloudTop);
             liquidMat.SetColor("_SolidColor", solidColor);
             liquidMat.SetColor("_FoamColor", foamLevel > 0.01f ? new Color(0.86f, 0.9f, 0.95f, 0.7f) : shownLiquid);
             liquidMat.SetFloat("_FoamAmount", Mathf.Clamp01(foamLevel / 0.05f));   // no foam grain on a calm surface
-            liquidMat.SetFloat("_SolidSettle", precipitateOn && reactionTime < 4f ? 0.2f : 0.9f);
+            liquidMat.SetFloat("_FoamGrain", heatingShown ? 0f : 1f);   // floating ice uses this band and is no foam
+            liquidMat.SetFloat("_SolidSettle", precipitateOn && settling.Settled < 0.9 ? 0.2f : 0.9f);
 
             float agitation = effervescence * 0.004f + Mathf.Clamp01(stirSpin / 360f) * 0.02f;
-            float boil = temperatureC >= 100f ? 0.012f : 0f;
-            liquidMat.SetFloat("_WobbleX", agitation + boil);
-            liquidMat.SetFloat("_WobbleZ", agitation + boil);
-            liquidMat.SetFloat("_BubbleIntensity", Mathf.Clamp01(effervescence / 3f + boil * 40f));
+            float boil = hasLiquid ? (float)boilLook.Boil : 0f;
+            float fizz = reacting ? effervescence * 0.004f * Mathf.Clamp01(1f - reactionTime / 10f) : 0f;
+            liquidMat.SetFloat("_WobbleX", agitation);
+            liquidMat.SetFloat("_WobbleZ", agitation);
+            liquidMat.SetFloat("_Roil", hasLiquid ? boil * 0.035f + fizz : 0f);
+            liquidMat.SetFloat("_BubbleIntensity", Mathf.Clamp01(effervescence / 3f + boil * 0.5f));
             liquidMat.SetFloat("_LiquidAnimSpeed", 1f + stirSpin / 90f);
         }
 
@@ -1171,23 +1629,32 @@ namespace ChemLabSimV3.Views.Bench3D
             float bubbleRate = 0f;
             if (liquidHeight > 0.05f)
             {
-                bubbleRate = new[] { 0f, 35f, 110f, 260f }[Mathf.Clamp(effervescence, 0, 3)] * fade;
-                if (heatingShown) bubbleRate = heatingBoiling ? 160f : 0f;           // boiling, as the heating model says
-                else if (temperatureC >= 100f && AqueousBeaker()) bubbleRate += 80f;  // water-based solution near 100 °C
-                                                                                      // (boiling-point elevation not modelled)
+                bubbleRate = new[] { 0f, 60f, 130f, 260f }[Mathf.Clamp(effervescence, 0, 3)] * fade;
+                if (heatingShown) bubbleRate = 0f;
                 var main = bubbles.main;
                 main.startLifetime = liquidHeight / 0.4f;
                 bubbles.transform.position = liquid.position + Vector3.up * (solidLevel * MaxFill + 0.02f);
             }
 
-            // Electroplating: the metal builds up on the cathode while the current flows.
-            if (plating && currentOn && reacting) SetPlating(reactionTime / 6f);
+            // Boiling at the boiling point of the liquid itself; every bubble bursts at the surface.
+            bool deep = liquidHeight > 0.03f;
+            float layerTop = solidLevel * MaxFill + 0.01f, rise = Mathf.Max(0.02f, liquidHeight - layerTop);
+            var simmerMain = simmerBubbles.main;
+            simmerMain.startLifetime = new ParticleSystem.MinMaxCurve(0.3f * rise / 0.16f, rise / 0.16f);
+            var vapourMain = vapourBubbles.main;
+            vapourMain.startLifetime = rise / 0.62f;
+            simmerBubbles.transform.position = vapourBubbles.transform.position = liquid.position + Vector3.up * layerTop;
+            SetRate(simmerBubbles, deep ? 130f * (float)boilLook.Simmer : 0f);
+            SetRate(vapourBubbles, deep ? 95f * (float)boilLook.Boil : 0f);
 
-            // Electrolysis: gas forms only at the electrodes, and only while current flows.
-            if (electrolysis && currentOn && reacting && liquidHeight > 0.05f)
+            RunElectrolysis(Time.deltaTime);
+
+            // Electrolysis: gas forms only at the electrodes, only while current flows, and in
+            // proportion to it (0.5 A gives the 60 bubbles per second of the drawing).
+            if (electrolysis && currentOn && reacting && !electrolysisState.Finished && liquidHeight > 0.05f)
             {
-                float rate = Mathf.Max(bubbleRate, 60f);
-                float surfaceY = liquid.position.y + (solidLevel + liquidLevel) * MaxFill;
+                float rate = Mathf.Clamp(120f * (float)currentAmps, 6f, 500f);
+                float surfaceY = liquid.position.y + liquidHeight;
                 foreach (var ps in new[] { cathodeBubbles, anodeBubbles })
                 {
                     var m = ps.main;
@@ -1204,13 +1671,16 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             SetRate(bubbles, bubbleRate);
 
-            // Steam: from the bench temperature (slider) and from a hot reaction.
-            float hot = Mathf.Clamp01((temperatureC - 55f) / 45f);
-            float steamRate = Mathf.Max(envSteamRate, hot * 30f);
+            // Steam follows the vapour pressure of the liquid; at the boiling point it rolls over the rim.
+            float boil = (float)boilLook.Boil, vapour = (float)boilLook.Vapour;
+            float steamRate = boilingPoint.Known ? 16f * vapour * vapour + 45f * boil : envSteamRate;
             if (vapor) steamRate = Mathf.Max(steamRate, 25f * Mathf.Max(fade, 0.2f));
-            // Heating lab: vapour pours off while boiling; below the boiling point a few faint wisps
-            // stand for evaporation at the surface (illustrative: its rate is not modelled).
-            if (heatingShown) steamRate = heatingBoiling ? 40f : 8f * heatingEvaporation * heatingEvaporation;
+            var steamMain = steam.main;
+            // Fast enough to be at the rim before the air starts to move it (45 % of its life, ≥ 1 s).
+            float toRim = Mathf.Max(0f, Height - (liquid.position.y + liquidHeight));
+            steamMain.startSpeed = new ParticleSystem.MinMaxCurve(Mathf.Max(0.18f + 0.30f * boil, toRim), Mathf.Max(0.35f + 0.35f * boil, toRim * 1.25f));
+            steamMain.startColor = new Color(steamColor.r, steamColor.g, steamColor.b, (0.16f + 0.08f * boil) * steamColor.a);
+            steam.transform.position = liquid.position + Vector3.up * (liquidHeight > 0.02f ? liquidHeight : Height - 0.05f);
             if (liquidHeight < 0.02f && !vapor) steamRate = 0f;
             SetRate(steam, steamRate);
 
@@ -1220,6 +1690,45 @@ namespace ChemLabSimV3.Views.Bench3D
             float burn = flameOn ? Mathf.Clamp01(reactionTime / 0.4f) * Mathf.Clamp01(1f - (reactionTime - 4f) / 4f) : 0f;
             flame.transform.position = liquid.position + Vector3.up * ((solidLevel + liquidLevel) * MaxFill + 0.03f);
             SetRate(flame, 160f * burn);
+        }
+
+        private ParticleSystem.Particle[] particleBuffer;
+
+        private void LateUpdate()
+        {
+            KeepInLiquid(bubbles);
+            KeepInLiquid(simmerBubbles);
+            KeepInLiquid(vapourBubbles);
+            KeepInLiquid(flakes);
+            KeepInLiquid(cathodeBubbles);
+            KeepInLiquid(anodeBubbles);
+        }
+
+        /// <summary>The drift that makes bubbles and flakes wander must not carry them through the glass
+        /// or out of the liquid.</summary>
+        private void KeepInLiquid(ParticleSystem ps)
+        {
+            if (ps == null || ps.particleCount == 0) return;
+            float height = liquidLevel * MaxFill;
+            if (height < 0.004f) { ps.Clear(); return; }
+            if (particleBuffer == null) particleBuffer = new ParticleSystem.Particle[600];   // the largest maxParticles
+            int count = ps.GetParticles(particleBuffer);
+            Vector3 centre = liquid.position;
+            bool changed = false;
+            for (int i = 0; i < count; i++)
+            {
+                var p = particleBuffer[i];
+                float half = p.GetCurrentSize(ps) * 0.5f, limit = InnerRadius - 0.006f - half;
+                Vector3 at = p.position;
+                float x = at.x - centre.x, z = at.z - centre.z, r = Mathf.Sqrt(x * x + z * z);
+                bool outside = r > limit, above = at.y > centre.y + height;
+                if (!outside && !above) continue;
+                if (outside) p.position = new Vector3(centre.x + x * limit / r, at.y, centre.z + z * limit / r);
+                if (above) p.remainingLifetime = 0f;   // bursts at the surface
+                particleBuffer[i] = p;
+                changed = true;
+            }
+            if (changed) ps.SetParticles(particleBuffer, count);
         }
 
         private void UpdateGlassAndGlow(float temperatureC, float heatFade)

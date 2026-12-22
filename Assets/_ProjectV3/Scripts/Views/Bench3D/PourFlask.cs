@@ -2,8 +2,8 @@
 // A 50 mL graduated cylinder next to the beaker holds reagent B in its real state and colour
 // (solution, liquid, powder or gas). A liquid stands at the mark of its measured volume
 // (GraduatedScale; illustrative level when the volume cannot be worked out). On Mix it lifts,
-// tilts over the beaker and pours: a liquid stream, falling grains or a drifting gas — then
-// goes back to its place.
+// tilts over the beaker and pours: a liquid stream (PourStream), falling grains or a drifting
+// gas — then goes back to its place. More liquid takes longer to pour.
 
 using System;
 using System.Collections;
@@ -37,7 +37,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private Transform body, fill;
         private Material fillMat;
-        private ParticleSystem stream;
+        private ParticleSystem stream;       // grains and gas
+        private PourStream liquidStream;
         private Content content;
         private Color colour;
         private float baseY;
@@ -45,6 +46,19 @@ namespace ChemLabSimV3.Views.Bench3D
         public bool Busy { get; private set; }
         public Content Holds => content;
         public Color Colour => colour;
+
+        /// <summary>Height of the liquid surface in the beaker (world), where a liquid stream lands.</summary>
+        public Func<float> SurfaceY { get; set; }
+        /// <summary>Share of the liquid that has reached the beaker, 0..1, during a pour.</summary>
+        public float PouredFraction { get; private set; } = 1f;
+        /// <summary>A liquid stream is landing in the beaker.</summary>
+        public bool StreamLanding => liquidStream != null && liquidStream.Landing;
+        /// <summary>Where the last liquid stream landed (world).</summary>
+        public Vector3 Impact => liquidStream != null ? liquidStream.Impact : Vector3.zero;
+
+        /// <summary>Seconds a volume takes to pour (illustrative rate, about 14 mL/s).</summary>
+        public static float PourSeconds(VolumeReading v)
+            => v.Known ? Mathf.Clamp((float)(v.Ml / 14.0), 0.9f, 2.6f) : 1.2f;
 
         public bool Overfull => volume.Known && volume.Ml > Scale.CapacityMl * (FlaskHeight - InnerBottom) / CapacityHeight;
 
@@ -55,6 +69,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var flask = go.AddComponent<PourFlask>();
             flask.baseY = standHeight;
             flask.Build(bead, soft);
+            flask.liquidStream = PourStream.Create(parent, bead);
             flask.transform.localPosition = Home + Vector3.up * standHeight;
             flask.Set(Content.Empty, Color.clear);
             return flask;
@@ -190,12 +205,7 @@ namespace ChemLabSimV3.Views.Bench3D
             switch (content)
             {
                 case Content.Liquid:
-                    main.startColor = new Color(Mathf.Lerp(colour.r, 1f, 0.35f), Mathf.Lerp(colour.g, 1f, 0.35f), Mathf.Lerp(colour.b, 1f, 0.35f), 0.85f);
-                    main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.05f);
-                    main.gravityModifier = 1.6f;
-                    renderer.sharedMaterial = beadMaterial;
-                    renderer.renderMode = ParticleSystemRenderMode.Stretch;
-                    SetRate(320f);
+                    liquidStream.Begin(transform.TransformPoint(lip), SurfaceY != null ? SurfaceY() : 0f, colour);
                     break;
                 case Content.Powder:
                     main.startColor = new Color(colour.r, colour.g, colour.b, 1f);
@@ -214,19 +224,31 @@ namespace ChemLabSimV3.Views.Bench3D
                     SetRate(60f);
                     break;
             }
-            poured?.Invoke();
-
-            // Empty the flask while pouring.
-            float t = 0f, duration = content == Content.Gas ? 1.2f : 0.9f;
+            // Empty the flask while pouring; the beaker gets the liquid one fall time later.
+            bool liquid = content == Content.Liquid;
+            float fall = liquid ? liquidStream.FallSeconds : 0f;
+            bool arrived = false;
+            PouredFraction = 0f;
+            float t = 0f, duration = liquid ? PourSeconds(volume) : content == Content.Gas ? 1.2f : 0.9f;
             Vector3 full = fill.localScale, fullPos = fill.localPosition;
-            while (t < duration)
+            while (t < duration + fall)
             {
+                if (!arrived && t >= fall) { arrived = true; poured?.Invoke(); }
+                PouredFraction = Mathf.Clamp01((t - fall) / duration);
+                if (liquid)
+                {
+                    if (SurfaceY != null) liquidStream.SetSurface(SurfaceY());
+                    if (t >= duration) liquidStream.End();
+                }
                 t += Time.deltaTime;
                 float k = 1f - Mathf.Clamp01(t / duration);
                 fill.localScale = new Vector3(full.x, Mathf.Max(0.0005f, full.y * k), full.z);
                 fill.localPosition = new Vector3(fullPos.x, fullPos.y * Mathf.Max(0.01f, k), fullPos.z);
                 yield return null;
             }
+            if (!arrived) poured?.Invoke();   // one very slow frame can skip the whole pour
+            PouredFraction = 1f;
+            liquidStream.End();
             SetRate(0f);
 
             yield return Move(PourPoint, PourPoint, TiltDegrees, 0f, 0.4f);

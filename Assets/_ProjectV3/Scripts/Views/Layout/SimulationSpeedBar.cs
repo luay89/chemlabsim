@@ -58,10 +58,15 @@ namespace ChemLabSimV3.Views.Layout
             tr.SetParent(go.transform, false);
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
-            tr.offsetMin = tr.offsetMax = Vector2.zero;
+            tr.offsetMin = new Vector2(4f, 0f);
+            tr.offsetMax = new Vector2(-4f, 0f);
             var text = textGo.AddComponent<TextMeshProUGUI>();
             text.text = Speeds[index].label;
             text.fontSize = 15;
+            text.enableWordWrapping = false;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 9;
+            text.fontSizeMax = 15;
             text.fontStyle = FontStyles.Bold;
             text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;

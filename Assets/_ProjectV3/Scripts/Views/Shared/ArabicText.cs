@@ -131,6 +131,11 @@ namespace ChemLabSimV3.Views
         {
             int n = s.Length;
             var ltr = new bool[n];
+            if (!HasArabic(s))   // a line of an equation: "AgNO₃ + NaCl → AgCl +"
+            {
+                for (int i = 0; i < n; i++) ltr[i] = true;
+                return ltr;
+            }
             for (int i = 0; i < n; i++) ltr[i] = IsStrongLeftToRight(s[i]);
 
             for (int i = n - 2; i >= 0; i--)

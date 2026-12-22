@@ -9,7 +9,13 @@
 //   - color  (_SolidColor / _LiquidColor / _FoamColor)
 //   - animation speed (_SolidAnimSpeed / _LiquidAnimSpeed / _FoamAnimSpeed)
 //
-// Bands are masked in Y (UV.y) with smoothstep transitions (no hard edges).
+// Bands are masked in Y (object height) with short smoothstep transitions.
+//
+// Inside the liquid band (all driven by LabBench3D from the engine's models):
+//   mixing cloud  _MixColor spreads from _MixPoint until _MixUniformity = 1 (MixingModel);
+//                 a short ray march through the beaker, only while the liquid is uneven
+//   suspension    solid still in the liquid: cloudy below _CloudTop, clear above (PrecipitateModel)
+//   surface       ripples around _MixPoint while liquid is poured in, roiling while boiling
 
 Shader "ChemLabSim/Liquid"
 {
@@ -44,9 +50,19 @@ Shader "ChemLabSim/Liquid"
         _BubbleIntensity ("Bubble Intensity", Range(0, 1)) = 0
         _AnimSpeed ("Animation Speed", Float) = 1.0
         _FresnelPower ("Fresnel Power", Range(0.5, 5)) = 2.5
-        _TopColor ("Liquid Top Tint", Color) = (0.45, 0.65, 0.85, 0.9)
         _FoamWidth ("Foam Line Width", Range(0, 0.05)) = 0.015
         _FoamAmount ("Foam Amount (grain strength)", Range(0, 1)) = 1
+        _FoamGrain ("Foam Bubbles (0 = smooth, e.g. ice)", Range(0, 1)) = 1
+
+        _MixColor ("Mixing Cloud Color", Color) = (0.32, 0.52, 0.72, 0.80)
+        _MixUniformity ("Mixing Uniformity (1 = even)", Range(0, 1)) = 1
+        _MixTime ("Mixing Rate x Time", Float) = 0
+        _MixPoint ("Pour Point XZ (WS), Ripple Strength", Vector) = (0, 0, 0, 0)
+        _Container ("Container Centre XZ (WS), Inner Radius", Vector) = (0, 0, 0.42, 0)
+        _CloudColor ("Suspended Solid Color", Color) = (1, 1, 1, 1)
+        _CloudAmount ("Suspended Solid Amount", Range(0, 1)) = 0
+        _CloudTop ("Suspension Top (fraction of liquid)", Range(0, 1)) = 1
+        _Roil ("Boiling Surface Height (WS)", Float) = 0
     }
 
     SubShader
@@ -68,6 +84,7 @@ Shader "ChemLabSim/Liquid"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
@@ -89,6 +106,7 @@ Shader "ChemLabSim/Liquid"
                 float3 viewDirWS   : TEXCOORD2;
                 float2 uv          : TEXCOORD3;
                 float  fogFactor   : TEXCOORD4;
+                float  restY       : TEXCOORD5;   // height before the surface is displaced
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -117,9 +135,19 @@ Shader "ChemLabSim/Liquid"
                 half   _BubbleIntensity;
                 half   _AnimSpeed;
                 half   _FresnelPower;
-                half4  _TopColor;
                 half   _FoamWidth;
                 half   _FoamAmount;
+                half   _FoamGrain;
+
+                half4  _MixColor;
+                float4 _MixPoint;
+                float4 _Container;
+                half4  _CloudColor;
+                float  _MixTime;
+                half   _MixUniformity;
+                half   _CloudAmount;
+                half   _CloudTop;
+                float  _Roil;
             CBUFFER_END
 
             // Simple noise for bubble pattern
@@ -138,13 +166,116 @@ Shader "ChemLabSim/Liquid"
                 return wave;
             }
 
+            float Hash3(float3 p)
+            {
+                p = frac(p * 0.3183099 + 0.1);
+                p *= 17.0;
+                return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+            }
+
+            // Froth: packed bubbles of uneven size and place (Voronoi cells). x = bright film between the
+            // bubbles, y = random shade of the bubble. wrapX > 0: the pattern repeats after wrapX cells,
+            // so the wall has no seam.
+            float2 Froth(float2 p, float wrapX, float time)
+            {
+                float2 cell = floor(p), f = p - cell;
+                float d1 = 8.0, d2 = 8.0, shade = 0.0;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float2 o = float2(x, y), id = cell + o;
+                        if (wrapX > 0.0) id.x -= wrapX * floor(id.x / max(wrapX, 1.0));
+                        float a = Hash3(float3(id, 1.7)), b = Hash3(float3(id, 8.3));
+                        float2 q = o + 0.5 + 0.42 * float2(sin(time * 0.7 + a * 6.2832), cos(time * 0.6 + b * 6.2832)) - f;
+                        float d = length(q) - 0.25 * a;   // a: size of the bubble
+                        if (d < d1) { d2 = d1; d1 = d; shade = b; }
+                        else if (d < d2) d2 = d;
+                    }
+                return float2(1.0 - smoothstep(0.03, 0.22, d2 - d1), shade);
+            }
+
+            float ValueNoise(float3 p)
+            {
+                float3 i = floor(p);
+                float3 f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(lerp(Hash3(i),                 Hash3(i + float3(1, 0, 0)), f.x),
+                                 lerp(Hash3(i + float3(0, 1, 0)), Hash3(i + float3(1, 1, 0)), f.x), f.y),
+                            lerp(lerp(Hash3(i + float3(0, 0, 1)), Hash3(i + float3(1, 0, 1)), f.x),
+                                 lerp(Hash3(i + float3(0, 1, 1)), Hash3(i + float3(1, 1, 1)), f.x), f.y), f.z);
+            }
+
+            // Height of the liquid surface above its resting level (world units).
+            float SurfaceHeight(float2 xz, float time)
+            {
+                float h = 0;
+                if (_Roil > 1e-4)
+                {
+                    float2 p = (xz - _Container.xy) / max(_Container.z, 1e-3);
+                    h += _Roil * (ValueNoise(float3(p * 3.0, time * 4.0)) + 0.5 * ValueNoise(float3(p * 7.0, time * 6.5 + 9.0)) - 0.75);
+                }
+                if (_MixPoint.z > 1e-3)
+                {
+                    float d = distance(xz, _MixPoint.xy);
+                    h += _MixPoint.z * 0.010 * sin(d * 55.0 - time * 16.0) * exp(-d * 5.0);
+                }
+                return h;
+            }
+
+            // Share of the poured liquid at a point, before it is even: a jet sinks from the pour point
+            // and its head billows outwards. Distances in container radii, y = 0 at the surface.
+            float MixCloud(float3 posWS, float surfaceY)
+            {
+                float invR = 1.0 / max(_Container.z, 1e-3);
+                float3 q = float3(posWS.x - _MixPoint.x, posWS.y - surfaceY, posWS.z - _MixPoint.y) * invR;
+                float t = _MixTime;
+                float n = ValueNoise(q * 3.1 + float3(0.0, t * 1.6, 0.0)) - 0.5;
+                n += 0.5 * (ValueNoise(q * 6.7 + float3(t * 0.9, t * 2.3, 5.0)) - 0.5);
+
+                float sink = min(_ContainerHeight * invR * 0.7, t * 1.5);
+                float headR = 0.15 + 0.62 * t;
+                float head = smoothstep(headR, headR * 0.4, length(float3(q.x, (q.y + sink) * 1.25, q.z)) + n * 0.6);
+                float jetR = 0.09 + 0.22 * t;
+                float jet = smoothstep(jetR, jetR * 0.3, length(q.xz) + n * 0.25) * step(-sink, q.y) * exp(-t * 1.3);
+                return saturate(max(head, jet));
+            }
+
+            // How much of the poured liquid shows along the view ray inside the beaker (0 old … 1 new).
+            float MixAlongRay(float3 posWS, float3 dir, float surfaceY)
+            {
+                float2 o = posWS.xz - _Container.xy;
+                float a = max(dot(dir.xz, dir.xz), 1e-5);
+                float b = dot(o, dir.xz);
+                float c = dot(o, o) - _Container.z * _Container.z;
+                float len = (-b + sqrt(max(b * b - a * c, 0.0))) / a;
+                float floorY = _ContainerBottomY;
+                if (dir.y < -1e-4) len = min(len, (floorY - posWS.y) / dir.y);
+                if (dir.y >  1e-4) len = min(len, max(0.0, (surfaceY - posWS.y) / dir.y));
+                #if defined(SHADER_API_MOBILE) || defined(SHADER_API_GLES3)
+                    #define MIX_STEPS 6
+                #else
+                    #define MIX_STEPS 14
+                #endif
+                float stepLen = len / MIX_STEPS;
+                float sum = 0;
+                [loop] for (int i = 0; i < MIX_STEPS; i++)
+                    sum += MixCloud(posWS + dir * (stepLen * (i + 0.5)), surfaceY);
+                // Light is absorbed along the ray, so even a thin plume shows (Beer–Lambert).
+                return 1.0 - exp(-5.0 * sum / MIX_STEPS);
+            }
+
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
 
                 float3 posWS = TransformObjectToWorld(IN.positionOS.xyz);
+                OUT.restY = posWS.y;
+                float3 normalWS = TransformObjectToWorldNormal(IN.normalOS);
+                // Only the surface moves: its cap and the top edge of the wall.
+                if (IN.positionOS.y > 0.999)
+                    posWS.y += SurfaceHeight(posWS.xz, _Time.y);
                 OUT.positionWS = posWS;
-                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
+                OUT.normalWS = normalWS;
                 OUT.positionCS = TransformWorldToHClip(posWS);
                 OUT.viewDirWS = GetWorldSpaceNormalizeViewDir(posWS);
                 OUT.uv = IN.uv;
@@ -153,10 +284,10 @@ Shader "ChemLabSim/Liquid"
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            half4 frag(Varyings IN, bool isFront : SV_IsFrontFace) : SV_Target
             {
                 half time = _Time.y;
-                half yNorm = saturate((IN.positionWS.y - _ContainerBottomY) / max(_ContainerHeight, 1e-4h));
+                half yNorm = saturate((IN.restY - _ContainerBottomY) / max(_ContainerHeight, 1e-4h));
 
                 // --- Layer boundaries (stacked from bottom to top) ---
                 half settleNoise = (SimpleNoise(IN.uv * 10.0 + float2(time * _SolidAnimSpeed * 0.15, 0)) - 0.5) * 0.02 * (1.0 - _SolidSettle);
@@ -168,31 +299,51 @@ Shader "ChemLabSim/Liquid"
                 half foamTop = saturate(liquidTop + _FoamHeight + foamWave);
 
                 half edge = max(0.001h, _BandSoftness);
-                // smoothstep-only layered blending (no hard band if-branches)
-                half solidAccum = smoothstep(0.0h, max(1e-4h, solidTop), yNorm);
-                half liquidAccum = smoothstep(solidTop, max(solidTop + 1e-4h, liquidTop), yNorm);
-                half foamAccum = smoothstep(liquidTop, max(liquidTop + 1e-4h, liquidTop + _FoamHeight), yNorm);
-
-                // No solid band at all when there is no solid; otherwise the bottom cap
-                // (yNorm = 0) would always draw as powder.
-                half solidMask = saturate(1.0h - solidAccum) * step(0.002h, _SolidHeight);
-                half liquidMask = saturate(1.0h - liquidAccum - solidMask);
-                half foamMask = saturate(liquidAccum - foamAccum);
+                // Each band is whole up to its top and gives way to the next over a short edge.
+                half solidMask = (1.0h - smoothstep(solidTop, solidTop + edge, yNorm)) * step(0.002h, _SolidHeight);
+                half liquidMask = (1.0h - solidMask)
+                                * (1.0h - _FoamAmount * smoothstep(liquidTop, liquidTop + edge, yNorm));   // no foam: liquid to the top
+                half foamMask = saturate(1.0h - solidMask - liquidMask);
 
                 // Smooth top fade instead of hard discard.
                 half coverage = 1.0h - smoothstep(foamTop - edge, foamTop + edge, yNorm);
+                if (IN.normalWS.y > 0.5) coverage = 1.0h;   // the top of the mesh is the top of the foam
+                coverage = lerp(1.0h, coverage, _FoamAmount);   // a calm surface ends where the mesh ends
 
                 // --- Bottom solid band (rough + opaque + settles) ---
                 half solidNoise = SimpleNoise(IN.uv * 22.0 + float2(time * _SolidAnimSpeed * 0.3, time * _SolidAnimSpeed * 0.1));
                 half4 solidCol = _SolidColor;
-                solidCol.rgb *= lerp(0.75h, 1.2h, solidNoise);
+                solidCol.rgb *= lerp(0.88h, 1.08h, solidNoise);
                 solidCol.a = saturate(_SolidColor.a + 0.15h);
 
                 // --- Middle liquid band (smooth + refractive-ish) ---
                 half4 liquidCol = _LiquidColor;
+                float surfaceY = _ContainerBottomY + _ContainerHeight * (solidTop + _LiquidHeight);
+                half mixed = 1.0h;
+                if (_MixUniformity < 0.995h)
+                {
+                    // The far wall only needs the average colour; the near wall looks into the cloud.
+                    float cloud = isFront
+                        ? MixAlongRay(IN.positionWS, -normalize(IN.viewDirWS), surfaceY) : 0.0;
+                    mixed = saturate(_MixUniformity + (1.0h - _MixUniformity) * cloud);
+                    liquidCol = lerp(_LiquidColor, _MixColor, mixed);
+                }
                 half distToLiquidSurface = max(0.0h, liquidTop - yNorm);
                 half topBlend = saturate(1.0h - distToLiquidSurface * 8.0h);
-                liquidCol = lerp(liquidCol, _TopColor, topBlend * 0.3h);
+                liquidCol = lerp(liquidCol, half4(lerp(liquidCol.rgb, 1.0h, 0.25h), liquidCol.a), topBlend * 0.3h);
+
+                // Suspended solid: cloudy up to a front that sinks as the solid settles.
+                if (_CloudAmount > 0.002h)
+                {
+                    float3 flow = IN.positionWS * 7.0 + float3(0.0, time * 0.35, 0.0);
+                    half grain = ValueNoise(flow) * 0.65 + ValueNoise(flow * 2.7) * 0.35;
+                    half yLiquid = saturate((yNorm - solidTop) / max(_LiquidHeight, 1e-3h));
+                    half below = 1.0h - smoothstep(_CloudTop - 0.10h, _CloudTop + 0.04h, yLiquid + (grain - 0.5h) * 0.16h);
+                    below = lerp(below, 1.0h, step(0.999h, _CloudTop));
+                    half density = saturate(_CloudAmount * below * mixed * lerp(0.7h, 1.2h, grain));
+                    liquidCol.rgb = lerp(liquidCol.rgb, _CloudColor.rgb * lerp(0.82h, 1.05h, grain), density * 0.92h);
+                    liquidCol.a = lerp(liquidCol.a, 0.96h, density);
+                }
 
                 // pseudo-refraction highlight via animated normal-ish term
                 half pseudoRefraction = 0.5h + 0.5h * sin((IN.positionWS.x * 6.0 + IN.positionWS.z * 5.0) + time * _LiquidAnimSpeed * 2.0);
@@ -200,14 +351,18 @@ Shader "ChemLabSim/Liquid"
 
                 // --- Top foam band (noisy + fading) ---
                 half4 foamCol = _FoamColor;
-                float2 foamUV = IN.uv * 28.0;
-                foamUV.y -= time * _FoamAnimSpeed * 1.5;
-                // Foam = packed round bubbles: one bubble per cell, random size per cell.
-                half foamNoise = SimpleNoise(floor(foamUV));
-                half foamDist = length(frac(foamUV) - 0.5);
-                half foamGrain = smoothstep(0.30h + foamNoise * 0.18h, 0.16h, foamDist);
+                half foamGrain = 0.5h;
+                if (_FoamAmount * _FoamGrain > 0.01h)
+                {
+                    const float around = 120.0;   // bubbles around the wall
+                    float perUnit = around / (6.2832 * max(_Container.z, 1e-3));
+                    float2 froth = IN.normalWS.y > 0.5
+                        ? Froth((IN.positionWS.xz - _Container.xy) * perUnit + 200.0, 0.0, time)
+                        : Froth(float2(IN.uv.x * around, IN.restY * perUnit), around, time);
+                    foamGrain = lerp(0.5h, saturate(0.35h + 0.35h * froth.y + 0.4h * froth.x), _FoamGrain);
+                }
                 half foamFade = saturate(1.0h - (yNorm - liquidTop) / max(_FoamHeight, 0.001h));
-                foamCol.a *= foamFade * lerp(1.0h, lerp(0.45h, 1.0h, foamGrain), _FoamAmount);
+                foamCol.a *= lerp(1.0h, 0.7h + 0.3h * foamFade, _FoamAmount) * lerp(1.0h, lerp(0.75h, 1.25h, foamGrain), _FoamAmount);
                 foamCol.rgb += foamGrain * _BubbleIntensity * 0.20h * _FoamAmount;
 
                 half4 col = 0;
@@ -221,8 +376,11 @@ Shader "ChemLabSim/Liquid"
                 // Bubble overlay across liquid + foam
                 if (_BubbleIntensity > 0.01)
                 {
-                    float2 bubbleUV = IN.uv * 8.0;
-                    bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);
+                    // Round on the wall: the same number of cells per unit of length both ways, 40 around.
+                    float2 bubbleUV = abs(IN.normalWS.y) > 0.5
+                        ? (IN.positionWS.xz - _Container.xy) * 40.0 / (6.2832 * max(_Container.z, 1e-3)) + 200.0
+                        : float2(IN.uv.x * 40.0, IN.restY * 40.0 / (6.2832 * max(_Container.z, 1e-3)));
+                    if (abs(IN.normalWS.y) <= 0.5) bubbleUV.y -= time * (_FoamAnimSpeed + 0.5h);   // rising, not drifting across the top
                     half bubbleNoise = SimpleNoise(floor(bubbleUV));
                     // round bubble in ~10% of the cells, bright rim and darker centre
                     half bubbleDist = length(frac(bubbleUV) - 0.5);
@@ -231,6 +389,20 @@ Shader "ChemLabSim/Liquid"
                     half bubbleFade = frac(bubbleUV.y) * (1.0h - frac(bubbleUV.y)) * 4.0h;
                     half bubbleLayerMask = saturate(liquidMask + foamMask);
                     col.rgb += bubbleMask * bubbleFade * _BubbleIntensity * 0.35h * bubbleLayerMask;
+                }
+
+                // Light on the moving surface: ripples from the pour, roiling while boiling.
+                if (IN.normalWS.y > 0.5 && (_Roil > 1e-4 || _MixPoint.z > 1e-3))
+                {
+                    const float e = 0.012;
+                    float h0 = SurfaceHeight(IN.positionWS.xz, time);
+                    float2 slope = float2(SurfaceHeight(IN.positionWS.xz + float2(e, 0), time) - h0,
+                                          SurfaceHeight(IN.positionWS.xz + float2(0, e), time) - h0) / e;
+                    float3 n = normalize(float3(-slope.x, 1.0, -slope.y));
+                    float3 l = normalize(float3(-0.45, 0.8, 0.4));   // towards the rim light behind the beaker
+                    half spec = pow(saturate(dot(n, normalize(l + IN.viewDirWS))), 60.0);
+                    col.rgb += (spec * 0.7 + (n.x + n.z) * 0.10) * coverage;
+                    col.a = saturate(col.a + spec * 0.5h * coverage);
                 }
 
                 // Glow (energy mapping)

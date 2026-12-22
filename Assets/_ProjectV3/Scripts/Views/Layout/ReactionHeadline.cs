@@ -16,6 +16,12 @@ namespace ChemLabSimV3.Views.Layout
         private CanvasGroup group;
         private float targetAlpha;
 
+        public bool Visible => targetAlpha > 0f && !Covered;
+        /// <summary>Something else is open where the headline stands.</summary>
+        public bool Covered { get; set; }
+        /// <summary>Height of the lines shown, before the headline is scaled.</summary>
+        public float Height => LayoutUtility.GetPreferredHeight((RectTransform)transform);
+
         public static ReactionHeadline Create(RectTransform parent)
         {
             var go = new GameObject("ReactionHeadline", typeof(RectTransform));
@@ -58,6 +64,9 @@ namespace ChemLabSimV3.Views.Layout
             text.enableWordWrapping = true;
             text.raycastTarget = false;
             text.richText = true;
+            // One font for both languages: the outline gives the label a material of its own, tied to
+            // the letters of the font it was made with, so a later change of font garbles the text.
+            if (SymbolFontFallback.Font != null) text.font = SymbolFontFallback.Font;
             // Readable over the 3D scene without a panel behind it.
             text.outlineWidth = 0.15f;
             text.outlineColor = new Color32(0, 0, 0, 160);
@@ -89,7 +98,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private void Update()
         {
-            group.alpha = Mathf.MoveTowards(group.alpha, targetAlpha, Time.unscaledDeltaTime * 3f);   // also while paused
+            group.alpha = Mathf.MoveTowards(group.alpha, Covered ? 0f : targetAlpha, Time.unscaledDeltaTime * 3f);   // also while paused
         }
 
         private void OnEvaluated(ReactionEvaluatedEvent e)

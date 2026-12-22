@@ -21,6 +21,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float BuretteScaleHeight = 0.75f; // 50 mL mark → 0 mL mark
         private static readonly GraduatedScale BuretteScale = GraduatedScale.Burette50(BuretteScaleHeight);
         private const float BuretteBottom = 1.15f;      // tip just above the beaker rim (1.10)
+        public static readonly Vector3 BuretteTop = new Vector3(0f, BuretteBottom + 0.08f + BuretteLength + 0.02f, 0.12f);
         private const float FlameSeconds = 8f;
         private static readonly Color BurnerBlue = new Color(0.35f, 0.55f, 1f);
         private static readonly Vector3 BurnerPos = new Vector3(0.70f, -HotPlate.Height, 0.05f);

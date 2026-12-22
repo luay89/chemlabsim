@@ -11,6 +11,10 @@ namespace ChemLabSimV3.Views.Bench3D
     {
         public const float Height = 0.09f;   // the beaker stands this much higher than the bench
 
+        /// <summary>Layer of the parts the plate's light must not touch: on glossy glass and ceramic a point
+        /// light shows up as a red dot floating in the beaker, while a real ring has no such point.</summary>
+        public const int NoPlateLightLayer = 1;   // built-in "TransparentFX"
+
         private const float AmbientC = 30f;
         private const float FullGlowC = 500f;
 
@@ -48,6 +52,7 @@ namespace ChemLabSimV3.Views.Bench3D
             top.transform.localPosition = new Vector3(0f, Height - 0.006f, 0f);
             top.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.05f, 0.05f, 0.06f), 0.85f);
             Destroy(top.GetComponent<Collider>());
+            top.layer = NoPlateLightLayer;   // the additive ring below already colours it
 
             // Heating ring: additive quad lying on the ceramic top, coloured by temperature.
             ring = Bench3DMeshes.Particle(Bench3DMeshes.SoftCircle(128, 0.55f), true, 2995);
@@ -88,6 +93,7 @@ namespace ChemLabSimV3.Views.Bench3D
             underLight.type = LightType.Point;
             underLight.range = 1.4f;
             underLight.intensity = 0f;
+            underLight.cullingMask = ~(1 << NoPlateLightLayer);
         }
 
         /// <summary>Colour of hot metal at a heat level 0..1 (dull red → orange → yellow-white).</summary>
