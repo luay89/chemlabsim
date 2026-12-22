@@ -34,7 +34,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#66CCFF",
+      "color_change": "",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 5,
@@ -888,7 +888,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#CFE8FF",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 12,
@@ -1405,7 +1405,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#E6CCFF",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 55,
@@ -7811,7 +7811,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#ADD8E6",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": -30,

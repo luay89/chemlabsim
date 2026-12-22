@@ -63,6 +63,13 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(Net("rxn_443").Available, Is.False);   // milk + vinegar: names, not formulas
         }
 
+        [TestCase("rxn_001")]   // NaCl
+        [TestCase("rxn_012")]   // NaAlO2
+        [TestCase("rxn_019")]   // KOH
+        [TestCase("rxn_105")]   // BaCl2
+        public void SolutionsOfColourlessIons_AreNotTinted(string id)
+            => Assert.That(db.reactions.First(r => r.id == id).visual_effects.color_change, Is.Empty);
+
         [Test]
         public void Charges_AreReadFromTheSpeciesName()
         {

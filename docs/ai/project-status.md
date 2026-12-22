@@ -368,7 +368,7 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
   - `Engine/Materials/`: `MaterialCatalog` (shelves, colours, acid strength), `HouseholdCatalog` (17 products from `Resources/Data/household.json`, written by `tools/reactions/household_007.py`), `BottleChoice` (product + dilution). `LabInputController.SelectBottle` puts a bottle in a slot; `TryGetMaterial` then returns that bottle's data.
   - `Engine/Chemistry/NetIonicEquation`, `VesselContents` (amounts follow the simulation; partial and equilibrium reactions show no amounts), `Engine/Assistant/ReactionWhyAr`.
   - Views: `MaterialPickerView` (category bar above the hint), `ContentsPanelView` (first panel of the Result tab). Tour: `MaterialPickerTour`.
-  - Data: `material_names_006.py` (Arabic names, 10 new records: 134 materials), `batch_006.py` (rxn_432–445: 436 reactions; the new ones have no sourced ΔH°).
+  - Data: `material_names_006.py` (Arabic names, 10 new records: 134 materials), `batch_006.py` (rxn_432–445: 436 reactions; the new ones have no sourced ΔH°), `solution_colours_008.py` (rxn_001, 012, 019, 105 give colourless solutions).
   - Checked outside Unity only: compiles against Unity reference assemblies, Domain tests run on .NET. Play Mode, the EditMode run in Unity and the layout on screen are pending.
 
 ## Factual Constraints For Future Tasks
