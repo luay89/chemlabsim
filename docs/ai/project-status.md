@@ -287,7 +287,8 @@ then fix whatever the summary reports. Until then every "not tested on a device"
   - **Facts in Arabic:** name, origin of the name, state, position with a miniature table, mass, density, melting and boiling points in K, °C and °F, electrons per shell. Estimated and predicted values say so.
 - **Data:** `Resources/Data/element_card.json`, from `tools/elements/build_element_card.py` (`element_card_ar.py` + the NIST snapshot `nist_strong_lines.json`, made by `extract_nist_lines.py`).
 - **Arabic text** uses `ArabicText` (commit f9374b04, shared with branch `claude/project-thread-pmxfoq`).
-- **Verified in Unity 2022.3.62f3 (2026-12-22, commit 80341e42):** EditMode 444/444, Linux build OK, tour 156/156 checks with 0 exceptions. Reading the screenshots found wrong spectrum colours at both ends, liquids floating in the cube, a see-through panel and small electron counts. Fixed in 55c71c47, verified the same way (EditMode 445/445, tour 156/156, isolated save). Uneven heading spacing and a crimson tint in deep red were fixed after that run. Android not tested.
+- **Verified in Unity 2022.3.62f3 (2026-12-22, commit e540c91f):** EditMode 445/445, Linux build OK without shader warnings, tour 156/156 checks with 0 exceptions (isolated save), screenshots read at 1920×1080. Not tested: 2400×1080, the phone layout, Android.
+- **Arabic font:** `NotoSansArabic-Regular SDF`, the default TMP fallback, holds only some letter shapes and has a 2.1 em line height, so mixed lines doubled in height. Arabic labels set `SymbolFontFallback.Font` (DejaVu Sans) as their own font.
 - **Warning:** `ScreenshotTour` plays the real game, so it writes points and notebook entries into the player's own PlayerPrefs. Run the player with `XDG_CONFIG_HOME` set to an empty folder. This run did not, and changed the developer's saved progress (385 to 885 points).
 - **ScreenshotTour** has new steps (`element_card_*`) and checks (`eca`, `eco`, `ecl`, `ecg`).
 
