@@ -144,6 +144,7 @@ namespace ChemLabSimV3.DebugTools
             yield return PeriodicTableTour();
             yield return LearnTour();
             yield return PredictTour();
+            yield return MaterialPickerTour();
 
             Click(GameObject.Find("AssistantTab")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.6f);
@@ -430,6 +431,43 @@ namespace ChemLabSimV3.DebugTools
             SetCurrent(false);
         }
 
+        // Category bar, household products, dilution and the live contents panel.
+        private IEnumerator MaterialPickerTour()
+        {
+            ResetConditions();
+            Click(GameObject.Find("ResultTab")?.GetComponent<Button>());
+            Click(GameObject.Find("Shelf_Household")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_a_household");
+            Verify("picker_household", "cards=17");
+
+            Click(GameObject.Find("Card_vinegar")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            Verify("picker_vinegar", "ra=CH3COOH;pick~0.833 M;cont~0.833 M;phv=2.42");
+            Click(GameObject.Find("Card_baking_soda")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_b_vinegar_soda");
+
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(8f);
+            yield return Capture("picker_c_fizz");
+            // 25 mL of 0.833 M = 20.8 mmol acid; 2 g NaHCO3 = 23.8 mmol, so 2.98 mmol of it is left.
+            Verify("contents_fizz", "cont~NaHCO3 2.98;cont~CO2 20.8;ionic~CH<sub>3</sub>COOH;why~CO₂");
+
+            Click(GameObject.Find("Shelf_Indicators")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_d_indicators");
+            Verify("picker_indicators", "cards=3");
+            Click(GameObject.Find("Shelf_Acids")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.4f);
+            Click(GameObject.Find("Dilution_100")?.GetComponent<Button>());
+            Click(GameObject.Find("Card_HCl")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("picker_e_dilute_acid");
+            Verify("picker_dilute_acid", "ra=HCl;pick~0.01 M;phv=2.00");
+            Click(GameObject.Find("ClosePicker")?.GetComponent<Button>());
+        }
+
         private IEnumerator PeriodicTableTour()
         {
             Click(GameObject.Find("PeriodicTableButton")?.GetComponent<Button>());
@@ -509,6 +547,11 @@ namespace ChemLabSimV3.DebugTools
                 case "ra":     return FindObjectsOfType<ReagentDropdownView>(true).FirstOrDefault(v => v.name.StartsWith("ReagentA"))?.GetSelectedValue();
                 case "volc":   return CardLine("VolumeTag", 2);
                 case "learn":  return FindObjectOfType<LearnView>(true)?.StepText;
+                case "cont":   return FindObjectOfType<ContentsPanelView>(true)?.ContentsText;
+                case "why":    return FindObjectOfType<ContentsPanelView>(true)?.WhyText;
+                case "ionic":  return FindObjectOfType<ContentsPanelView>(true)?.IonicText;
+                case "pick":   return FindObjectOfType<MaterialPickerView>(true)?.InfoText;
+                case "cards":  return FindObjectOfType<MaterialPickerView>(true)?.CardCount.ToString();
                 case "learnlist": return FindObjectOfType<LearnView>(true)?.ListText;
                 case "predict": return FindObjectOfType<PredictView>(true)?.CardText;
                 case "beaker": var bench = FindObjectOfType<LabBench3D>(); return bench == null ? null

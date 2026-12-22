@@ -6,7 +6,7 @@
 //   concentration of a dissolved substance   c = n / V, V = total liquid volume (volumes additive)
 //   mass   m = n · M
 // The numbers are only given when the engine ran the reaction to completion. A reaction that ran
-// partly has an unknown extent, so its lines carry no amounts, only a note; one that did not run
+// partly, or that stops at an equilibrium, has an unknown extent, so its lines carry no amounts, only a note; one that did not run
 // leaves the reagents as they were. A value that cannot be worked out is NaN, never a guess.
 
 using System;
@@ -18,7 +18,7 @@ namespace ChemLabSimV3.Engine.Chemistry
 {
     public enum ContentRole { InBeaker, Waiting, Product }
 
-    public enum ContentsStage { BeforeMixing, NotReacted, Reacting, Finished, PartlyReacted, AmountsUnknown }
+    public enum ContentsStage { BeforeMixing, NotReacted, Reacting, Finished, PartlyReacted, Equilibrium, AmountsUnknown }
 
     public class ContentLine
     {
@@ -66,9 +66,10 @@ namespace ChemLabSimV3.Engine.Chemistry
             }
 
             var solved = evaluation?.Stoichiometry;
-            if (!complete || solved == null || !solved.Success)
+            if (!complete || StopsAtEquilibrium(reaction) || solved == null || !solved.Success)
             {
-                contents.Stage = complete ? ContentsStage.AmountsUnknown : ContentsStage.PartlyReacted;
+                contents.Stage = !complete ? ContentsStage.PartlyReacted
+                               : StopsAtEquilibrium(reaction) ? ContentsStage.Equilibrium : ContentsStage.AmountsUnknown;
                 foreach (var a in amounts)
                     contents.Lines.Add(new ContentLine { Formula = a.Formula, State = Short(a.State), Role = ContentRole.InBeaker });
                 foreach (var p in reaction.products)
@@ -100,6 +101,14 @@ namespace ChemLabSimV3.Engine.Chemistry
             foreach (var line in contents.Lines) contents.Derive(line);
             return contents;
         }
+
+        /// <summary>
+        /// Reactions that stop well before completion: a weak acid ionising, a slightly soluble salt, an
+        /// esterification, and ammonia synthesis. How far they go is not calculated here.
+        /// </summary>
+        public static bool StopsAtEquilibrium(ReactionEntry r)
+            => r.isReversible || r.reactionType == "Equilibrium" || r.reactionType == "Dissociation" || r.reactionType == "Esterification"
+               || (r.reactants.Any(c => c.formula == "N2") && r.products.Any(c => c.formula == "NH3"));
 
         private ContentLine Line(string formula, string state, ContentRole role, double moles)
         {

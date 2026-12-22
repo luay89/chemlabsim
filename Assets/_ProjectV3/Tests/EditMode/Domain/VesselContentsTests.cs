@@ -98,6 +98,19 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(Line(c, "NaCl"), Is.Not.Null);
         }
 
+        [TestCase("rxn_112")]   // esterification
+        [TestCase("rxn_137")]   // acetic acid ionising
+        [TestCase("rxn_130")]   // N2 + 3 H2
+        public void Equilibria_AreNotShownAsComplete(string id)
+        {
+            var r = Get(id);
+            Assert.That(VesselContents.StopsAtEquilibrium(r), Is.True);
+            var amounts = r.reactants.Select(c => new ReagentAmountInput { Formula = c.formula, Value = 1, Unit = "mol", State = c.state }).ToList();
+            var c2 = VesselContents.After(r, AmountEvaluator.Evaluate(r, amounts), true, true, 1);
+            Assert.That(c2.Stage, Is.EqualTo(ContentsStage.Equilibrium));
+            Assert.That(c2.Lines.All(l => double.IsNaN(l.Moles)));
+        }
+
         [Test]
         public void NotReacted_KeepsTheReagents()
         {

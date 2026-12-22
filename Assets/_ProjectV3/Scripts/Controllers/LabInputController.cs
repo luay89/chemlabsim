@@ -12,6 +12,7 @@ using System.Linq;
 using UnityEngine;
 using ChemLabSimV3.Core;
 using ChemLabSimV3.Data;
+using ChemLabSimV3.Engine.Materials;
 using ChemLabSimV3.Events;
 using ChemLabSimV3.Services;
 using ChemLabSimV3.Views;
@@ -82,6 +83,11 @@ namespace ChemLabSimV3.Controllers
         private LabInputViewModel inputState;
         private List<string> availableReagents = new List<string>();
         private Dictionary<string, ChemicalMaterial> materialLookup = new Dictionary<string, ChemicalMaterial>();
+        // Bottles chosen in the material picker (a household product, a dilution): formula → choice and
+        // the material record with that bottle's data. A reagent without an entry is the lab's own bottle.
+        private readonly Dictionary<string, BottleChoice> bottles = new Dictionary<string, BottleChoice>();
+        private readonly Dictionary<string, ChemicalMaterial> bottledMaterials = new Dictionary<string, ChemicalMaterial>();
+        private bool keepBottles;   // true while the reagent lists are set by code, not by the student
         private int currentLanguageIndex;
 
         // -- Read-only -----------------------------------------
@@ -324,10 +330,12 @@ namespace ChemLabSimV3.Controllers
             var labels = availableReagents.Select(f => GetDisplayLabel(f)).ToList();
 
             // Re-populate and restore selections
+            keepBottles = true;
             if (reagentADropdown != null) { reagentADropdown.SetOptions(labels, availableReagents, allowEmpty: false); reagentADropdown.SelectFormula(selA); }
             if (reagentBDropdown != null) { reagentBDropdown.SetOptions(labels, availableReagents, allowEmpty: true); reagentBDropdown.SelectFormula(selB); }
             if (reagentCDropdown != null) { reagentCDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentCDropdown.SelectFormula(selC); }
             if (reagentDDropdown != null) { reagentDDropdown.SetOptions(labels, availableReagents, allowEmpty: true);  reagentDDropdown.SelectFormula(selD); }
+            keepBottles = false;
         }
 
         private void SetDefaults()
@@ -390,13 +398,67 @@ namespace ChemLabSimV3.Controllers
         private void OnReagentAChanged(string value)
         {
             inputState.ReagentA = value;
+            UseLabBottle(0, value);
             ConfigureAmount(0, value);
             NotifyInputChanged();
             PublishMaterialPreview();
         }
-        private void OnReagentBChanged(string value) { inputState.ReagentB = value; ConfigureAmount(1, value); NotifyInputChanged(); }
-        private void OnReagentCChanged(string value) { inputState.ReagentC = value; ConfigureAmount(2, value); NotifyInputChanged(); }
-        private void OnReagentDChanged(string value) { inputState.ReagentD = value; ConfigureAmount(3, value); NotifyInputChanged(); }
+        private void OnReagentBChanged(string value) { inputState.ReagentB = value; UseLabBottle(1, value); ConfigureAmount(1, value); NotifyInputChanged(); }
+        private void OnReagentCChanged(string value) { inputState.ReagentC = value; UseLabBottle(2, value); ConfigureAmount(2, value); NotifyInputChanged(); }
+        private void OnReagentDChanged(string value) { inputState.ReagentD = value; UseLabBottle(3, value); ConfigureAmount(3, value); NotifyInputChanged(); }
+
+        // -- Bottles (material picker) --------------------------
+
+        /// <summary>Puts a bottle in reagent slot 0–3 (A–D) and starts a new experiment with it.</summary>
+        public bool SelectBottle(int slot, BottleChoice bottle)
+        {
+            var rows = new[] { reagentADropdown, reagentBDropdown, reagentCDropdown, reagentDDropdown };
+            if (bottle == null || slot < 0 || slot >= rows.Length || rows[slot] == null
+                || !availableReagents.Contains(bottle.Formula) || !materialLookup.TryGetValue(bottle.Formula, out var lab))
+                return false;
+
+            bottles[bottle.Formula] = bottle;
+            bottledMaterials[bottle.Formula] = bottle.AsMaterial(lab);
+
+            keepBottles = true;
+            rows[slot].SelectFormula(bottle.Formula);
+            keepBottles = false;
+
+            // The list only reports a change of formula; the same formula from another bottle is new too.
+            ConfigureAmount(slot, bottle.Formula);
+            NotifyInputChanged();
+            PublishMaterialPreview();
+            return true;
+        }
+
+        /// <summary>Empties reagent slot B, C or D (reagent A is always filled).</summary>
+        public void ClearReagent(int slot)
+        {
+            var rows = new[] { reagentADropdown, reagentBDropdown, reagentCDropdown, reagentDDropdown };
+            if (slot > 0 && slot < rows.Length && rows[slot] != null) rows[slot].SelectNone();
+        }
+
+        /// <summary>The bottle chosen in the picker for a reagent, or null for the lab's own bottle.</summary>
+        public BottleChoice BottleOf(string formula)
+            => !string.IsNullOrEmpty(formula) && bottles.TryGetValue(formula.Trim(), out var bottle) ? bottle : null;
+
+        /// <summary>The lab's own record of a reagent, whatever bottle is chosen for it.</summary>
+        public bool TryGetLabMaterial(string formula, out ChemicalMaterial material)
+        {
+            material = null;
+            return !string.IsNullOrEmpty(formula) && materialLookup.TryGetValue(formula.Trim(), out material) && material != null;
+        }
+
+        /// <summary>A reagent picked in the list comes from the lab's bottle, unless another slot uses the chosen one.</summary>
+        private void UseLabBottle(int slot, string formula)
+        {
+            if (keepBottles || string.IsNullOrEmpty(formula)) return;
+            var formulas = new[] { inputState.ReagentA, inputState.ReagentB, inputState.ReagentC, inputState.ReagentD };
+            for (int i = 0; i < formulas.Length; i++)
+                if (i != slot && formulas[i] == formula) return;
+            bottles.Remove(formula);
+            bottledMaterials.Remove(formula);
+        }
 
         // -- Amounts (Stage 5) ----------------------------------
 
@@ -429,7 +491,7 @@ namespace ChemLabSimV3.Controllers
         private void ConfigureAmount(int slot, string formula)
         {
             var view = amountViews[slot];
-            if (string.IsNullOrWhiteSpace(formula) || !materialLookup.TryGetValue(formula.Trim(), out var mat) || mat == null)
+            if (string.IsNullOrWhiteSpace(formula) || !TryGetMaterial(formula, out var mat))
             {
                 amountValues[slot] = double.NaN;
                 amountUnits[slot] = string.Empty;
@@ -473,7 +535,7 @@ namespace ChemLabSimV3.Controllers
             {
                 if (string.IsNullOrWhiteSpace(formulas[i])) continue;
                 string f = formulas[i].Trim();
-                materialLookup.TryGetValue(f, out var mat);
+                TryGetMaterial(f, out var mat);
                 list.Add(AmountInputFor(f, mat, amountValues[i], amountUnits[i]));
             }
             return list;
@@ -547,19 +609,24 @@ namespace ChemLabSimV3.Controllers
         {
             state = "solid";
             colorHex = string.Empty;
-            if (string.IsNullOrEmpty(formula) || !materialLookup.TryGetValue(formula, out var mat) || mat == null)
+            if (!TryGetMaterial(formula, out var mat))
                 return false;
             state = mat.GetState();
             colorHex = mat.color ?? string.Empty;
             return true;
         }
 
-        /// <summary>The material record of a reagent (read-only use).</summary>
+        /// <summary>The material record of a reagent, with the data of the bottle chosen for it (read-only use).</summary>
         public bool TryGetMaterial(string formula, out ChemicalMaterial material)
         {
             material = null;
-            return !string.IsNullOrEmpty(formula) && materialLookup.TryGetValue(formula.Trim(), out material) && material != null;
+            if (string.IsNullOrEmpty(formula)) return false;
+            string f = formula.Trim();
+            return (bottledMaterials.TryGetValue(f, out material) || materialLookup.TryGetValue(f, out material)) && material != null;
         }
+
+        /// <summary>The selected reagents with their amounts, as the Mix button would send them.</summary>
+        public List<ReagentAmountInput> CurrentAmounts() => BuildAmounts();
 
         /// <summary>Amount typed for reagent slot 0–3 (A–D).</summary>
         public bool TryGetAmount(int slot, out double value, out string unit)
@@ -573,8 +640,7 @@ namespace ChemLabSimV3.Controllers
         public bool TryGetStockConcentration(string formula, out double molar)
         {
             molar = double.NaN;
-            if (string.IsNullOrEmpty(formula) || !materialLookup.TryGetValue(formula, out var mat) || mat == null
-                || mat.stockConcentrationM <= 0f)
+            if (!TryGetMaterial(formula, out var mat) || mat.stockConcentrationM <= 0f)
                 return false;
             molar = mat.stockConcentrationM;
             return true;
@@ -587,8 +653,7 @@ namespace ChemLabSimV3.Controllers
             string state = "solid";
             string colorHex = string.Empty;
 
-            if (!string.IsNullOrEmpty(formula)
-                && materialLookup.TryGetValue(formula, out var mat) && mat != null)
+            if (TryGetMaterial(formula, out var mat))
             {
                 state = mat.GetState();
                 colorHex = mat.color ?? string.Empty;

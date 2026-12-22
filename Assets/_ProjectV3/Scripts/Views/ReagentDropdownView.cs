@@ -136,6 +136,18 @@ namespace ChemLabSimV3.Views
             dropdown.RefreshShownValue();
         }
 
+        /// <summary>Chooses the "-" row, when this list has one.</summary>
+        public void SelectNone()
+        {
+            if (dropdown == null || !allFormulas.Contains(string.Empty) || selectedFormula.Length == 0) return;
+            if (searchField != null) searchField.SetTextWithoutNotify(string.Empty);
+            ShowEntries(null);
+            dropdown.SetValueWithoutNotify(formulaValues.IndexOf(string.Empty));
+            dropdown.RefreshShownValue();
+            selectedFormula = string.Empty;
+            OnValueChanged?.Invoke(selectedFormula);
+        }
+
         // -- Search filter -------------------------------------
 
         private void HandleSearchChanged(string text)

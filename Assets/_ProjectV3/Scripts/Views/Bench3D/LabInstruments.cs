@@ -268,12 +268,24 @@ namespace ChemLabSimV3.Views.Bench3D
             UpdatePh();
         }
 
+        /// <summary>True once the poured reagent has reached the beaker and the reaction's readings are shown.</summary>
+        public bool ReactionVisible => reactionVisible;
+
+        /// <summary>The temperature the thermometer shows.</summary>
+        public float ShownTemperatureC => shownC;
+
+        /// <summary>The pH the meter shows (or why it shows none).</summary>
+        public PhResult ShownPh => shownPh;
+
+        private PhResult shownPh = PhResult.Unsupported("no experiment yet");
+
         private void UpdatePh()
         {
             var ph = titrating ? titrationPh : reactionVisible && haveAfterMix ? afterMix : beforeMix;
             // The pH models are for 25 °C (Kw = 1.0 × 10⁻¹⁴); a heated sample is outside them.
             if (heatingActive && Math.Abs(heatingC - 25.0) > 1.0)
                 ph = PhResult.Unsupported("pH is modelled at 25 °C only (Kw changes with temperature)");
+            shownPh = ph;
             PhDisplay(ph, out string value, out string caption);
             if (titrating && ph.IsCalculated) caption += " · titration";
             phCard.Value.text = value;
