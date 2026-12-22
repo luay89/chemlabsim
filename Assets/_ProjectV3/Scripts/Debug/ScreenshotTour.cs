@@ -292,7 +292,7 @@ namespace ChemLabSimV3.DebugTools
             Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
             yield return new WaitForSeconds(9f);
             yield return Capture("typed_electrolysis");
-            Verify("typed_electrolysis", "elec~2.5 A;elec~H2;elec~O2");
+            Verify("typed_electrolysis", "elec~2.5 A;elec~H<sub>2</sub>;elec~O<sub>2</sub>");
         }
 
         // The same lab in Arabic; every text that has no translation is logged.

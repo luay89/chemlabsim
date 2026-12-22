@@ -58,6 +58,9 @@ namespace ChemLabSimV3.Views.Layout
             text.enableWordWrapping = true;
             text.raycastTarget = false;
             text.richText = true;
+            // One font for both languages: the outline gives the label a material of its own, tied to
+            // the letters of the font it was made with, so a later change of font garbles the text.
+            if (SymbolFontFallback.Font != null) text.font = SymbolFontFallback.Font;
             // Readable over the 3D scene without a panel behind it.
             text.outlineWidth = 0.15f;
             text.outlineColor = new Color32(0, 0, 0, 160);
