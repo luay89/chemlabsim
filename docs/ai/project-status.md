@@ -364,7 +364,7 @@ Full report: [reports/2026-09-27-v3-understanding-report.md](reports/2026-09-27-
   - EditMode 176/176; tour 56 shots, 0 exceptions; APK builds.
 
 - 2026-12-22 (branch `claude/project-thread-pmxfoq`): material picker, live contents and household shelf, in Arabic.
-  - `Views/Shared/ArabicText.cs`: use it for every Arabic label (RTLTMPro shapes the letters; the ordering is our own, because RTLTMPro's breaks H₂O, −55.8, 25.0 °C).
+  - `Views/Shared/ArabicText.cs`: use it for every Arabic label (RTLTMPro shapes the letters; the ordering is our own, because RTLTMPro's breaks H₂O, −55.8, 25.0 °C). Set `SymbolFontFallback.Font` on the label too (`UiKit.SetArabic` does both); otherwise two fallback fonts mix and lines double in height.
   - `Engine/Materials/`: `MaterialCatalog` (shelves, colours, acid strength), `HouseholdCatalog` (17 products from `Resources/Data/household.json`, written by `tools/reactions/household_007.py`), `BottleChoice` (product + dilution). `LabInputController.SelectBottle` puts a bottle in a slot; `TryGetMaterial` then returns that bottle's data.
   - `Engine/Chemistry/NetIonicEquation`, `VesselContents` (amounts follow the simulation; partial and equilibrium reactions show no amounts), `Engine/Assistant/ReactionWhyAr`.
   - Views: `MaterialPickerView` (category bar above the hint), `ContentsPanelView` (first panel of the Result tab). Tour: `MaterialPickerTour`.

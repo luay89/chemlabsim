@@ -256,7 +256,7 @@ namespace ChemLabSimV3.Views.Layout
         private void SetInfo(string text)
         {
             InfoText = text;
-            ArabicText.Set(info, text);
+            UiKit.SetArabic(info, text);
         }
 
         private void Highlight()
@@ -307,7 +307,7 @@ namespace ChemLabSimV3.Views.Layout
             var foot = Line(card, "State", 0.03f, 0.24f, 11f, LabTheme.MutedText);
             string strength = m.stockConcentrationM > 0f ? " " + BottleChoice.Molar(m.stockConcentrationM) : string.Empty;
             string hazard = MaterialCatalog.HazardAr(m.hazardLevel);
-            ArabicText.Set(foot, MaterialCatalog.StateAr(m.GetState()) + strength + (hazard.Length > 0 ? $"، <color={HazardColour(m.hazardLevel)}>{hazard}</color>" : string.Empty));
+            UiKit.SetArabic(foot, MaterialCatalog.StateAr(m.GetState()) + strength + (hazard.Length > 0 ? $"، <color={HazardColour(m.hazardLevel)}>{hazard}</color>" : string.Empty));
         }
 
         private void IndicatorCard(IndicatorEntry indicator)
@@ -327,7 +327,7 @@ namespace ChemLabSimV3.Views.Layout
                 image.raycastTarget = false;
             }
             var foot = Line(card, "Range", 0.03f, 0.24f, 11f, LabTheme.MutedText);
-            ArabicText.Set(foot, $"يتغير بين pH {indicator.LowPh:0.0} و {indicator.HighPh:0.0}");
+            UiKit.SetArabic(foot, $"يتغير بين pH {indicator.LowPh:0.0} و {indicator.HighPh:0.0}");
             card.gameObject.AddComponent<Button>().onClick.AddListener(
                 () => SetInfo("الشريط من pH 0 في اليسار إلى pH 14 في اليمين. اختر الكاشف للمعايرة من تبويب Tests."));
         }
@@ -346,7 +346,7 @@ namespace ChemLabSimV3.Views.Layout
             image.raycastTarget = false;
             var label = Line(card, "Name", 0.46f, 0.88f, 15f, LabTheme.TextColor);
             label.fontStyle = FontStyles.Bold;
-            ArabicText.Set(label, title);
+            UiKit.SetArabic(label, title);
             CardCount++;
             return card;
         }
@@ -382,7 +382,7 @@ namespace ChemLabSimV3.Views.Layout
             var button = UiKit.AddButton(row, name, string.Empty, colour, onClick);
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             text.fontSizeMax = size;
-            ArabicText.Set(text, label);
+            UiKit.SetArabic(text, label);
             return button;
         }
 

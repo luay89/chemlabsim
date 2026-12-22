@@ -62,7 +62,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private void Build(RectTransform panel)
         {
-            ArabicText.Set(panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>(), "محتويات الكأس الآن");
+            UiKit.SetArabic(panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>(), "محتويات الكأس الآن");
             panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>().alignment = TextAlignmentOptions.Right;
 
             stageText = Arabic(panel, "Stage", 14f, LabTheme.MutedText);
@@ -84,7 +84,7 @@ namespace ChemLabSimV3.Views.Layout
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 9f;
                 label.fontSizeMax = 12f;
-                ArabicText.Set(label, IndicatorNameAr(Indicators.All[i].Name));
+                UiKit.SetArabic(label, IndicatorNameAr(Indicators.All[i].Name));
                 indicators.Insert(0, (dot, label));
             }
 
@@ -107,7 +107,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             var t = Arabic(parent, name, 13f, LabTheme.TitleColor);
             t.fontStyle = FontStyles.Bold;
-            ArabicText.Set(t, text);
+            UiKit.SetArabic(t, text);
             return t;
         }
 
@@ -251,7 +251,7 @@ namespace ChemLabSimV3.Views.Layout
             StageText = titrating ? "معايرة جارية. الحجم والتركيز في لوحة المعايرة (تبويب Tests)."
                       : heating ? "تجربة تسخين. كمية السائل والبخار في لوحة التسخين (تبويب Tests)."
                       : Stage(contents, mixed && outcome.Reaction == null);
-            ArabicText.Set(stageText, StageText);
+            UiKit.SetArabic(stageText, StageText);
 
             var text = new StringBuilder();
             int shown = elsewhere ? 0 : contents.Lines.Count;
@@ -260,7 +260,7 @@ namespace ChemLabSimV3.Views.Layout
                 if (i == lines.Count) lines.Add(NewLine());
                 string name = Name(contents.Lines[i]), amount = Amount(contents.Lines[i]);
                 lines[i].Row.SetActive(true);
-                ArabicText.Set(lines[i].Name, name);
+                UiKit.SetArabic(lines[i].Name, name);
                 lines[i].Amount.text = amount;
                 text.Append(contents.Lines[i].Formula).Append(' ').Append(amount).Append('\n');
             }
@@ -316,7 +316,7 @@ namespace ChemLabSimV3.Views.Layout
             WhyText = notFound ? ReactionWhyAr.NoReaction(input.CurrentAmounts().ConvertAll(a => a.Formula)) : Why(reaction);
             whyTitle.gameObject.SetActive(WhyText.Length > 0);
             whyText.gameObject.SetActive(WhyText.Length > 0);
-            ArabicText.Set(whyText, WhyText);
+            UiKit.SetArabic(whyText, WhyText);
         }
 
         private string Why(ReactionEntry reaction)
