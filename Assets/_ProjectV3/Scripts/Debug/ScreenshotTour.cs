@@ -247,6 +247,16 @@ namespace ChemLabSimV3.DebugTools
                 Verify(name, look);
             }
 
+            // A weighed solid lies in a weighing boat and is tipped into the beaker.
+            SetUp("CuSO4", "Zn", 25f, "40", "1");
+            yield return new WaitForSeconds(1f);
+            yield return Capture("weighing_boat_a_ready");
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(1.3f);
+            yield return Capture("weighing_boat_b_tipping");
+            yield return new WaitForSeconds(6f);
+            yield return Capture("weighing_boat_c_after");
+
             // Lead iodide: dissolves in hot water and comes back as golden crystals.
             SetUp("KI", "Pb(NO3)2", 25f, "20", "10");
             yield return new WaitForSeconds(0.8f);
