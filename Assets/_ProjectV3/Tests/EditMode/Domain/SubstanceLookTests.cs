@@ -268,6 +268,7 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(HeatResponse.Glow(540, out _, out _, out _), Is.InRange(0.05, 0.2));
             Assert.That(HeatResponse.Glow(1000, out float r, out float g, out _), Is.EqualTo(1).Within(1e-6));
             Assert.That(r, Is.GreaterThan(3 * g));
+            Assert.That(HeatResponse.GlowShare("Al"), Is.LessThan(HeatResponse.GlowShare("Fe")));
         }
 
         [Test]

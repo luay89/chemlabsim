@@ -4,6 +4,7 @@ Last reviewed: `2026-12-23`
 
 ## Colours of substances and what heat does to them (2026-12-23)
 
+- A weighed solid as reagent B lies in a weighing boat (`PourFlask`), not in the measuring cylinder.
 - `SolutionColour`: colour of a liquid or gas from its absorption bands (Beer-Lambert, D65, CIE 1931) at the student's concentration and the width of the vessel. `Speciation` works out which absorbing ions are there, before and after the reaction, with their fast equilibria at the liquid's temperature. A liquid the model does not cover (`DissolvedMix.Known == false`) keeps its authored colour; so does a reaction with `color_from_indicator`.
 - `HeatResponse`: melting, sublimation, decomposition, hot colours and red heat of 49 solids. Decomposition follows the highest temperature reached, the rest the temperature now.
 - `PrecipitateModel` takes the temperature (van 't Hoff) for PbI2, PbCl2, PbBr2, AgCl, Ca(OH)2 and CaSO4.

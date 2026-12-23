@@ -171,6 +171,9 @@ namespace ChemLabSimV3.Engine.Chemistry
             return k <= 0 ? 0 : 0.08 + 0.92 * Math.Pow(k, 1.3);
         }
 
+        /// <summary>Share of that glow a surface really shows: bright metals radiate little (low emissivity, value illustrative).</summary>
+        public static double GlowShare(string formula) => formula == "Al" || formula == "Ag" || formula == "Mg" ? 0.3 : 1.0;
+
         public static bool TryHex(string hex, out float r, out float g, out float b)
         {
             r = g = b = 0;

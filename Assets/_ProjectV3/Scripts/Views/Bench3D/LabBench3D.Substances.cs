@@ -173,6 +173,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 if (liquidLevel < 0.02f)
                 {
                     glow = (float)HeatResponse.Glow(solidC, out float r, out float g, out float b);
+                    glow *= (float)HeatResponse.GlowShare(solidFormula);
                     hot = new Color(r, g, b, glow);
                 }
             }
