@@ -419,7 +419,10 @@ namespace ChemLabSimV3.Views.Layout
         private void EnlargeControls()
         {
             foreach (var text in controlsPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
                 text.fontSize = Mathf.Round(text.fontSize * 1.15f);
+                if (text.verticalAlignment == VerticalAlignmentOptions.Top) text.verticalAlignment = VerticalAlignmentOptions.Middle;
+            }
             foreach (Transform row in controlsPanel)
             {
                 var element = row.GetComponent<LayoutElement>();
@@ -632,6 +635,9 @@ namespace ChemLabSimV3.Views.Layout
             row.GetComponent<LayoutElement>().preferredHeight = 42f;
             UiKit.AddButton(row, "PeriodicTableButton", "Periodic Table", LabTheme.Accent, () => periodicTable.Open());
             LanguageButton.Create(row);
+            // A phone shows only the first rows of the controls: the temperature is one of them.
+            var temperature = controlsPanel != null ? controlsPanel.GetComponentInChildren<TemperatureSliderView>(true) : null;
+            if (Metrics.Phone && temperature != null) temperature.transform.SetSiblingIndex(2);
         }
 
         private Image CreateTab(RectTransform parent, string label, UnityEngine.Events.UnityAction onClick)
