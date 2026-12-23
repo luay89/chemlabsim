@@ -433,6 +433,14 @@ namespace ChemLabSimV3.Views.Layout
                     element.preferredHeight = 72f;
                     SetHeight(row.Find("Label"), 28f);
                     SetHeight(dropdown.transform, 42f);
+                    if (dropdown.captionText != null)   // a long name stays on its line
+                    {
+                        dropdown.captionText.enableWordWrapping = false;
+                        dropdown.captionText.overflowMode = TextOverflowModes.Ellipsis;
+                        dropdown.captionText.fontSizeMax = dropdown.captionText.fontSize;
+                        dropdown.captionText.fontSizeMin = 10f;
+                        dropdown.captionText.enableAutoSizing = true;
+                    }
                     var item = dropdown.template != null ? dropdown.template.GetComponentInChildren<Toggle>(true) : null;
                     if (item != null)   // the rows of the open list
                     {
