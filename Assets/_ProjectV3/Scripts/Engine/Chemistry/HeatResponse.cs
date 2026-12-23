@@ -83,7 +83,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "CuCO3",    new[] { Dec(200, 290, "#1B1A19", "CuO + CO2", "green turns black between 200 and 290 °C") } },
             { "Cu(OH)2",  new[] { Dec(80, 100, "#1F1B18", "CuO + H2O", "blue turns black near 80–100 °C") } },
             { "Cu(NO3)2", new[] { Dec(80, 170, "#5DB79C", "Cu2(NO3)(OH)3", "the hydrate loses water and acid from 80 °C"),
-                                  Dec(180, 260, "#1B1A19", "CuO + NO2 + O2", "above 180 °C: black oxide and brown gas", "NO2") } },
+                                  Dec(180, 230, "#1B1A19", "CuO + NO2 + O2", "above 180 °C: black oxide and brown gas", "NO2") } },
             { "Fe(NO3)3", new[] { Melt(47.2, "#B98A4A", "the nonahydrate melts at 47.2 °C"), Dec(125, 200, "#8C3A1E", "Fe2O3 + NO2 + O2", "decomposes from 125 °C: red-brown oxide and brown gas", "NO2") } },
             { "NiCl2",    new[] { Dec(66, 133, "#D9B23C", "NiCl2 + 6H2O", "the green hydrate dries to yellow anhydrous salt (66–133 °C)") } },
             { "KMnO4",    new[] { Dec(200, 240, "#16211A", "K2MnO4 + MnO2 + O2", "decomposes at 240 °C and gives off oxygen") } },
@@ -115,7 +115,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "NaCl",     new[] { Melt(801, "#EEF1F2") } },
             { "CaCl2",    new[] { Melt(772, "#EEF1F2") } },
 
-            { "C12H22O11", new[] { Dec(165, 200, "#8F4A10", "caramel", "caramelises from about 170 °C, melts at 186 °C", fumes: true), Melt(186, ""),
+            { "C12H22O11", new[] { Dec(165, 200, "#8F4A10", "caramel", "caramelises from about 170 °C, melts at 186 °C", fumes: true), Melt(186, "", "caramelises from about 170 °C, melts at 186 °C"),
                                    Dec(230, 350, "#15110E", "C + H2O", "chars: black carbon and steam", fumes: true) } },
             { "C6H12O6",   new[] { Melt(146, "#F1E3B4"), Dec(160, 200, "#8F4A10", "caramel", "caramelises from about 160 °C", fumes: true),
                                    Dec(230, 350, "#15110E", "C + H2O", "chars: black carbon and steam", fumes: true) } },
@@ -146,7 +146,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 if (s.Change == HeatChange.Melt) look.Melted = done;
                 if (s.Change == HeatChange.Decompose)
                 {
-                    if (done > 0.5) look.Formula = s.Becomes;
+                    look.Formula = s.Becomes;
                     look.Melted *= s.Becomes == "caramel" || s.Becomes.StartsWith("KNO2", StringComparison.Ordinal) ? 1 : 1 - done;   // a solid is left
                 }
                 if (s.Change == HeatChange.Vapour) look.Left = Math.Min(look.Left, 1 - done);

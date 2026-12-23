@@ -248,7 +248,7 @@ namespace ChemLabSimV3.DebugTools
             }
 
             // Lead iodide: dissolves in hot water and comes back as golden crystals.
-            SetUp("KI", "Pb(NO3)2", 25f, "5", "5");
+            SetUp("KI", "Pb(NO3)2", 25f, "20", "10");
             yield return new WaitForSeconds(0.8f);
             Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
             yield return new WaitForSeconds(9f);
@@ -269,7 +269,7 @@ namespace ChemLabSimV3.DebugTools
             {
                 ("I2", 130f, "violet vapour"), ("S", 125f, "amber"), ("S", 210f, "viscous"), ("CuCO3", 320f, "green turns black"),
                 ("NiCl2", 140f, "yellow anhydrous"), ("Cu(NO3)2", 215f, "brown gas"), ("ZnO", 700f, "yellow when hot"),
-                ("Pb", 350f, "melts at"), ("PbI2", 380f, "orange-red"), ("K2Cr2O7", 650f, "Cr2O3"), ("Al", 900f, "melts at"),
+                ("Pb", 350f, "melts at"), ("K2Cr2O7", 650f, "Cr2O3"), ("Al", 900f, "melts at"),
                 ("C12H22O11", 195f, "caramelises"),
             })
             {

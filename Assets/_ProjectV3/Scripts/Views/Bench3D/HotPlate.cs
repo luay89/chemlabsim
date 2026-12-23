@@ -1,7 +1,7 @@
 // ChemLabSim v3 — hot plate under the beaker
-// The beaker stands on a hot plate. Its heating ring glows with the temperature set on the
-// slider (dark → dull red → orange → yellow-white, roughly the colour of hot metal), its
-// indicator lamp shows when it is on, and it lights the bottom of the beaker.
+// The beaker stands on a hot plate. Its indicator lamp shows when it is on. Like any hot
+// body the ring stays dark up to about 525 °C, then glows dull red to cherry red (HeatResponse.Glow)
+// and lights the bottom of the beaker.
 
 using UnityEngine;
 
@@ -16,11 +16,10 @@ namespace ChemLabSimV3.Views.Bench3D
         public const int NoPlateLightLayer = 1;   // built-in "TransparentFX"
 
         private const float AmbientC = 30f;
-        private const float FullGlowC = 500f;
 
         private Material ring, lamp;
         private Light underLight;
-        private float shown;   // displayed heat 0..1, eases towards the target like a real element
+        private float shownC = 25f;   // displayed temperature, eases towards the target like a real element
 
         public float TargetC { get; set; } = 25f;
 
@@ -96,26 +95,17 @@ namespace ChemLabSimV3.Views.Bench3D
             underLight.cullingMask = ~(1 << NoPlateLightLayer);
         }
 
-        /// <summary>Colour of hot metal at a heat level 0..1 (dull red → orange → yellow-white).</summary>
-        public static Color HotMetal(float t)
-        {
-            if (t <= 0f) return Color.black;
-            if (t < 0.4f) return Color.Lerp(new Color(0.25f, 0.02f, 0f), new Color(0.9f, 0.12f, 0.02f), t / 0.4f);
-            if (t < 0.8f) return Color.Lerp(new Color(0.9f, 0.12f, 0.02f), new Color(1f, 0.45f, 0.08f), (t - 0.4f) / 0.4f);
-            return Color.Lerp(new Color(1f, 0.45f, 0.08f), new Color(1f, 0.85f, 0.55f), (t - 0.8f) / 0.2f);
-        }
-
         private void Update()
         {
-            float target = Mathf.Clamp01((TargetC - AmbientC) / (FullGlowC - AmbientC));
             // A heating element takes a few seconds to come up to temperature and to cool down.
-            shown = Mathf.MoveTowards(shown, target, Time.deltaTime * 0.25f);
+            shownC = Mathf.MoveTowards(shownC, TargetC, Time.deltaTime * 220f);
 
-            Color hot = HotMetal(shown);
-            ring.SetColor("_BaseColor", hot * (1f + shown * 2.5f));          // > 1 so bloom picks it up
+            float glow = (float)ChemLabSimV3.Engine.Chemistry.HeatResponse.Glow(shownC, out float r, out float g, out float b);
+            var hot = new Color(r, g, b);
+            ring.SetColor("_BaseColor", hot * (glow * 1.6f));   // > 1 at full heat, so bloom picks it up
             lamp.SetColor("_BaseColor", TargetC > AmbientC ? new Color(2.2f, 0.25f, 0.1f) : new Color(0.15f, 0.02f, 0.02f));
             underLight.color = hot;
-            underLight.intensity = shown * 2.5f;
+            underLight.intensity = glow * 0.8f;
         }
     }
 }

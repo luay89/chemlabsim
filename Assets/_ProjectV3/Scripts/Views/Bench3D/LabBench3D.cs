@@ -313,6 +313,7 @@ namespace ChemLabSimV3.Views.Bench3D
             rim.shadows = LightShadows.None;
 
             glowLight = CreateLight("HeatGlow", LightType.Point, new Vector3(0f, 0.40f, 0f), HeatColor, 0f, 1.6f);
+            glowLight.cullingMask = ~(1 << HotPlate.NoPlateLightLayer);   // or the glass mirrors it as a ball hanging in the beaker
         }
 
         private Light CreateLight(string name, LightType type, Vector3 position, Color color, float intensity, float range)
@@ -739,7 +740,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
             // What heat does to the solid in the beaker.
             heatTag = cards.Add("HeatTag", string.Empty, new Color(0.14f, 0.07f, 0.03f, 0.88f), beakerRoot,
-                                new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 1f), new Vector2(10f, 6f), 230f, 16f);
+                                new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 1f), new Vector2(26f, 6f), 190f, 15f);
             heatTag.Value.enableWordWrapping = true;
             heatTag.Hidden = true;
 
@@ -859,6 +860,7 @@ namespace ChemLabSimV3.Views.Bench3D
             mixPoint = isLiquid ? pourFlask.Impact : new Vector3(-0.08f, 0f, 0f);
             if (liquidLevel <= 0.02f) liquidColor = pourFlask.Colour;   // poured into an empty beaker
             mixFrom = liquidColor;
+            layersFrom = liquidLayers;
         }
 
         /// <summary>Boiling point and vapour colour of what is in the beaker now.</summary>
@@ -1006,6 +1008,7 @@ namespace ChemLabSimV3.Views.Bench3D
             foamLevel = foamTarget = 0f;
             solidColor = solidTargetColor;
             liquidColor = liquidTargetColor;
+            liquidLayers = targetLayers;
         }
 
         /// <summary>Beaker before mixing: powder for solids, liquid for liquids/solutions, empty for gases.</summary>
@@ -1439,10 +1442,12 @@ namespace ChemLabSimV3.Views.Bench3D
             if (!mixing)
             {
                 liquidColor = Color.Lerp(liquidColor, liquidTargetColor, 1f - Mathf.Exp(-dt * 1.4f));
+                liquidLayers = Mathf.Lerp(liquidLayers, targetLayers, 1f - Mathf.Exp(-dt * 1.4f));
                 return;
             }
             mixRateTime += dt * (float)MixingModel.RatePerS(stirring, temperatureC);
             liquidColor = Color.Lerp(mixFrom, liquidTargetColor, (float)MixingModel.Uniformity(mixRateTime));
+            liquidLayers = Mathf.Lerp(layersFrom, targetLayers, (float)MixingModel.Uniformity(mixRateTime));
             if (mixRateTime > 5.3f) mixing = false;   // 99.5 % even
         }
 
@@ -1627,6 +1632,8 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidMat.SetColor("_LiquidColor", mixing ? mixFrom : liquidColor);
             liquidMat.SetColor("_MixColor", liquidTargetColor);
             liquidMat.SetFloat("_MixUniformity", mixing ? (float)MixingModel.Uniformity(mixRateTime) : 1f);
+            liquidMat.SetFloat("_Layers", mixing ? layersFrom : liquidLayers);
+            liquidMat.SetFloat("_MixLayers", targetLayers);
             liquidMat.SetFloat("_MixTime", mixRateTime);
             liquidMat.SetVector("_MixPoint", new Vector4(mixPoint.x, mixPoint.z, rippleStrength, 0f));
             liquidMat.SetVector("_Container", new Vector4(liquid.position.x, liquid.position.z, InnerRadius - 0.004f, 0f));
@@ -1776,7 +1783,7 @@ namespace ChemLabSimV3.Views.Bench3D
             float burn = flameOn ? Mathf.Clamp01(1f - (reactionTime - 4f) / 4f) : 0f;
             glowLight.color = burn > 0f ? flameColor : HeatColor;
             glowLight.intensity = Mathf.Max(glow * 4f, burn * (flameColor.b > 0.85f && flameColor.r > 0.95f ? 9f : 5f));
-            glowLight.intensity = Mathf.Max(glowLight.intensity, 2.2f * solidGlow);
+            glowLight.intensity = Mathf.Max(glowLight.intensity, 0.7f * solidGlow);
             if (liquidShaderOk)
             {
                 liquidMat.SetFloat("_GlowIntensity", glow);

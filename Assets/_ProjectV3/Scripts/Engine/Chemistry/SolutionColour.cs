@@ -39,6 +39,7 @@ namespace ChemLabSimV3.Engine.Chemistry
     {
         public float R, G, B;
         public float Absorbed;      // 0 = colourless, 1 = one of the screen's colours is fully absorbed
+        public float Layers;        // ≥ 1: how many times thicker the liquid is than the layer whose colour this is
     }
 
     public static class SolutionColour
@@ -137,6 +138,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 }
             if (!(cm > 0)) cm = 0;
             var rgb = Linear(absorbance, cm);
+            double drawn = cm;
             if (Luminance(rgb) < Darkest)
             {
                 double lo = 0, hi = cm;
@@ -146,11 +148,13 @@ namespace ChemLabSimV3.Engine.Chemistry
                     if (Luminance(Linear(absorbance, mid)) < Darkest) hi = mid; else lo = mid;
                 }
                 rgb = Linear(absorbance, lo);
+                drawn = Math.Max(lo, cm * 1e-3);
             }
             return new SeenColour
             {
                 R = Encode(rgb[0]), G = Encode(rgb[1]), B = Encode(rgb[2]),
-                Absorbed = (float)(1.0 - Math.Min(rgb[0], Math.Min(rgb[1], rgb[2])))
+                Absorbed = (float)(1.0 - Math.Min(rgb[0], Math.Min(rgb[1], rgb[2]))),
+                Layers = cm > 0 ? (float)(cm / drawn) : 1f
             };
         }
 

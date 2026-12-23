@@ -450,38 +450,38 @@ precipitate, settling	راسب يهبط
 {0} stays dissolved (from Ksp)	يبقى {0} ذائباً (من Ksp)
 mL (approx.)	mL (تقريباً)
 # ── Heated solids (HeatResponse) ─────────────────────────
-melts at {0} °C	ينصهر عند {0} °C
-boils at {0} °C	يغلي عند {0} °C
-sublimes at {0} °C	يتسامى عند {0} °C
+melts at {0} °C	ينصهر عند {0} °C
+boils at {0} °C	يغلي عند {0} °C
+sublimes at {0} °C	يتسامى عند {0} °C
 {0} → caramel	{0} → كراميل
-use a porcelain crucible: borosilicate glass softens near 821 °C	استخدم بوتقة خزفية: زجاج البوروسيليكات يلين قرب 821 °C
-sublimes: violet vapour, melts at 113.7 °C, boils at 184.4 °C	يتسامى: بخار بنفسجي، ينصهر عند 113.7 °C ويغلي عند 184.4 °C
-melts at 115.2 °C to a runny amber liquid	ينصهر عند 115.2 °C إلى سائل كهرماني خفيف
-dark and viscous near 200 °C: the S8 rings open into long chains	داكن ولزج قرب 200 °C: تنفتح حلقات S8 إلى سلاسل طويلة
-melts at 44.2 °C; kept under water, it catches fire in air	ينصهر عند 44.2 °C؛ يُحفظ تحت الماء لأنه يشتعل في الهواء
-decomposes from about 80 °C, fast at 200 °C	يتفكك من نحو 80 °C، وبسرعة عند 200 °C
-sodium carbonate melts at 856 °C	كربونات الصوديوم تنصهر عند 856 °C
-green turns black between 200 and 290 °C	يتحول الأخضر إلى أسود بين 200 و290 °C
-blue turns black near 80–100 °C	يتحول الأزرق إلى أسود قرب 80–100 °C
-the hydrate loses water and acid from 80 °C	يفقد الملح المائي الماء والحمض من 80 °C
-above 180 °C: black oxide and brown gas	فوق 180 °C: أكسيد أسود وغاز بني
-the nonahydrate melts at 47.2 °C	الملح تساعي الماء ينصهر عند 47.2 °C
-decomposes from 125 °C: red-brown oxide and brown gas	يتفكك من 125 °C: أكسيد بني محمر وغاز بني
-the green hydrate dries to yellow anhydrous salt (66–133 °C)	يجف الملح المائي الأخضر إلى ملح لامائي أصفر (66–133 °C)
-decomposes at 240 °C and gives off oxygen	يتفكك عند 240 °C ويطلق الأكسجين
-decomposes from about 500 °C to green Cr2O3 and yellow chromate	يتفكك من نحو 500 °C إلى Cr2O3 الأخضر وكرومات صفراء
-above 400 °C it gives off oxygen	فوق 400 °C يطلق الأكسجين
-decomposes above about 200 °C: N2O and steam; can explode	يتفكك فوق نحو 200 °C: N2O وبخار ماء؛ وقد ينفجر
-goes to NH3 + HCl at 337.6 °C, which meet again as white smoke	يتحول إلى NH3 + HCl عند 337.6 °C ثم يلتقيان دخاناً أبيض
-turns to quicklime near 825 °C	يتحول إلى جير حي قرب 825 °C
-loses water at about {0} °C	يفقد الماء عند نحو {0} °C
-gives off oxygen from 535 °C	يطلق الأكسجين من 535 °C
+use a porcelain crucible: borosilicate glass softens near 821 °C	استخدم بوتقة خزفية: زجاج البوروسيليكات يلين قرب 821 °C
+sublimes: violet vapour, melts at 113.7 °C, boils at 184.4 °C	يتسامى: بخار بنفسجي، ينصهر عند 113.7 °C ويغلي عند 184.4 °C
+melts at 115.2 °C to a runny amber liquid	ينصهر عند 115.2 °C إلى سائل كهرماني خفيف
+dark and viscous near 200 °C: the S8 rings open into long chains	داكن ولزج قرب 200 °C: تنفتح حلقات S8 إلى سلاسل طويلة
+melts at 44.2 °C; kept under water, it catches fire in air	ينصهر عند 44.2 °C؛ يُحفظ تحت الماء لأنه يشتعل في الهواء
+decomposes from about 80 °C, fast at 200 °C	يتفكك من نحو 80 °C، وبسرعة عند 200 °C
+sodium carbonate melts at 856 °C	كربونات الصوديوم تنصهر عند 856 °C
+green turns black between 200 and 290 °C	يتحول الأخضر إلى أسود بين 200 و290 °C
+blue turns black near 80–100 °C	يتحول الأزرق إلى أسود قرب 80–100 °C
+the hydrate loses water and acid from 80 °C	يفقد الملح المائي الماء والحمض من 80 °C
+above 180 °C: black oxide and brown gas	فوق 180 °C: أكسيد أسود وغاز بني
+the nonahydrate melts at 47.2 °C	الملح تساعي الماء ينصهر عند 47.2 °C
+decomposes from 125 °C: red-brown oxide and brown gas	يتفكك من 125 °C: أكسيد بني محمر وغاز بني
+the green hydrate dries to yellow anhydrous salt (66–133 °C)	يجف الملح المائي الأخضر إلى ملح لامائي أصفر (66–133 °C)
+decomposes at 240 °C and gives off oxygen	يتفكك عند 240 °C ويطلق الأكسجين
+decomposes from about 500 °C to green Cr2O3 and yellow chromate	يتفكك من نحو 500 °C إلى Cr2O3 الأخضر وكرومات صفراء
+above 400 °C it gives off oxygen	فوق 400 °C يطلق الأكسجين
+decomposes above about 200 °C: N2O and steam; can explode	يتفكك فوق نحو 200 °C: N2O وبخار ماء؛ وقد ينفجر
+goes to NH3 + HCl at 337.6 °C, which meet again as white smoke	يتحول إلى NH3 + HCl عند 337.6 °C ثم يلتقيان دخاناً أبيض
+turns to quicklime near 825 °C	يتحول إلى جير حي قرب 825 °C
+loses water at about {0} °C	يفقد الماء عند نحو {0} °C
+gives off oxygen from 535 °C	يطلق الأكسجين من 535 °C
 yellow deepens to orange-red when hot (about), and back on cooling	يتعمق الأصفر إلى أحمر برتقالي عند التسخين (تقريباً) ويعود عند التبريد
 yellow when hot (about), white again when cold	أصفر وهو ساخن (تقريباً)، ويعود أبيض عند التبريد
 pale yellow when hot (about), white again when cold	أصفر باهت وهو ساخن (تقريباً)، ويعود أبيض عند التبريد
 darkens when hot (about), red-brown again when cold	يغمق وهو ساخن (تقريباً)، ويعود بنياً محمراً عند التبريد
-caramelises from about 170 °C, melts at 186 °C	يتكرمل من نحو 170 °C، وينصهر عند 186 °C
-caramelises from about 160 °C	يتكرمل من نحو 160 °C
+caramelises from about 170 °C, melts at 186 °C	يتكرمل من نحو 170 °C، وينصهر عند 186 °C
+caramelises from about 160 °C	يتكرمل من نحو 160 °C
 chars: black carbon and steam	يتفحم: كربون أسود وبخار ماء
 # ── Assistant ────────────────────────────────────────────
 LAB ASSISTANT	مساعد المختبر

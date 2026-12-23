@@ -19,6 +19,7 @@ namespace ChemLabSimV3.Views.Bench3D
     public partial class LabBench3D
     {
         private DissolvedMix contents;                // null = authored colour
+        private float liquidLayers = 1f, targetLayers = 1f, layersFrom = 1f;   // SeenColour.Layers of the shown liquid
         private float colourAtC = float.NaN;          // temperature the colour was worked out for
 
         private string solidFormula;                  // null = nothing that heat changes
@@ -42,12 +43,16 @@ namespace ChemLabSimV3.Views.Bench3D
         // ── Liquids ────────────────────────────────────────────────────
 
         /// <summary>Screen colour of a solution through <paramref name="cm"/>: water where nothing absorbs, deeper and denser the more it does.</summary>
-        public static Color LiquidLook(DissolvedMix mix, float celsius, double cm)
+        public static Color LiquidLook(DissolvedMix mix, float celsius, double cm) => LiquidLook(mix, celsius, cm, out _);
+
+        private static Color LiquidLook(DissolvedMix mix, float celsius, double cm, out float layers)
         {
             var seen = SolutionColour.Through(Speciation.Solve(mix, celsius), cm);
             float light = 0.2126f * seen.R + 0.7152f * seen.G + 0.0722f * seen.B;
             var c = Color.Lerp(WaterColor, new Color(seen.R, seen.G, seen.B), seen.Absorbed);
+            layers = seen.Layers;
             c.a = Mathf.Clamp01(WaterColor.a + 0.35f * seen.Absorbed + 0.32f * (1f - light));
+            c.a = 1f - (1f - c.a) / Mathf.Sqrt(layers);   // too dark to see through
             return c;
         }
 
@@ -56,8 +61,9 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             contents = mix != null && mix.Known ? mix : null;
             colourAtC = float.NaN;
+            targetLayers = 1f;
             if (contents == null) return false;
-            liquidTargetColor = LiquidLook(contents, BeakerTemperatureC, SolutionColour.BeakerCm);
+            liquidTargetColor = LiquidLook(contents, BeakerTemperatureC, SolutionColour.BeakerCm, out targetLayers);
             return true;
         }
 
@@ -90,7 +96,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (contents == null || Mathf.Abs(temperatureC - colourAtC) < 1f) return;
             colourAtC = temperatureC;
-            liquidTargetColor = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm);
+            liquidTargetColor = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm, out targetLayers);
         }
 
         private void ConcentrateContents(double leftMl)
@@ -245,7 +251,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 SetRate(colouredGas, 0f);
                 return;
             }
-            var seen = SolutionColour.Through(molar, SolutionColour.BeakerCm * 0.5);   // about two puffs deep
+            var seen = SolutionColour.Through(molar, SolutionColour.BeakerCm);
             float bottom = liquid.position.y + Mathf.Max(liquidHeight, solidLevel * MaxFill);
             var main = colouredGas.main;
             main.startSpeed = Mathf.Max(0.05f, (Height - bottom) / 4.2f);
