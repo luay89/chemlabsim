@@ -199,6 +199,9 @@ def main():
                 v["precipitate_color"] = colour
             if v["color_change"]:                      # one colour, not two that disagree
                 v["color_change"] = v["precipitate_color"]
+        if r["id"] == "rxn_030" and "Iron" in r["name_en"]:      # its reagent is zinc
+            r["name_en"] = r["name_en"].replace("Iron", "Zinc")
+            changed += 1
         changed += json.dumps(v, sort_keys=True) != before
     if changed:
         tool.save(reactions)

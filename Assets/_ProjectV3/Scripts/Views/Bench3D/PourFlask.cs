@@ -35,7 +35,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private Vector3 PourPoint => LipTarget - Quaternion.Euler(0f, 0f, Tilt) * Lip;
 
         // Weighing boat: a shallow white dish.
-        private const float BoatRadius = 0.15f, BoatHeight = 0.045f, BoatTiltDegrees = -70f;
+        private const float BoatRadius = 0.15f, BoatHeight = 0.045f, BoatTiltDegrees = -50f;
         private Vector3 Lip => content == Content.Powder ? new Vector3(BoatRadius, BoatHeight, 0f) : new Vector3(Radius, FlaskHeight, 0f);
         private float Tilt => content == Content.Powder ? BoatTiltDegrees : TiltDegrees;
 
@@ -124,7 +124,7 @@ namespace ChemLabSimV3.Views.Bench3D
             boat.SetParent(transform, false);
             AddSolid(boat, "Dish", Turned(false, new Vector2(0f, 0.006f), new Vector2(0.10f, 0.006f), new Vector2(BoatRadius, BoatHeight),
                                           new Vector2(BoatRadius + 0.004f, BoatHeight), new Vector2(0.104f, 0f), new Vector2(0f, 0f)),
-                     Bench3DMeshes.Lit(new Color(0.62f, 0.64f, 0.67f), 0.35f));
+                     Bench3DMeshes.Lit(new Color(0.92f, 0.92f, 0.90f), 0.35f));
             heapMat = Bench3DMeshes.Lit(Color.white, 0.12f);
             heap = AddSolid(boat, "Heap", Turned(true, new Vector2(0f, 0.062f), new Vector2(0.02f, 0.055f), new Vector2(0.045f, 0.038f),
                                                  new Vector2(0.07f, 0.02f), new Vector2(0.095f, 0.004f), new Vector2(0.10f, 0f)), heapMat);
