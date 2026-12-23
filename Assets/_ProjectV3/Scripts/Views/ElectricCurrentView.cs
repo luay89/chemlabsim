@@ -47,7 +47,7 @@ namespace ChemLabSimV3.Views
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.raycastTarget = false;
 
-            view.field = NumberField.Create(go.transform, "CurrentField", 84f, font, 15f);
+            view.field = NumberField.Create(go.transform, "CurrentField", 96f, font, 15f, "A");
             view.field.onEndEdit.AddListener(view.Read);
             return view;
         }

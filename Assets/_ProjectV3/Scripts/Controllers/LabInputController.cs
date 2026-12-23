@@ -321,6 +321,7 @@ namespace ChemLabSimV3.Controllers
             };
 
             // Push defaults to views
+            if (reagentBDropdown != null) reagentBDropdown.SelectFormula(inputState.ReagentB);   // its list starts with "-"
             if (temperatureSlider != null) temperatureSlider.SetValue(inputState.Temperature);
             if (stirringSlider != null) stirringSlider.SetValue(inputState.Stirring);
             if (grindingSlider != null) grindingSlider.SetValue(inputState.Grinding);

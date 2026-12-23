@@ -9,7 +9,7 @@ Reagent C (opt.)	المادة C (اختيارية)
 Reagent D (opt.)	المادة D (اختيارية)
 Conditions	الظروف
 Medium	الوسط
-Temperature °C	الحرارة °C
+Temperature °C	الحرارة
 Stirring	التحريك
 Grinding	الطحن
 Use Catalyst	استعمال حفّاز
