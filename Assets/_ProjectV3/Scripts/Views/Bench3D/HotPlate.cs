@@ -105,7 +105,7 @@ namespace ChemLabSimV3.Views.Bench3D
             ring.SetColor("_BaseColor", hot * (glow * 1.6f));   // > 1 at full heat, so bloom picks it up
             lamp.SetColor("_BaseColor", TargetC > AmbientC ? new Color(2.2f, 0.25f, 0.1f) : new Color(0.15f, 0.02f, 0.02f));
             underLight.color = hot;
-            underLight.intensity = glow * 0.8f;
+            underLight.intensity = glow * 0.3f;
         }
     }
 }

@@ -1783,7 +1783,6 @@ namespace ChemLabSimV3.Views.Bench3D
             float burn = flameOn ? Mathf.Clamp01(1f - (reactionTime - 4f) / 4f) : 0f;
             glowLight.color = burn > 0f ? flameColor : HeatColor;
             glowLight.intensity = Mathf.Max(glow * 4f, burn * (flameColor.b > 0.85f && flameColor.r > 0.95f ? 9f : 5f));
-            glowLight.intensity = Mathf.Max(glowLight.intensity, 0.7f * solidGlow);
             if (liquidShaderOk)
             {
                 liquidMat.SetFloat("_GlowIntensity", glow);

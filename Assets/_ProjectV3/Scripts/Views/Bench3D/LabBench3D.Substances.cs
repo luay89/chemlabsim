@@ -27,7 +27,6 @@ namespace ChemLabSimV3.Views.Bench3D
         private float solidFull;                      // level of the whole solid; 0 = its level is set elsewhere
         private float solidC = 25f, solidPeakC = 25f;
         private HeatLook heat;
-        private float solidGlow;                      // red heat, 0..1
         private PinnedCards.Card heatTag;
         private string heatTagKey;
 
@@ -159,7 +158,6 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             heat = null;
             float glow = 0f;
-            solidGlow = 0f;
             Color hot = Color.black;
             if (!heatingShown && (solidLevel > 0.002f || solidFull > 0f))
             {
@@ -176,7 +174,6 @@ namespace ChemLabSimV3.Views.Bench3D
                 {
                     glow = (float)HeatResponse.Glow(solidC, out float r, out float g, out float b);
                     hot = new Color(r, g, b, glow);
-                    solidGlow = glow;
                 }
             }
             if (liquidShaderOk)
@@ -210,6 +207,8 @@ namespace ChemLabSimV3.Views.Bench3D
         // ── Coloured gases ─────────────────────────────────────────────
 
         private static readonly string[] ColouredGases = { "NO2", "Cl2", "Br2", "I2" };
+
+        private const double GasInAir = 0.6;         // share of a gas given off, mixed with the air in the beaker (illustrative)
 
         private void BuildColouredGas(Texture2D soft)
         {
@@ -246,7 +245,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Bromine evaporates freely at room temperature.
             if (boilingPoint.Known && boilingPoint.Solvent == "Br2" && liquidHeight > 0.02f && !reacting) Offer("Br2", 0.3f);
 
-            if (gas == null || !Speciation.TryGas(gas, temperatureC, 1.0, out var molar))
+            if (gas == null || !Speciation.TryGas(gas, temperatureC, !mixed && gas == idleGas ? 1.0 : GasInAir, out var molar))
             {
                 SetRate(colouredGas, 0f);
                 return;

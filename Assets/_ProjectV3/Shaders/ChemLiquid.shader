@@ -337,7 +337,7 @@ Shader "ChemLabSim/Liquid"
                 half gleam = pow(saturate(dot(normalize(IN.normalWS + half3(0.05h * sin(time * 1.3 + IN.positionWS.x * 9.0), 0, 0)),
                                               normalize(toLight + IN.viewDirWS))), 40.0);
                 solidCol.rgb += _SolidMelt * gleam * 0.6h;
-                solidCol.rgb = lerp(solidCol.rgb, _HotColor.rgb, _HotColor.a * 0.9h) + _HotColor.rgb * _HotColor.a * 0.4h;
+                solidCol.rgb = lerp(solidCol.rgb, _HotColor.rgb, saturate(_HotColor.a * 1.5h)) + _HotColor.rgb * _HotColor.a * 0.15h;
                 solidCol.a = saturate(_SolidColor.a + 0.15h);
 
                 // --- Middle liquid band (smooth + refractive-ish) ---

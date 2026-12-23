@@ -87,7 +87,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "Fe(NO3)3", new[] { Melt(47.2, "#B98A4A", "the nonahydrate melts at 47.2 °C"), Dec(125, 200, "#8C3A1E", "Fe2O3 + NO2 + O2", "decomposes from 125 °C: red-brown oxide and brown gas", "NO2") } },
             { "NiCl2",    new[] { Dec(66, 133, "#D9B23C", "NiCl2 + 6H2O", "the green hydrate dries to yellow anhydrous salt (66–133 °C)") } },
             { "KMnO4",    new[] { Dec(200, 240, "#16211A", "K2MnO4 + MnO2 + O2", "decomposes at 240 °C and gives off oxygen") } },
-            { "K2Cr2O7",  new[] { Melt(398, "#8E1E00"), Dec(500, 700, "#5B7A22", "K2CrO4 + Cr2O3 + O2", "decomposes from about 500 °C to green Cr2O3 and yellow chromate") } },
+            { "K2Cr2O7",  new[] { Melt(398, "#8E1E00"), Dec(500, 620, "#4F7A22", "K2CrO4 + Cr2O3 + O2", "decomposes from about 500 °C to green Cr2O3 and yellow chromate") } },
             { "KNO3",     new[] { Melt(334, "#E9EEF0"), Dec(400, 600, "#F2ECC2", "KNO2 + O2", "above 400 °C it gives off oxygen") } },
             { "KNO2",     new[] { Melt(440, "#EFE6A8") } },
             { "NH4NO3",   new[] { Melt(169.7, "#EEF2F4"), Gone(200, 260, "decomposes above about 200 °C: N2O and steam; can explode") } },
@@ -115,9 +115,9 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "NaCl",     new[] { Melt(801, "#EEF1F2") } },
             { "CaCl2",    new[] { Melt(772, "#EEF1F2") } },
 
-            { "C12H22O11", new[] { Dec(165, 200, "#8F4A10", "caramel", "caramelises from about 170 °C, melts at 186 °C", fumes: true), Melt(186, "", "caramelises from about 170 °C, melts at 186 °C"),
+            { "C12H22O11", new[] { Dec(165, 200, "#6E3408", "caramel", "caramelises from about 170 °C, melts at 186 °C", fumes: true), Melt(186, "", "caramelises from about 170 °C, melts at 186 °C"),
                                    Dec(230, 350, "#15110E", "C + H2O", "chars: black carbon and steam", fumes: true) } },
-            { "C6H12O6",   new[] { Melt(146, "#F1E3B4"), Dec(160, 200, "#8F4A10", "caramel", "caramelises from about 160 °C", fumes: true),
+            { "C6H12O6",   new[] { Melt(146, "#F1E3B4"), Dec(160, 200, "#6E3408", "caramel", "caramelises from about 160 °C", fumes: true),
                                    Dec(230, 350, "#15110E", "C + H2O", "chars: black carbon and steam", fumes: true) } },
         };
 
@@ -166,8 +166,8 @@ namespace ChemLabSimV3.Engine.Chemistry
         {
             double k = Math.Max(0, Math.Min(1, (celsius - 525) / 475));     // 525 just visible, 1000 clear cherry
             r = (float)(0.45 + 0.55 * k);
-            g = (float)(0.03 + 0.27 * k * k);
-            b = (float)(0.01 + 0.05 * k * k);
+            g = (float)(0.02 + 0.13 * k * k);
+            b = (float)(0.01 + 0.02 * k * k);
             return k <= 0 ? 0 : 0.08 + 0.92 * Math.Pow(k, 1.3);
         }
 

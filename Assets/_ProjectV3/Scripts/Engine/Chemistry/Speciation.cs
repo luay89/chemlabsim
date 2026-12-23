@@ -106,8 +106,8 @@ namespace ChemLabSimV3.Engine.Chemistry
                 else if (state == MatterState.Liquid && a.Formula != "H2O")
                 {
                     double n = MolesOf(a, double.NaN);
-                    // A bleach or bromine bottle without a stated concentration: about 0.7 M and 0.2 M.
-                    Add(mix, a.Formula, double.IsNaN(n) ? (a.Formula == "NaClO" ? 0.7 : 0.2) * mix.Litres : n);
+                    // A bleach or bromine bottle without a stated concentration: about 0.7 M and, neat, 19.4 M.
+                    Add(mix, a.Formula, double.IsNaN(n) ? (a.Formula == "NaClO" ? 0.7 : list.Count == 1 ? 19.4 : 0.2) * mix.Litres : n);
                 }
                 else if (state == MatterState.Solid && Table.ContainsKey(a.Formula ?? string.Empty))
                 {
@@ -198,7 +198,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             Put(Chromophore.ChromiumIII, mix.Molar("CrIII"));
             Put(Chromophore.ChromiumIIIChloro, mix.Molar("CrIIICl"));
             Put(Chromophore.ChromiumII, mix.Molar("CrII"));
-            Put(Chromophore.Bromine, Math.Min(mix.Molar("Br2"), 0.21));     // solubility of bromine in water
+            Put(Chromophore.Bromine, mix.Molar("Br2") > 5 ? mix.Molar("Br2") : Math.Min(mix.Molar("Br2"), 0.21));   // solubility in water; above 5 M it is neat bromine
             Put(Chromophore.Chlorine, Math.Min(mix.Molar("Cl2"), 0.09));
             Put(Chromophore.Hypochlorite, mix.Molar("ClO"));
 
