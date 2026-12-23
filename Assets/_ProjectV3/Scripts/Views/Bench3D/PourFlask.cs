@@ -1,6 +1,7 @@
 // ChemLabSim v3 — the second reagent, poured into the beaker
 // A 50 mL graduated cylinder next to the beaker holds reagent B in its real state and colour
-// (solution, liquid, powder or gas). A liquid stands at the mark of its measured volume
+// (solution, liquid or gas); a solid, which is weighed and not measured by volume, lies as a heap in a
+// weighing boat instead (the size of the heap is illustrative). A liquid stands at the mark of its measured volume
 // (GraduatedScale; illustrative level when the volume cannot be worked out). On Mix it lifts,
 // tilts over the beaker and pours: a liquid stream (PourStream), falling grains or a drifting
 // gas — then goes back to its place. More liquid takes longer to pour.
@@ -31,12 +32,17 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float TiltDegrees = -108f;   // tips towards +x, over the beaker
 
         // Where the cylinder's base must be so the tilted lip lands on LipTarget.
-        private static Vector3 PourPoint => LipTarget - Quaternion.Euler(0f, 0f, TiltDegrees) * new Vector3(Radius, FlaskHeight, 0f);
+        private Vector3 PourPoint => LipTarget - Quaternion.Euler(0f, 0f, Tilt) * Lip;
+
+        // Weighing boat: a shallow white dish.
+        private const float BoatRadius = 0.15f, BoatHeight = 0.045f, BoatTiltDegrees = -50f;
+        private Vector3 Lip => content == Content.Powder ? new Vector3(BoatRadius, BoatHeight, 0f) : new Vector3(Radius, FlaskHeight, 0f);
+        private float Tilt => content == Content.Powder ? BoatTiltDegrees : TiltDegrees;
 
         public static readonly GraduatedScale Scale = GraduatedScale.Cylinder50(CapacityHeight);
 
-        private Transform body, fill;
-        private Material fillMat;
+        private Transform body, fill, boat, heap;
+        private Material fillMat, heapMat;
         private ParticleSystem stream;       // grains and gas
         private PourStream liquidStream;
         private Content content;
@@ -114,6 +120,16 @@ namespace ChemLabSimV3.Views.Bench3D
             f.GetComponent<Renderer>().sharedMaterial = fillMat;
             f.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
+            boat = new GameObject("WeighingBoat").transform;
+            boat.SetParent(transform, false);
+            AddSolid(boat, "Dish", Turned(false, new Vector2(0f, 0.006f), new Vector2(0.10f, 0.006f), new Vector2(BoatRadius, BoatHeight),
+                                          new Vector2(BoatRadius + 0.004f, BoatHeight), new Vector2(0.104f, 0f), new Vector2(0f, 0f)),
+                     Bench3DMeshes.Lit(new Color(0.92f, 0.92f, 0.90f), 0.35f));
+            heapMat = Bench3DMeshes.Lit(Color.white, 0.12f);
+            heap = AddSolid(boat, "Heap", Turned(true, new Vector2(0f, 0.062f), new Vector2(0.02f, 0.055f), new Vector2(0.045f, 0.038f),
+                                                 new Vector2(0.07f, 0.02f), new Vector2(0.095f, 0.004f), new Vector2(0.10f, 0f)), heapMat);
+            heap.localPosition = Vector3.up * 0.006f;
+
             var s = new GameObject("PourStream");
             s.transform.SetParent(transform, false);
             stream = s.AddComponent<ParticleSystem>();
@@ -138,6 +154,44 @@ namespace ChemLabSimV3.Views.Bench3D
             gasMaterial = Bench3DMeshes.Particle(soft, false, 3006);
             beadMaterial = pr.sharedMaterial;
             stream.Play();
+        }
+
+        private static Transform AddSolid(Transform parent, string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return go.transform;
+        }
+
+        /// <summary>A shape turned about the vertical axis: its outline as (radius, height), from the top centre outwards.</summary>
+        private static Mesh Turned(bool grainy, params Vector2[] outline)
+        {
+            var v = new System.Collections.Generic.List<Vector3>(); var t = new System.Collections.Generic.List<int>();
+            int around = Segments + 1;
+            foreach (var p in outline)
+                for (int i = 0; i < around; i++)
+                {
+                    float a = (i % Segments) / (float)Segments * Mathf.PI * 2f;
+                    var at = new Vector3(Mathf.Cos(a) * p.x, p.y, Mathf.Sin(a) * p.x);
+                    if (grainy && p.y > 0f)
+                        at *= 1f + 0.22f * (Mathf.PerlinNoise(at.x * 45f + 10f, at.z * 45f + 10f) - 0.5f);
+                    v.Add(at);
+                }
+            for (int k = 0; k + 1 < outline.Length; k++)
+                for (int i = 0; i < Segments; i++)
+                {
+                    int p = k * around + i, q = p + around;
+                    t.Add(p); t.Add(q + 1); t.Add(q);      // clockwise seen from outside
+                    t.Add(p); t.Add(p + 1); t.Add(q + 1);
+                }
+            var mesh = new Mesh { name = "Turned" };
+            mesh.SetVertices(v);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private Material gasMaterial, beadMaterial;
@@ -165,17 +219,25 @@ namespace ChemLabSimV3.Views.Bench3D
             gameObject.SetActive(what != Content.Empty);
             if (what == Content.Empty) return;
 
+            body.gameObject.SetActive(what != Content.Powder);
+            boat.gameObject.SetActive(what == Content.Powder);
+            if (what == Content.Powder)
+            {
+                heap.localScale = Vector3.one;
+                heapMat.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f));
+                heapMat.SetColor("_Color", new Color(c.r, c.g, c.b, 1f));
+                return;
+            }
+
             float inside = FlaskHeight - InnerBottom;
-            float h = what == Content.Powder ? inside * 0.22f
-                    : what == Content.Gas ? inside * 0.92f
+            float h = what == Content.Gas ? inside * 0.92f
                     : LiquidHeight(volume, inside);
             fill.localScale = new Vector3(InnerRadius * 2f, h * 0.5f, InnerRadius * 2f);
             fill.localPosition = new Vector3(0f, InnerBottom + h * 0.5f, 0f);
 
             Color shown = what switch
             {
-                Content.Powder => new Color(c.r, c.g, c.b, 1f),
-                Content.Gas    => new Color(c.r, c.g, c.b, Mathf.Min(c.a, 0.22f)),
+                Content.Gas    => new Color(c.r, c.g, c.b, Mathf.Min(c.a, 0.6f)),
                 _              => new Color(c.r, c.g, c.b, Mathf.Max(0.22f, c.a)),
             };
             fillMat.SetColor("_BaseColor", shown);
@@ -193,10 +255,11 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             Busy = true;
             Vector3 home = Home + Vector3.up * baseY;
-            Vector3 lip = new Vector3(Radius, FlaskHeight, 0f);   // pouring lip, in flask space
+            Vector3 lip = Lip;   // where it leaves the vessel, in its own space
+            float tilt = Tilt;
 
             yield return Move(home, PourPoint, 0f, 0f, 0.55f);
-            yield return Move(PourPoint, PourPoint, 0f, TiltDegrees, 0.45f);
+            yield return Move(PourPoint, PourPoint, 0f, tilt, 0.45f);
 
             // Stream from the lip into the beaker.
             stream.transform.position = transform.TransformPoint(lip);   // transform is already tilted
@@ -242,6 +305,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 }
                 t += Time.deltaTime;
                 float k = 1f - Mathf.Clamp01(t / duration);
+                if (content == Content.Powder) heap.localScale = new Vector3(Mathf.Sqrt(k), k, Mathf.Sqrt(k)) + Vector3.one * 0.001f;
                 fill.localScale = new Vector3(full.x, Mathf.Max(0.0005f, full.y * k), full.z);
                 fill.localPosition = new Vector3(fullPos.x, fullPos.y * Mathf.Max(0.01f, k), fullPos.z);
                 yield return null;
@@ -251,7 +315,7 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidStream.End();
             SetRate(0f);
 
-            yield return Move(PourPoint, PourPoint, TiltDegrees, 0f, 0.4f);
+            yield return Move(PourPoint, PourPoint, tilt, 0f, 0.4f);
             yield return Move(PourPoint, home, 0f, 0f, 0.5f);
             Set(content, colour);   // a fresh portion of reagent B for the next experiment
             Busy = false;

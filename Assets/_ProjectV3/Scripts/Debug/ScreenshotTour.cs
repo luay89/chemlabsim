@@ -5,7 +5,8 @@
 // changes the player's real progress and notebook.
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
-// Without that argument it does nothing, so it is safe in every build.
+// Adding   -chemlab-tour-substances   runs only the part on colours and heated solids (about 3 minutes).
+// Without -chemlab-tour it does nothing, so it is safe in every build.
 
 using System;
 using System.Collections;
@@ -117,6 +118,13 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.5f);
             yield return Capture("idle");
 
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-substances") >= 0)
+            {
+                yield return SubstancesTour();
+                Finish();
+                yield break;
+            }
+
             foreach (var step in Steps)
             {
                 var p = step.Split('|');
@@ -158,6 +166,7 @@ namespace ChemLabSimV3.DebugTools
                 }
             }
 
+            yield return SubstancesTour();
             yield return TitrationTour();
             yield return FlameTour();
             yield return BurnTour();
@@ -185,9 +194,123 @@ namespace ChemLabSimV3.DebugTools
             yield return TypedNumbersTour();
             yield return ArabicTour();
 
+            Finish();
+        }
+
+        private void Finish()
+        {
             Debug.Log($"[TourCheck] TOTAL passed={checksPassed} failed={checksFailed}");
             Debug.Log($"[ScreenshotTour] Done — {shot} screenshots in {outDir}");
             UnityEngine.Application.Quit(0);
+        }
+
+        private void SetUp(string a, string b, float celsius, string amountA = null, string amountB = null)
+        {
+            Select("ReagentA", a);
+            Select("ReagentB", b);
+            Select("ReagentC", null);
+            Select("ReagentD", null);
+            SetMedium("Neutral");
+            SetCatalyst(false);
+            SetCurrent(false);
+            SetSlider<StirringSliderView>(0.6f);
+            SetSlider<GrindingSliderView>(0.6f);
+            SetSlider<TemperatureSliderView>(celsius);
+            if (amountA != null) SetAmount("ReagentAAmountRow", amountA);
+            if (amountB != null) SetAmount("ReagentBAmountRow", amountB);
+        }
+
+        // Calculated colours of solutions and gases, solids while they are heated, a precipitate that dissolves when hot.
+        private IEnumerator SubstancesTour()
+        {
+            foreach (string f in new[] { "CuSO4", "CuCl2", "FeCl3", "KMnO4", "Br2", "NO2", "Cl2" })
+            {
+                SetUp(f, f == "CuSO4" ? "FeCl3" : f == "CuCl2" ? "KMnO4" : null, 25f);
+                yield return new WaitForSeconds(f == "NO2" || f == "Cl2" ? 4f : 1.2f);
+                yield return Capture("look_" + f);
+            }
+
+            // Reagent in excess keeps its colour; used up, the liquid clears.
+            foreach (var (a, b, va, vb, look, name) in new[]
+            {
+                ("CuSO4", "NaOH", "40", "2", "liq~calculated", "copper_in_excess"), ("CuSO4", "NaOH", "20", "20", "liq~calculated", "copper_used_up"),
+                ("FeCl3", "KSCN", "20", "20", "liq~calculated", "iron_thiocyanate"), ("CuSO4", "NH3", "20", null, "liq~calculated", "copper_ammine"),
+            })
+            {
+                SetUp(a, b, 25f, va, vb);
+                yield return new WaitForSeconds(0.8f);
+                Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                yield return new WaitForSeconds(2f);
+                yield return Capture(name + "_a_early");
+                yield return new WaitForSeconds(9f);
+                yield return Capture(name + "_b_late");
+                Verify(name, look);
+            }
+
+            // A weighed solid lies in a weighing boat and is tipped into the beaker.
+            SetUp("CuSO4", "Zn", 25f, "40", "1");
+            yield return new WaitForSeconds(1f);
+            yield return Capture("weighing_boat_a_ready");
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(1.3f);
+            yield return Capture("weighing_boat_b_tipping");
+            yield return new WaitForSeconds(6f);
+            yield return Capture("weighing_boat_c_after");
+
+            // Lead iodide: dissolves in hot water and comes back as golden crystals.
+            SetUp("KI", "Pb(NO3)2", 25f, "20", "10");
+            yield return new WaitForSeconds(0.8f);
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(9f);
+            yield return Capture("golden_rain_a_cold");
+            string cold = ShownText("prec");
+            SetSlider<TemperatureSliderView>(95f);
+            yield return new WaitForSeconds(3f);
+            yield return Capture("golden_rain_b_hot");
+            Verify("golden_rain_hot", "precc~stays dissolved");
+            Expect("golden_rain: less solid when hot", ShownText("prec") != cold, cold + " → " + ShownText("prec"));
+            SetSlider<TemperatureSliderView>(25f);
+            yield return new WaitForSeconds(1.2f);
+            yield return Capture("golden_rain_c_cooling");
+            yield return new WaitForSeconds(2f);
+            Expect("golden_rain: the solid comes back", ShownText("prec") == cold, ShownText("prec"));
+
+            foreach (var (f, celsius, expected) in new[]
+            {
+                ("I2", 130f, "violet vapour"), ("S", 125f, "amber"), ("S", 210f, "viscous"), ("CuCO3", 320f, "green turns black"),
+                ("NiCl2", 140f, "yellow anhydrous"), ("Cu(NO3)2", 215f, "brown gas"), ("ZnO", 700f, "yellow when hot"),
+                ("Pb", 350f, "melts at"), ("K2Cr2O7", 650f, "Cr2O3"), ("Al", 900f, "melts at"),
+                ("C12H22O11", 195f, "caramelises"),
+            })
+            {
+                SetUp(f, null, 25f);
+                yield return new WaitForSeconds(1f);
+                SetSlider<TemperatureSliderView>(celsius);
+                yield return new WaitForSeconds(5f);
+                yield return Capture($"heated_{f.Replace("(", "").Replace(")", "")}_{celsius:0}");
+                Verify("heated_" + f, "solid~" + expected);
+                if (f != "CuCO3" && f != "ZnO") continue;
+                SetSlider<TemperatureSliderView>(25f);
+                yield return new WaitForSeconds(5f);
+                yield return Capture("cooled_" + f);
+                Expect("cooled " + f, (ShownText("solid") ?? "").Length > 0 == (f == "CuCO3"), ShownText("solid"));
+            }
+            SetUp("Fe", null, 1000f);
+            yield return new WaitForSeconds(5f);
+            yield return Capture("red_hot_iron");
+            SetUp("I2", null, 130f);
+            SetArabic(true);
+            yield return new WaitForSeconds(5f);
+            yield return Capture("heated_iodine_arabic");
+            SetArabic(false);
+            SetSlider<TemperatureSliderView>(25f);
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        private void Expect(string what, bool ok, string shown)
+        {
+            if (ok) checksPassed++; else checksFailed++;
+            Debug.Log($"[TourCheck] {(ok ? "PASS" : "FAIL")} {what}  (shown: '{shown}')");
         }
 
         private IEnumerator Capture(string name)
@@ -808,6 +931,8 @@ namespace ChemLabSimV3.DebugTools
                 case "prec":   return CardLine("PrecipitateTag", 1);
                 case "precc":  return CardLine("PrecipitateTag", 2);
                 case "boil":   return FindObjectOfType<LabBench3D>()?.BoilingText;
+                case "solid":  return FindObjectOfType<LabBench3D>()?.HeatText;
+                case "liq":    return FindObjectOfType<LabBench3D>()?.LiquidColourText;
                 case "learn":  return FindObjectOfType<LearnView>(true)?.StepText;
                 case "cont":   return FindObjectOfType<ContentsPanelView>(true)?.ContentsText;
                 case "why":    return FindObjectOfType<ContentsPanelView>(true)?.WhyText;

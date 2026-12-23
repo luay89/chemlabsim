@@ -14,7 +14,11 @@
 // Inside the liquid band (all driven by LabBench3D from the engine's models):
 //   mixing cloud  _MixColor spreads from _MixPoint until _MixUniformity = 1 (MixingModel);
 //                 a short ray march through the beaker, only while the liquid is uneven
+//   depth         colour and density follow the length of the view ray through the liquid (Beer–Lambert):
+//                 _LiquidColor is the colour through 1/_Layers of the diameter; thinner edges are
+//                 paler, and a liquid too dark to see through (_Layers > 1) stays dark
 //   suspension    solid still in the liquid: cloudy below _CloudTop, clear above (PrecipitateModel)
+//   hot solid     _HotColor (red heat, a = strength) and _SolidMelt (0 powder … 1 smooth, shiny melt)
 //   surface       ripples around _MixPoint while liquid is poured in, roiling while boiling
 
 Shader "ChemLabSim/Liquid"
@@ -63,6 +67,10 @@ Shader "ChemLabSim/Liquid"
         _CloudAmount ("Suspended Solid Amount", Range(0, 1)) = 0
         _CloudTop ("Suspension Top (fraction of liquid)", Range(0, 1)) = 1
         _Roil ("Boiling Surface Height (WS)", Float) = 0
+        _Layers ("Liquid: Depth / Depth of Its Colour", Float) = 1
+        _MixLayers ("Mixing Cloud: Depth / Depth of Its Colour", Float) = 1
+        _HotColor ("Red Heat of the Solid (a = strength)", Color) = (0, 0, 0, 0)
+        _SolidMelt ("Solid Is Molten", Range(0, 1)) = 0
     }
 
     SubShader
@@ -148,6 +156,10 @@ Shader "ChemLabSim/Liquid"
                 half   _CloudAmount;
                 half   _CloudTop;
                 float  _Roil;
+                half4  _HotColor;
+                half   _SolidMelt;
+                float  _Layers;
+                float  _MixLayers;
             CBUFFER_END
 
             // Simple noise for bubble pattern
@@ -240,17 +252,23 @@ Shader "ChemLabSim/Liquid"
                 return saturate(max(head, jet));
             }
 
-            // How much of the poured liquid shows along the view ray inside the beaker (0 old … 1 new).
-            float MixAlongRay(float3 posWS, float3 dir, float surfaceY)
+            // Length of the view ray inside the liquid, from a point on its near side.
+            float RayLength(float3 posWS, float3 dir, float surfaceY)
             {
                 float2 o = posWS.xz - _Container.xy;
                 float a = max(dot(dir.xz, dir.xz), 1e-5);
                 float b = dot(o, dir.xz);
                 float c = dot(o, o) - _Container.z * _Container.z;
                 float len = (-b + sqrt(max(b * b - a * c, 0.0))) / a;
-                float floorY = _ContainerBottomY;
-                if (dir.y < -1e-4) len = min(len, (floorY - posWS.y) / dir.y);
+                if (dir.y < -1e-4) len = min(len, max(0.0, (_ContainerBottomY - posWS.y) / dir.y));
                 if (dir.y >  1e-4) len = min(len, max(0.0, (surfaceY - posWS.y) / dir.y));
+                return len;
+            }
+
+            // How much of the poured liquid shows along the view ray inside the beaker (0 old … 1 new).
+            float MixAlongRay(float3 posWS, float3 dir, float surfaceY)
+            {
+                float len = RayLength(posWS, dir, surfaceY);
                 #if defined(SHADER_API_MOBILE) || defined(SHADER_API_GLES3)
                     #define MIX_STEPS 6
                 #else
@@ -313,7 +331,13 @@ Shader "ChemLabSim/Liquid"
                 // --- Bottom solid band (rough + opaque + settles) ---
                 half solidNoise = SimpleNoise(IN.uv * 22.0 + float2(time * _SolidAnimSpeed * 0.3, time * _SolidAnimSpeed * 0.1));
                 half4 solidCol = _SolidColor;
-                solidCol.rgb *= lerp(0.88h, 1.08h, solidNoise);
+                solidCol.rgb *= lerp(lerp(0.88h, 1.08h, solidNoise), 1.0h, _SolidMelt);
+                // A melt is smooth and mirrors the lights; red heat is light of its own.
+                half3 toLight = normalize(half3(-0.45, 0.8, -0.4));
+                half gleam = pow(saturate(dot(normalize(IN.normalWS + half3(0.05h * sin(time * 1.3 + IN.positionWS.x * 9.0), 0, 0)),
+                                              normalize(toLight + IN.viewDirWS))), 40.0);
+                solidCol.rgb += _SolidMelt * gleam * 0.6h;
+                solidCol.rgb = lerp(solidCol.rgb, _HotColor.rgb, saturate(_HotColor.a * 1.5h)) + _HotColor.rgb * _HotColor.a * 0.15h;
                 solidCol.a = saturate(_SolidColor.a + 0.15h);
 
                 // --- Middle liquid band (smooth + refractive-ish) ---
@@ -328,9 +352,14 @@ Shader "ChemLabSim/Liquid"
                     mixed = saturate(_MixUniformity + (1.0h - _MixUniformity) * cloud);
                     liquidCol = lerp(_LiquidColor, _MixColor, mixed);
                 }
+                // The far wall adds only a little of the colour; the near side carries the ray through the liquid.
+                half depth = isFront
+                    ? saturate(RayLength(IN.positionWS, -normalize(IN.viewDirWS), surfaceY) / (2.0 * max(_Container.z, 1e-3)) * lerp(_Layers, _MixLayers, mixed)) : saturate(0.35 * lerp(_Layers, _MixLayers, mixed));
+                liquidCol.rgb = pow(max(liquidCol.rgb, 0.004h), lerp(0.45h, 1.0h, depth));
+                liquidCol.a *= lerp(0.7h, 1.0h, depth);
                 half distToLiquidSurface = max(0.0h, liquidTop - yNorm);
                 half topBlend = saturate(1.0h - distToLiquidSurface * 8.0h);
-                liquidCol = lerp(liquidCol, half4(lerp(liquidCol.rgb, 1.0h, 0.25h), liquidCol.a), topBlend * 0.3h);
+                liquidCol.rgb *= 1.0h + 0.10h * topBlend;
 
                 // Suspended solid: cloudy up to a front that sinks as the solid settles.
                 if (_CloudAmount > 0.002h)
@@ -347,7 +376,7 @@ Shader "ChemLabSim/Liquid"
 
                 // pseudo-refraction highlight via animated normal-ish term
                 half pseudoRefraction = 0.5h + 0.5h * sin((IN.positionWS.x * 6.0 + IN.positionWS.z * 5.0) + time * _LiquidAnimSpeed * 2.0);
-                liquidCol.rgb += pseudoRefraction * 0.04h;
+                liquidCol.rgb *= 0.98h + 0.06h * pseudoRefraction;   // light through the liquid, so none from a black one
 
                 // --- Top foam band (noisy + fading) ---
                 half4 foamCol = _FoamColor;
@@ -416,7 +445,10 @@ Shader "ChemLabSim/Liquid"
 
                 // Fresnel rim
                 half fresnel = pow(1.0 - saturate(dot(IN.normalWS, IN.viewDirWS)), _FresnelPower);
-                col.rgb += fresnel * 0.15;
+                // Mirrored room light: full on clear liquid, little on dark or powdery surfaces, or black would turn grey.
+                half luminance = dot(saturate(col.rgb), half3(0.2126, 0.7152, 0.0722));
+                fresnel *= (1.0h - 0.9h * solidMask) * (1.0h - _HotColor.a);
+                col.rgb += fresnel * lerp(0.015h, 0.12h, luminance);
                 col.a = saturate(col.a + fresnel * 0.1);
 
                 // Fog
