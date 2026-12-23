@@ -179,7 +179,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 10,
     "visual_effects": {
-      "color_change": "#B7410E",
+      "color_change": "#9C3B1B",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 1,
@@ -190,7 +190,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#9C3B1B",
       "electrical": false
     },
     "safety": {
@@ -258,7 +258,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -718,7 +718,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#D9D9D9",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 7,
@@ -808,7 +808,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B11226",
+      "color_change": "#70000F",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 3,
@@ -958,7 +958,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFFAF0",
+      "color_change": "",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 65,
@@ -1033,7 +1033,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 2,
@@ -1332,7 +1332,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 3,
@@ -1635,7 +1635,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#F0F0F0",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 20,
@@ -1783,7 +1783,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#4169E1",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 5,
@@ -2089,7 +2089,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -2230,7 +2230,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 4,
@@ -2303,7 +2303,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFA500",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 35,
@@ -2586,7 +2586,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFFACD",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 25,
@@ -2597,7 +2597,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -2874,7 +2874,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 2,
@@ -3112,7 +3112,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#228B22",
+      "color_change": "#003B3D",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 10,
@@ -3272,7 +3272,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFFF99",
+      "color_change": "",
       "precipitate": true,
       "gas": true,
       "temperature_delta": -2,
@@ -3283,7 +3283,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "#F2E14C",
+      "precipitate_color": "#F4EDB4",
       "electrical": false
     },
     "safety": {
@@ -4079,7 +4079,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 2,
@@ -4159,7 +4159,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": true,
       "temperature_delta": -2,
@@ -4233,7 +4233,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#3D8FD6",
+      "color_change": "#91F5FF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 2,
@@ -4307,7 +4307,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 3,
@@ -4455,7 +4455,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 8,
@@ -4602,7 +4602,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#90EE90",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 4,
@@ -4830,7 +4830,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFA500",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 40,
@@ -5077,7 +5077,8 @@
       "vapor": false,
       "turbidity": false,
       "precipitate_color": "",
-      "electrical": false
+      "electrical": false,
+      "color_from_indicator": true
     },
     "safety": {
       "ghs_icons": [
@@ -5145,7 +5146,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#0000FF",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -5223,7 +5224,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#90EE90",
+      "color_change": "#A1FFD8",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 3,
@@ -5460,7 +5461,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "#EC5D00",
       "precipitate": false,
       "gas": false,
       "temperature_delta": -1,
@@ -5606,7 +5607,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#00CED1",
+      "color_change": "#8DF6FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 4,
@@ -5675,7 +5676,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#FFFFFF",
+      "color_change": "",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -6108,7 +6109,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#006400",
+      "color_change": "#003D22",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 4,
@@ -6182,7 +6183,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 12,
@@ -6255,7 +6256,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#FF4500",
+      "color_change": "#FAFAFA",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 80,
@@ -6269,7 +6270,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false
     },
     "safety": {
@@ -6405,7 +6406,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#0000CD",
+      "color_change": "#3000A9",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 2,
@@ -6481,7 +6482,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#8B0000",
+      "color_change": "#70000F",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 1,
@@ -6550,7 +6551,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#1A1A1A",
+      "color_change": "#1B1A19",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 5,
@@ -6561,7 +6562,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#1B1A19",
       "electrical": false
     },
     "safety": {
@@ -6634,7 +6635,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#B87333",
       "electrical": false
     },
     "safety": {
@@ -6697,7 +6698,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#808080",
+      "color_change": "#6E6E70",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 20,
@@ -6710,7 +6711,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#6E6E70",
       "electrical": false
     },
     "safety": {
@@ -6785,7 +6786,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#B87333",
       "electrical": false
     },
     "safety": {
@@ -6998,7 +6999,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1A1A1A",
+      "color_change": "#16211A",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -7011,7 +7012,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#16211A",
       "electrical": false
     },
     "safety": {
@@ -7082,7 +7083,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F6F1D2",
       "electrical": false
     },
     "safety": {
@@ -7513,7 +7514,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 15,
     "visual_effects": {
-      "color_change": "#FFD700",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 8,
@@ -7656,7 +7657,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#FF8C00",
+      "color_change": "#D73100",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 2,
@@ -7731,7 +7732,7 @@
     "catalystDeltaTempC": 0,
     "producesGas": false,
     "visual_effects": {
-      "color_change": "#4B0082",
+      "color_change": "#ED5D00",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 2,
@@ -7904,7 +7905,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1565C0",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 60,
@@ -8097,7 +8098,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#000000",
+      "color_change": "#1B1A19",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -8108,7 +8109,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#1B1A19",
       "electrical": false
     },
     "safety": {
@@ -8246,7 +8247,8 @@
       "vapor": false,
       "turbidity": false,
       "precipitate_color": "",
-      "electrical": false
+      "electrical": false,
+      "color_from_indicator": true
     },
     "safety": {
       "ghs_icons": [],
@@ -8293,7 +8295,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 50,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "#17181A",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 30,
@@ -8304,7 +8306,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#17181A",
       "electrical": false,
       "smoke": true,
       "glow": true,
@@ -8372,7 +8374,8 @@
       "vapor": false,
       "turbidity": false,
       "precipitate_color": "",
-      "electrical": false
+      "electrical": false,
+      "color_from_indicator": true
     },
     "safety": {
       "ghs_icons": [],
@@ -8543,7 +8546,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FF6600",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 3,
@@ -8804,7 +8807,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#3D8FD6",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 2,
@@ -8953,7 +8956,8 @@
       "vapor": false,
       "turbidity": false,
       "precipitate_color": "",
-      "electrical": false
+      "electrical": false,
+      "color_from_indicator": true
     },
     "safety": {
       "ghs_icons": [],
@@ -9005,7 +9009,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 20,
     "visual_effects": {
-      "color_change": "#FFD700",
+      "color_change": "#F6EFB4",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -9133,7 +9137,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 150,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 20,
@@ -9214,7 +9218,8 @@
       "vapor": true,
       "turbidity": false,
       "precipitate_color": "#FFF5E6",
-      "electrical": false
+      "electrical": false,
+      "color_from_indicator": true
     },
     "safety": {
       "ghs_icons": [
@@ -9282,7 +9287,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -12147,7 +12152,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FFD700",
+      "color_change": "#FAD000",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -12585,7 +12590,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1E90FF",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -12657,7 +12662,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#2E9E8F",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -12729,7 +12734,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#C9A227",
+      "color_change": "#FCFF2A",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -12802,7 +12807,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#C9A227",
+      "color_change": "#F4FF77",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -13023,7 +13028,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#A8A832",
+      "color_change": "#FDFF18",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -13243,7 +13248,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 15,
@@ -13916,7 +13921,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#4CAF50",
+      "color_change": "#A1FFD8",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 15,
@@ -14064,7 +14069,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#4FA3D1",
+      "color_change": "#54E6FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 15,
@@ -14219,7 +14224,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1E90FF",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -14997,7 +15002,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#2E9E8F",
+      "color_change": "#8DF6FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 3,
@@ -15076,7 +15081,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1E90FF",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 3,
@@ -15297,7 +15302,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#2E9E8F",
+      "color_change": "#8DF6FF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -15515,7 +15520,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -15661,7 +15666,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -16103,7 +16108,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#3D8FD6",
+      "color_change": "#91F5FF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -16177,7 +16182,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#C9A227",
+      "color_change": "#F4FF9F",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17060,7 +17065,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#3D8FD6",
+      "color_change": "#91F5FF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17572,7 +17577,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17646,7 +17651,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17720,7 +17725,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17792,7 +17797,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -17866,7 +17871,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -18082,7 +18087,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -18155,7 +18160,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -18660,7 +18665,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -19016,7 +19021,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -19446,7 +19451,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -19518,7 +19523,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -19876,7 +19881,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -20107,7 +20112,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "#ED5D00",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -20180,7 +20185,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B11226",
+      "color_change": "#70000F",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -20326,7 +20331,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 10,
@@ -20472,7 +20477,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 35,
@@ -20546,7 +20551,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 15,
@@ -20620,7 +20625,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 30,
@@ -20694,7 +20699,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 5,
@@ -20766,7 +20771,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#4CAF50",
+      "color_change": "#A1FFD8",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 5,
@@ -20838,7 +20843,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 20,
@@ -21129,7 +21134,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 5,
@@ -21203,7 +21208,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 5,
@@ -21351,7 +21356,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#3C8D5A",
+      "color_change": "#86F8FD",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 5,
@@ -21420,7 +21425,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#B8D8A8",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 5,
@@ -21492,7 +21497,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "#ED5D00",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -21566,7 +21571,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#E08A1E",
+      "color_change": "#D73100",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -21639,7 +21644,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#E6F2A2",
+      "color_change": "#FBFFBB",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -21949,7 +21954,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -22021,7 +22026,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAF7",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -22093,7 +22098,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FBFBF7",
       "electrical": false,
       "glow": true
     },
@@ -22166,7 +22171,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false,
       "glow": true
     },
@@ -22237,7 +22242,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F3EEC0",
       "electrical": false,
       "glow": true
     },
@@ -22308,7 +22313,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#EFB52E",
       "electrical": false,
       "glow": true
     },
@@ -22837,7 +22842,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F4F2EA",
       "electrical": false,
       "glow": true
     },
@@ -22908,7 +22913,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F2F1EC",
       "electrical": false,
       "glow": true
     },
@@ -22977,7 +22982,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#3F7F4F",
       "electrical": false,
       "glow": true
     },
@@ -23046,7 +23051,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#2F6B3A",
       "electrical": false,
       "glow": true
     },
@@ -23117,7 +23122,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#E5C04A",
       "electrical": false,
       "glow": true
     },
@@ -23188,7 +23193,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#4A2A1E",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -23331,7 +23336,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -23403,7 +23408,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -23475,7 +23480,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#2F2A1E",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -23547,7 +23552,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#8A6A2B",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -23619,7 +23624,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false,
       "glow": true
     },
@@ -23690,7 +23695,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F6F3DC",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -23762,7 +23767,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F8F8F8",
       "electrical": false,
       "glow": true
     },
@@ -23833,7 +23838,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false,
       "glow": true
     },
@@ -23976,7 +23981,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#2A2522",
       "electrical": false,
       "glow": true
     },
@@ -24045,7 +24050,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#F6F5EA",
       "electrical": false,
       "glow": true,
       "sparks": true,
@@ -24118,7 +24123,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#23232B",
       "electrical": false,
       "glow": true
     },
@@ -24187,7 +24192,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#EADFD2",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -24259,7 +24264,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#D9D3B8",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -24331,7 +24336,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#C9CC7A",
       "electrical": false,
       "glow": true
     },
@@ -24400,7 +24405,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#5A1622",
       "electrical": false
     },
     "safety": {
@@ -24456,7 +24461,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 90,
@@ -24540,7 +24545,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#E9DFC4",
       "electrical": false,
       "glow": true,
       "smoke": true
@@ -24669,7 +24674,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 40,
@@ -24754,7 +24759,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#8F8F8F",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -24829,7 +24834,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#8B8278",
       "electrical": false,
       "glow": true
     },
@@ -25050,7 +25055,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#1C1B1D",
       "electrical": false,
       "glow": true
     },
@@ -25124,7 +25129,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAF7",
       "electrical": false,
       "glow": true
     },
@@ -25275,7 +25280,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#6E6E70",
       "electrical": false
     },
     "safety": {
@@ -25348,7 +25353,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#6E6E70",
       "electrical": false
     },
     "safety": {
@@ -25421,7 +25426,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#A9A9AC",
       "electrical": false,
       "glow": true,
       "sparks": true,
@@ -25499,7 +25504,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#B07C52",
       "electrical": false,
       "glow": true,
       "sparks": true,
@@ -25575,7 +25580,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#BE8A64",
       "electrical": false,
       "glow": true,
       "sparks": true
@@ -25655,7 +25660,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#B87333",
       "electrical": false
     },
     "safety": {
@@ -25883,7 +25888,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false,
       "glow": true
     },
@@ -25952,7 +25957,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -26019,7 +26024,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false,
       "glow": true
     },
@@ -26165,7 +26170,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#E6F2A2",
+      "color_change": "#FBFFB1",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -26246,7 +26251,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FBFFBB",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 5,
@@ -26331,7 +26336,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#2E7D32",
+      "color_change": "#003D21",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 5,
@@ -26423,7 +26428,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#F6E7A1",
+      "color_change": "#FEF900",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -26512,7 +26517,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#8B4513",
+      "color_change": "#ED5D00",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -26598,7 +26603,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -26838,7 +26843,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#C9A227",
+      "color_change": "#F4FF77",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -26994,7 +26999,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": true,
-      "precipitate_color": "#F2E14C",
+      "precipitate_color": "#F0E27A",
       "electrical": false,
       "smoke": true
     },
@@ -27070,7 +27075,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": true,
-      "precipitate_color": "#F2E14C",
+      "precipitate_color": "#F0E27A",
       "electrical": false
     },
     "safety": {
@@ -27136,7 +27141,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -27213,7 +27218,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -27376,7 +27381,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#E6F2A2",
+      "color_change": "#FBFFBB",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 10,
@@ -27910,7 +27915,7 @@
       "vortex": false,
       "vapor": false,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FFFFFF",
       "electrical": false
     },
     "safety": {
@@ -27990,7 +27995,7 @@
       "vortex": false,
       "vapor": true,
       "turbidity": false,
-      "precipitate_color": "",
+      "precipitate_color": "#FAFAFA",
       "electrical": false
     },
     "safety": {
@@ -28365,7 +28370,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 0,
@@ -28925,7 +28930,7 @@
     "catalystAllowed": true,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": false,
       "gas": true,
       "temperature_delta": 0,
@@ -30081,7 +30086,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#1E90FF",
+      "color_change": "#91F5FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 18,
@@ -30153,7 +30158,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#2E9E8F",
+      "color_change": "#8DF6FF",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 8,
@@ -30225,7 +30230,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#C9A227",
+      "color_change": "#F5FF76",
       "precipitate": false,
       "gas": false,
       "temperature_delta": 20,
@@ -30297,7 +30302,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#800080",
+      "color_change": "#63005F",
       "precipitate": false,
       "gas": false,
       "temperature_delta": -2,
@@ -30369,7 +30374,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "#FF7F00",
+      "color_change": "#F65900",
       "precipitate": false,
       "gas": false,
       "temperature_delta": -4,
@@ -31374,7 +31379,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -31444,7 +31449,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -31514,7 +31519,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -31584,7 +31589,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -31657,7 +31662,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,
@@ -31729,7 +31734,7 @@
     "catalystAllowed": false,
     "catalystDeltaTempC": 0,
     "visual_effects": {
-      "color_change": "",
+      "color_change": "#FFFFFF",
       "precipitate": true,
       "gas": false,
       "temperature_delta": 0,

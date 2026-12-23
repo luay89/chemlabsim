@@ -189,6 +189,15 @@ Status: accepted (open to review)
 - **Orbitals = model.** Angular parts are exact; radial parts are hydrogenic, scaled to the mean radius of Slater's rules. The card says the size is approximate, except for hydrogen, where it is exact.
 - **Samples = illustration of the listed state.** The state must agree with `elements.json` (tested). Elements never made in visible amounts are never drawn.
 
+### 2026-12-23: The bench calculates liquid colours; stored colours are for texts and older views
+
+Status: accepted (open to review)
+
+- **Calculated where ions explain the colour.** One stored colour per reaction cannot show dilution, a reagent left over or an equilibrium that shifts with temperature. `color_change` is now the model's value at 0.05 M, kept for texts and the older views.
+- **Authored where they do not**: milk, soap, indicators, carbon. The model says "unknown" instead of guessing colourless.
+- **Colours beyond the screen's range** are darkened and mixed with grey of the same luminance, which keeps the hue. A solution too dark to see through is drawn as the thickest layer that still lets light through, as at the edge of the glass.
+- **Pale is shown pale.** 0.1 M iron(II) and manganese(II) solutions look like water; the green and pink of textbooks are those of crystals and strong solutions.
+
 ## Decision Update Rules
 
 - Add a new dated entry when a meaningful architectural or process choice changes.

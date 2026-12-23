@@ -1,6 +1,15 @@
 # Project Status
 
-Last reviewed: `2026-12-22`
+Last reviewed: `2026-12-23`
+
+## Colours of substances and what heat does to them (2026-12-23)
+
+- `SolutionColour`: colour of a liquid or gas from its absorption bands (Beer-Lambert, D65, CIE 1931) at the student's concentration and the width of the vessel. `Speciation` works out which absorbing ions are there, before and after the reaction, with their fast equilibria at the liquid's temperature. A liquid the model does not cover (`DissolvedMix.Known == false`) keeps its authored colour; so does a reaction with `color_from_indicator`.
+- `HeatResponse`: melting, sublimation, decomposition, hot colours and red heat of 49 solids. Decomposition follows the highest temperature reached, the rest the temperature now.
+- `PrecipitateModel` takes the temperature (van 't Hoff) for PbI2, PbCl2, PbBr2, AgCl, Ca(OH)2 and CaSO4.
+- The bench side is `LabBench3D.Substances.cs`. The shader makes the liquid paler where the view ray through it is short.
+- `tools/reactions/scientific_colours_009.py` brought `color_change` and the solids' `precipitate_color` in line; a test compares the stored liquid colours with the model.
+- Approximate: band widths, the d-d bands of the chloro complexes, permanganate's red tail, and all colours of solids (chosen by eye). Not modelled: rates of decomposition, burning in air, Cr(VI) with pH.
 
 ## Full screen, typed numbers and Arabic (2026-12-22)
 

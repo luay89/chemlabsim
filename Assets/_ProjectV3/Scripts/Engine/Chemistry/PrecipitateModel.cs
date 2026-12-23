@@ -6,7 +6,10 @@
 // If everything can dissolve before K_sp is reached, no precipitate forms.
 // K_sp at 25 °C: "Solubility Product Constants for Some Inorganic Compounds at 25 °C", Department of
 // Chemistry, University of Wisconsin–Madison, retrieved 2026-12-22. Ideal solution: activity,
-// complex ions, hydrolysis and acid effects are not modelled. A solid that is not in the table
+// complex ions, hydrolysis and acid effects are not modelled. Other temperatures: van 't Hoff with the heat of
+// dissolving below (kJ/mol, the reverse of the precipitation enthalpy in reactions.json), taken as constant;
+// a salt without one keeps its 25 °C value. Hot water dissolves PbI2 (0.76 g/L at 20 °C, 4.1 g/L at 100 °C),
+// which crystallises again on cooling: the golden rain. A solid that is not in the table
 // (metals, sulfur, sulfides, CuI, Ag2O …) is taken as insoluble, and the result says so.
 //
 // Settling: crystals and metals sink fast into a thin layer; gelatinous hydroxides sink slowly
@@ -89,13 +92,27 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "Zn3(PO4)2",  S("Zn", 3, 2, 9.1e-33) }, { "MgCO3",      S("Mg", 1, 1, 4.0e-5) },
         };
 
+        // Heat of dissolving, kJ/mol. Positive: more soluble when hot.
+        private static readonly Dictionary<string, double> DissolvingKJ = new Dictionary<string, double>
+        {
+            { "PbI2", 62.84 }, { "PbCl2", 26.17 }, { "PbBr2", 36.8 }, { "AgCl", 65.72 }, { "Ca(OH)2", -16.94 }, { "CaSO4", -18.23 }
+        };
+
+        /// <summary>Solubility product at this temperature; NaN for a solid without one.</summary>
+        public static double KspAt(string formula, double celsius)
+        {
+            if (formula == null || !Salts.TryGetValue(formula, out var salt)) return double.NaN;
+            if (double.IsNaN(celsius) || !DissolvingKJ.TryGetValue(formula, out double heat)) return salt.Ksp;
+            return Speciation.VantHoff(salt.Ksp, heat, Math.Max(0, Math.Min(110, celsius)));
+        }
+
         public static bool HasKsp(string formula) => formula != null && Salts.ContainsKey(formula);
 
         /// <summary>
         /// The precipitate of a completed reaction in <paramref name="volumeMl"/> of solution. Several solid
         /// products are added up; the formula and habit are those of the one that fills the most volume.
         /// </summary>
-        public static PrecipitateResult Of(ReactionEntry reaction, LimitingReactantResult amounts, double volumeMl)
+        public static PrecipitateResult Of(ReactionEntry reaction, LimitingReactantResult amounts, double volumeMl, double celsius = 25)
         {
             var total = new PrecipitateResult();
             if (reaction?.products == null) return total;
@@ -113,7 +130,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 if (ksp)
                 {
                     ExcessIons(reaction, amounts, p, salt, out double cation, out double anion);
-                    dissolved = DissolvedMol(salt.Ksp, salt.Cations, salt.Anions, p.TheoreticalMol, cation, anion, volumeMl / 1000.0);
+                    dissolved = DissolvedMol(KspAt(p.Formula, celsius), salt.Cations, salt.Anions, p.TheoreticalMol, cation, anion, volumeMl / 1000.0);
                 }
                 double gramsPerMol = p.TheoreticalGrams / p.TheoreticalMol;
                 double solidG = (p.TheoreticalMol - dissolved) * gramsPerMol;

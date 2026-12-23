@@ -198,6 +198,7 @@ public class ReactionVisualEffects
     public bool turbidity;
     public bool electrical;
     public string precipitate_color;
+    public bool color_from_indicator;    // color_change is that of an added indicator (starch, methylene blue) or a solid, not of the solution
 }
 
 [Serializable]

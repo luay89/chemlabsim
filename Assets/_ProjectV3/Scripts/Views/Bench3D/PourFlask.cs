@@ -175,7 +175,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Color shown = what switch
             {
                 Content.Powder => new Color(c.r, c.g, c.b, 1f),
-                Content.Gas    => new Color(c.r, c.g, c.b, Mathf.Min(c.a, 0.22f)),
+                Content.Gas    => new Color(c.r, c.g, c.b, Mathf.Min(c.a, 0.6f)),
                 _              => new Color(c.r, c.g, c.b, Mathf.Max(0.22f, c.a)),
             };
             fillMat.SetColor("_BaseColor", shown);
