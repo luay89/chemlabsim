@@ -40,7 +40,7 @@ namespace ChemLabSimV3.Views
             if (valueLabel == null) return;
 
             // The box takes the place of the read-only number at the end of the row.
-            field = NumberField.Create(valueLabel.transform.parent, "TemperatureField", 72f, valueLabel.font, 15f);
+            field = NumberField.Create(valueLabel.transform.parent, "TemperatureField", 96f, valueLabel.font, 15f, "°C");
             field.transform.SetSiblingIndex(valueLabel.transform.GetSiblingIndex() + 1);
             field.onEndEdit.AddListener(HandleTyped);
             valueLabel.gameObject.SetActive(false);
