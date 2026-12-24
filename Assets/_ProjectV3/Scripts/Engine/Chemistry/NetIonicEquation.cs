@@ -130,6 +130,45 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "NaAlO2", new[] { ("Na+", 1), ("AlO2-", 1) } },
             { "Na2ZnO2", new[] { ("Na+", 2), ("ZnO2-2", 1) } },
             { "Na2SiO3", new[] { ("Na+", 2), ("SiO3-2", 1) } },
+            { "K3C6H5O7", new[] { ("K+", 3), ("C6H5O7-3", 1) } },
+            { "LiBr", new[] { ("Li+", 1), ("Br-", 1) } },
+            { "LiI", new[] { ("Li+", 1), ("I-", 1) } },
+            { "Li3C6H5O7", new[] { ("Li+", 3), ("C6H5O7-3", 1) } },
+            { "NH4Br", new[] { ("NH4+", 1), ("Br-", 1) } },
+            { "NH4I", new[] { ("NH4+", 1), ("I-", 1) } },
+            { "(NH4)3C6H5O7", new[] { ("NH4+", 3), ("C6H5O7-3", 1) } },
+            { "NH4F", new[] { ("NH4+", 1), ("F-", 1) } },
+            { "CaBr2", new[] { ("Ca+2", 1), ("Br-", 2) } },
+            { "CaI2", new[] { ("Ca+2", 1), ("I-", 2) } },
+            { "BaBr2", new[] { ("Ba+2", 1), ("Br-", 2) } },
+            { "BaI2", new[] { ("Ba+2", 1), ("I-", 2) } },
+            { "Ba(CH3COO)2", new[] { ("Ba+2", 1), ("CH3COO-", 2) } },
+            { "MgI2", new[] { ("Mg+2", 1), ("I-", 2) } },
+            { "Mg3(C6H5O7)2", new[] { ("Mg+2", 3), ("C6H5O7-3", 2) } },
+            { "FeBr2", new[] { ("Fe+2", 1), ("Br-", 2) } },
+            { "Fe(CH3COO)2", new[] { ("Fe+2", 1), ("CH3COO-", 2) } },
+            { "FeBr3", new[] { ("Fe+3", 1), ("Br-", 3) } },
+            { "AlBr3", new[] { ("Al+3", 1), ("Br-", 3) } },
+            { "AlI3", new[] { ("Al+3", 1), ("I-", 3) } },
+            { "Al(NO3)3", new[] { ("Al+3", 1), ("NO3-", 3) } },
+            { "Zn3(C6H5O7)2", new[] { ("Zn+2", 3), ("C6H5O7-3", 2) } },
+            { "Mn(NO3)2", new[] { ("Mn+2", 1), ("NO3-", 2) } },
+            { "Mn(CH3COO)2", new[] { ("Mn+2", 1), ("CH3COO-", 2) } },
+            { "Ni(NO3)2", new[] { ("Ni+2", 1), ("NO3-", 2) } },
+            { "Sn(NO3)2", new[] { ("Sn+2", 1), ("NO3-", 2) } },
+            { "CuBr2", new[] { ("Cu+2", 1), ("Br-", 2) } },
+            { "KAlO2", new[] { ("K+", 1), ("AlO2-", 1) } },
+            { "LiAlO2", new[] { ("Li+", 1), ("AlO2-", 1) } },
+            { "Ba(AlO2)2", new[] { ("Ba+2", 1), ("AlO2-", 2) } },
+            { "K2ZnO2", new[] { ("K+", 2), ("ZnO2-2", 1) } },
+            { "Li2ZnO2", new[] { ("Li+", 2), ("ZnO2-2", 1) } },
+            { "K2S", new[] { ("K+", 2), ("S-2", 1) } },
+            { "Li2S", new[] { ("Li+", 2), ("S-2", 1) } },
+            { "K2SO3", new[] { ("K+", 2), ("SO3-2", 1) } },
+            { "KNO2", new[] { ("K+", 1), ("NO2-", 1) } },
+            { "Na2CrO4", new[] { ("Na+", 2), ("CrO4-2", 1) } },
+            { "LiClO", new[] { ("Li+", 1), ("ClO-", 1) } },
+            { "Ca(ClO)2", new[] { ("Ca+2", 1), ("ClO-", 2) } },
             { "Na3C6H5O7", new[] { ("Na+", 3), ("C6H5O7-3", 1) } },
             { "C18H35O2Na", new[] { ("Na+", 1), ("C18H35O2-", 1) } },
         };
@@ -250,6 +289,15 @@ namespace ChemLabSimV3.Engine.Chemistry
         {
             int sign = species.LastIndexOfAny(new[] { '+', '-' });
             return sign > 0 ? species.Substring(0, sign) : species;
+        }
+
+        /// <summary>A species in plain Unicode: SO4-2 → SO4²⁻ (the count stays an ordinary digit, as in formulas).</summary>
+        public static string Plain(string species)
+        {
+            int q = Charge(species);
+            if (q == 0) return species;
+            string size = Math.Abs(q) == 1 ? string.Empty : Math.Abs(q) == 2 ? "²" : Math.Abs(q) == 3 ? "³" : "⁴";
+            return Body(species) + size + (q > 0 ? "⁺" : "⁻");
         }
 
         /// <summary>TMP rich text of a species: SO4-2 → SO₄²⁻ with sub/sup tags.</summary>

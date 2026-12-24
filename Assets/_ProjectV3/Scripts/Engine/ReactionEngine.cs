@@ -19,6 +19,7 @@ namespace ChemLabSimV3.Engine
     {
         private readonly ReactionRegistry _registry;
         private readonly ConditionPipeline _pipeline;
+        private Chemistry.MixSequence _sequence;
 
         private const float MinReasonableTemperatureC = -100f;
         private const float MaxReasonableTemperatureC = 1000f;
@@ -79,38 +80,48 @@ namespace ChemLabSimV3.Engine
 
             // 2. Find matching reaction
             var reaction = _registry.Find(request.ReagentNames);
+            Chemistry.MixOutcome mixture = null;
+            Chemistry.AmountEvaluation amounts = reaction != null && request.Amounts != null
+                ? Chemistry.AmountEvaluator.Evaluate(reaction, request.Amounts) : null;
+            if (request.Amounts != null && request.Amounts.Count > 0)
+            {
+                if (_sequence == null) _sequence = new Chemistry.MixSequence(_registry.All);
+                System.Func<ReactionEntry, ReactionMedium?, PipelineResult> conditions = (r, medium) =>
+                {
+                    var here = request;
+                    if (medium.HasValue) here.Medium = medium.Value;
+                    return EvaluateConditions(r, here, out _);
+                };
+                // The stored reaction of exactly these reagents comes first. When its conditions are not met,
+                // some of three or four reagents may still react with each other.
+                bool runs = reaction != null && conditions(reaction, null).OverallStatus != ReactionStatus.Fail;
+                if (runs) mixture = _sequence.Run(request.Amounts, request.Temperature, conditions, reaction, amounts?.Stoichiometry);
+                else if (reaction == null || request.ReagentNames.Count > 2)
+                {
+                    mixture = _sequence.Run(request.Amounts, request.Temperature, conditions);
+                    if (mixture.ShownStep != null)
+                    {
+                        reaction = mixture.ShownStep.Reaction;
+                        if (mixture.ShownStep.Medium.HasValue) request.Medium = mixture.ShownStep.Medium.Value;
+                        amounts = Chemistry.AmountEvaluator.Evaluate(reaction, request.Amounts);
+                        amounts.Stoichiometry = mixture.AmountsKnown ? mixture.ShownStep.Amounts : amounts.Stoichiometry;
+                    }
+                    else if (reaction == null) Chemistry.NoReaction.Explain(mixture, request.Amounts, request.Temperature);
+                    else mixture = null;
+                }
+            }
             if (reaction == null)
             {
                 var output = ReactionOutput.NotFound(request.ReagentNames);
-                if (_registry.NeedsMoreReagents(request.ReagentNames))
+                if (mixture != null && mixture.Reasons.Count > 0)
+                    output.Summary = string.Join(" ", mixture.Reasons);
+                else if (_registry.NeedsMoreReagents(request.ReagentNames))
                     output.Summary = "The selected set looks incomplete. Some reactions need 3 or 4 reactants.";
-                return new ReactionEngineResult { Output = output };
+                return new ReactionEngineResult { Output = output, Mixture = mixture };
             }
 
-            // 3. Pre-compute derived values
-            float stirring = Mathf.Clamp01(request.Stirring);
-            float grinding = Mathf.Clamp01(request.Grinding);
-            float contactFactor = ContactModel.Compute(reaction, stirring, grinding);
-
-            float effectiveActivation = reaction.activationTempC;
-            if (request.HasCatalyst && reaction.catalystAllowed)
-                effectiveActivation -= reaction.catalystDeltaTempC;
-
-            var condInput = new ConditionInput
-            {
-                TemperatureC         = request.Temperature,
-                Stirring             = stirring,
-                Grinding             = grinding,
-                Medium               = request.Medium,
-                HasCatalyst          = request.HasCatalyst,
-                HasElectricCurrent   = request.HasElectricCurrent,
-                EffectiveActivationC = effectiveActivation,
-                ContactFactor        = contactFactor,
-                PressureAtm          = request.PressureAtm > 0f ? request.PressureAtm : 1f
-            };
-
-            // 4. Evaluate conditions
-            PipelineResult pipeResult = _pipeline.Evaluate(reaction, condInput);
+            // 3–4. Pre-compute derived values and evaluate the conditions
+            PipelineResult pipeResult = EvaluateConditions(reaction, request, out var condInput);
 
             // 5. Build output
             float energyDelta = reaction.visual_effects?.temperature_delta ?? 0f;
@@ -151,13 +162,38 @@ namespace ChemLabSimV3.Engine
                 Reaction        = reaction,
                 Pipeline        = pipeResult,
                 ConditionInput  = condInput,
-                Amounts         = request.Amounts != null
-                    ? Chemistry.AmountEvaluator.Evaluate(reaction, request.Amounts)
-                    : null
+                Amounts         = amounts,
+                Mixture         = mixture
             };
         }
 
         // -- Helpers --
+
+        private PipelineResult EvaluateConditions(ReactionEntry reaction, MixRequest request, out ConditionInput condInput)
+        {
+            float stirring = Mathf.Clamp01(request.Stirring);
+            float grinding = Mathf.Clamp01(request.Grinding);
+            float contactFactor = ContactModel.Compute(reaction, stirring, grinding);
+
+            float effectiveActivation = reaction.activationTempC;
+            if (request.HasCatalyst && reaction.catalystAllowed)
+                effectiveActivation -= reaction.catalystDeltaTempC;
+
+            condInput = new ConditionInput
+            {
+                TemperatureC         = request.Temperature,
+                Stirring             = stirring,
+                Grinding             = grinding,
+                Medium               = request.Medium,
+                HasCatalyst          = request.HasCatalyst,
+                HasElectricCurrent   = request.HasElectricCurrent,
+                EffectiveActivationC = effectiveActivation,
+                ContactFactor        = contactFactor,
+                PressureAtm          = request.PressureAtm > 0f ? request.PressureAtm : 1f
+            };
+
+            return _pipeline.Evaluate(reaction, condInput);
+        }
 
         private static List<ProductInfo> BuildProducts(ReactionEntry reaction)
         {

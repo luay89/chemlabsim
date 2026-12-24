@@ -121,6 +121,23 @@ namespace ChemLabSimV3.Engine.Chemistry
             return !double.IsNaN(riseK) && !double.IsInfinity(riseK);
         }
 
+        /// <summary>Temperature change (K) of a mixture in which several reactions ran: the sum of their heats in the whole liquid.</summary>
+        public static bool TryMixture(MixOutcome mixture, AmountEvaluation amounts, out double riseK, out string why)
+        {
+            riseK = double.NaN;
+            if (mixture == null || amounts == null || !mixture.AmountsKnown) { why = "the amounts are not complete"; return false; }
+            double kj = 0;
+            foreach (var step in mixture.Steps)
+            {
+                var one = new AmountEvaluation { Lines = amounts.Lines, Stoichiometry = step.Amounts ?? new LimitingReactantResult { Status = StoichiometryStatus.InsufficientData } };
+                if (!TryReaction(step.Reaction, one, out _, out why)) return false;
+                kj += HeatReleasedKJ(step.Reaction, step.Amounts.Extent);
+            }
+            riseK = kj * 1000.0 / (mixture.Litres * 1000.0 * SolutionDensityGPerMl * SpecificHeatJPerGK);
+            why = string.Empty;
+            return !double.IsNaN(riseK) && !double.IsInfinity(riseK);
+        }
+
         /// <summary>False when start + ΔT leaves liquid water (0–100 °C), where this model stops.</summary>
         public static bool StaysLiquid(double startC, double riseK, out string why)
         {

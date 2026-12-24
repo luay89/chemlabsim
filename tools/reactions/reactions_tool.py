@@ -130,7 +130,7 @@ def check(reactions, strict_from=None):
     mats = mats if isinstance(mats, list) else mats["materials"]
     known = {m["formula"] for m in mats}
     # Formulas that older entries already use as reactants are valid dropdown reagents too.
-    known |= {c["formula"] for r in reactions[:strict_from] for c in r.get("reactants", [])}
+    known |= {c["formula"] for r in reactions[:strict_from] if not r.get("in_beaker") for c in r.get("reactants", [])}
 
     seen_ids, seen_keys = {}, {}
     for i, r in enumerate(reactions):
@@ -166,7 +166,8 @@ def check(reactions, strict_from=None):
                 if c.get("state") not in STATES:
                     errors.append("%s: bad state for %s" % (rid, c["formula"]))
             for c in r["reactants"]:
-                if c["formula"] not in known:
+                # in_beaker: starts from a solid that forms in the beaker and is never a reagent
+                if c["formula"] not in known and not r.get("in_beaker"):
                     errors.append("%s: reactant %s is not a known reagent" % (rid, c["formula"]))
             if not 0 <= r.get("activationTempC", -1) <= MAX_SLIDER_TEMP_C:
                 errors.append("%s: activationTempC outside the slider range" % rid)

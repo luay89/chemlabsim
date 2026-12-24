@@ -62,7 +62,9 @@ namespace ChemLabSimV3.Views.Layout
 
         private void OnEvaluated(StoichiometryEvaluatedEvent e)
         {
-            gameObject.SetActive(e.Evaluation != null);
+            // The entry of a by-ions step names bottles the student did not take.
+            bool shown = e.Evaluation != null && (e.Mixture?.ShownStep == null || e.Mixture.ShownStep.FromTheseReagents);
+            gameObject.SetActive(shown);
             if (e.Evaluation != null) body.text = Describe(e.Evaluation, e.Proceeded, e.Reaction);
         }
 

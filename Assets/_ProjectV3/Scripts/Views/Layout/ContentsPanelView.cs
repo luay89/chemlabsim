@@ -40,6 +40,7 @@ namespace ChemLabSimV3.Views.Layout
         // What the last mix gave; null reaction with mixed = true means "not in the database".
         private bool mixed, titrating, heating;
         private StoichiometryEvaluatedEvent outcome;
+        private MixOutcome unreacted;     // of a mix without a reaction: the reasons
         private ReactionEvaluationResult result;
         private double fraction;
         private string signature = string.Empty;
@@ -197,6 +198,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             signature = Signature();
             outcome = default;
+            unreacted = e.Mixture;
             mixed = true;
             nextRefresh = 0f;
         }
@@ -243,7 +245,9 @@ namespace ChemLabSimV3.Views.Layout
         private void Refresh()
         {
             bool elsewhere = titrating || heating;
-            var contents = mixed && outcome.Reaction != null
+            var contents = mixed && outcome.Reaction != null && outcome.Proceeded && outcome.Mixture != null && outcome.Mixture.NeedsMixtureModel
+                ? VesselContents.AfterMixture(outcome.Mixture, outcome.Evaluation, outcome.Complete, Poured ? fraction : 0)
+                : mixed && outcome.Reaction != null
                 ? VesselContents.After(outcome.Reaction, outcome.Evaluation, outcome.Proceeded, outcome.Complete, Poured ? fraction : 0)
                 : mixed ? VesselContents.After(null, new AmountEvaluation { Lines = Lines(input.CurrentAmounts()) }, false, false, 0)
                         : VesselContents.Before(input.CurrentAmounts());
@@ -309,14 +313,33 @@ namespace ChemLabSimV3.Views.Layout
             var reaction = mixed && !elsewhere ? outcome.Reaction : null;
             bool notFound = mixed && !elsewhere && reaction == null;
 
-            string equation = reaction != null ? ChemText.Equation(reaction) : string.Empty;
+            var steps = reaction != null && outcome.Mixture != null && outcome.Mixture.NeedsMixtureModel ? outcome.Mixture.Steps : null;
+            // An entry that stands for the same ions from other bottles is shown by its ions only.
+            string equation = steps != null ? string.Join("\n", steps.Where(s => s.FromTheseReagents).Select(s => ChemText.Equation(s.Reaction)))
+                            : reaction != null ? ChemText.Equation(reaction) : string.Empty;
             Toggle(equationTitle, equationText, equation);
-            Toggle(ionicTitle, ionicText, reaction != null && outcome.Proceeded ? NetIonicEquation.Of(reaction).Text() : string.Empty);
+            Toggle(ionicTitle, ionicText, steps != null ? string.Join("\n", steps.Select(s => NetIonicEquation.Of(s.Reaction).Text()).Where(t => t.Length > 0))
+                : reaction != null && outcome.Proceeded ? NetIonicEquation.Of(reaction).Text() : string.Empty);
 
-            WhyText = notFound ? ReactionWhyAr.NoReaction(input.CurrentAmounts().ConvertAll(a => a.Formula)) : Why(reaction);
+            WhyText = notFound && unreacted != null && unreacted.Reasons.Count > 0 ? UiLocalizer.Arabic(string.Join("\n", unreacted.Reasons))
+                    : notFound ? ReactionWhyAr.NoReaction(input.CurrentAmounts().ConvertAll(a => a.Formula)) : Why(reaction) + Others(steps);
             whyTitle.gameObject.SetActive(WhyText.Length > 0);
             whyText.gameObject.SetActive(WhyText.Length > 0);
             UiKit.SetArabic(whyText, WhyText);
+        }
+
+        /// <summary>The other reactions of the mixture in the order they run, and the reagents that take no part.</summary>
+        private string Others(List<MixStep> steps)
+        {
+            if (steps == null) return string.Empty;
+            var sb = new StringBuilder();
+            if (steps.Count > 1) sb.Append("\nما يحدث في الكأس بالترتيب:");
+            for (int i = 0; steps.Count > 1 && i < steps.Count; i++)
+                sb.Append('\n').Append(i + 1).Append(". ").Append(ReactionTextAr.Type(steps[i].Dissolving ? "Dissolving" : steps[i].Reaction.reactionType))
+                  .Append(": ").Append(ReactionWhyAr.Unicode(ReactionTextAr.Observation(steps[i].Reaction)));
+            var idle = outcome.Mixture.Spectators;
+            if (idle.Count > 0) sb.Append("\nلا يشارك في التفاعل: ").Append(string.Join("، ", idle.ConvertAll(ReactionWhyAr.Unicode))).Append('.');
+            return sb.ToString();
         }
 
         private string Why(ReactionEntry reaction)
@@ -371,6 +394,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private static string StateAr(ContentLine line)
         {
+            if (line.State == VesselContents.IonState) return "أيون ذائب";
             if (line.Role == ContentRole.Waiting) return MaterialCatalog.StateAr(line.State) + "، ينتظر الصب";
             if (line.Role != ContentRole.Product) return MaterialCatalog.StateAr(line.State);
             switch (line.State)
@@ -400,7 +424,7 @@ namespace ChemLabSimV3.Views.Layout
                 case ContentsStage.BeforeMixing:
                     return contents.Lines.Count > 1 ? "قبل الخلط. اضغط «اخلط» (Mix) لصب المادة الثانية." : "مادة واحدة في الكأس.";
                 case ContentsStage.NotReacted:
-                    return notFound ? "خُلطت المواد ولا يوجد تفاعل مسجّل بينها." : $"<color={Amber}>لم يبدأ التفاعل.</color>";
+                    return notFound ? "خُلطت المواد ولم يحدث تفاعل معروف بينها." : $"<color={Amber}>لم يبدأ التفاعل.</color>";
                 case ContentsStage.Reacting:       return $"<color={Amber}>التفاعل يجري الآن.</color>";
                 case ContentsStage.Finished:       return $"<color={Green}>انتهى التفاعل.</color> ماء المحاليل غير محسوب ضمن المواد.";
                 case ContentsStage.PartlyReacted:  return $"<color={Amber}>تفاعل جزئي.</color> لا تُحسب الكميات لأن مدى التفاعل غير معروف.";
