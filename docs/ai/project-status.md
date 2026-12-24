@@ -453,7 +453,7 @@ Every effect reads one engine model; the bench only draws it.
 - Only one bench is open at a time (`StationOpeningEvent`). Camera and part helpers shared with the burn bench are in `StationKit`.
 - Rates are estimates; colours are chosen by eye.
 - Tests: `AirExposureModelTests`. Tour: `ExposureTour`, alone with `-chemlab-tour-air`.
-- Verified in Unity 2022.3.62f3 at 2fff2446: EditMode 713/713, Linux build OK, air tour 23/23 at 1920x1080 and at 2400x1080, home tour 44/44. Android device: not tested.
+- Verified in Unity 2022.3.62f3 at 7c92dd63: EditMode 717/717, Linux build OK, air tour 23/23 at 1920x1080 and at 2400x1080, home tour 44/44. Android device: not tested.
 
 ## Factual Constraints For Future Tasks
 
