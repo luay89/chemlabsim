@@ -16,7 +16,7 @@ namespace ChemLabSimV3.Views.Bench3D
     {
         private const int RenderQueue = 3020;
         private const int ArcSegments = 4;
-        private static readonly Color Ink = new Color(0.08f, 0.14f, 0.22f, 1f), Edge = new Color(1f, 1f, 1f, 0.55f);
+        private static readonly Color Ink = new Color(0.03f, 0.06f, 0.10f, 1f), Edge = new Color(1f, 1f, 1f, 0.55f);
         private static Material markMaterial, labelMaterial;
 
         public struct Style
