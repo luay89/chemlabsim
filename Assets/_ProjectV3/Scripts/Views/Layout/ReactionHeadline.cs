@@ -3,6 +3,7 @@
 // centred over the 3D beaker (like an equation written on the board during a demo).
 
 using ChemLabSimV3.Data;
+using ChemLabSimV3.Engine;
 using ChemLabSimV3.Events;
 using TMPro;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace ChemLabSimV3.Views.Layout
     public class ReactionHeadline : MonoBehaviour
     {
         private TextMeshProUGUI status, title, equation;
+        private string statusLabel = string.Empty;
         private CanvasGroup group;
         private float targetAlpha;
 
@@ -43,6 +45,7 @@ namespace ChemLabSimV3.Views.Layout
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
+            go.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;   // the title and the equation can take two lines each
 
             headline.status   = headline.AddText("Status", 14, FontStyles.Bold, LabTheme.Success);
             headline.status.characterSpacing = 5;
@@ -79,6 +82,8 @@ namespace ChemLabSimV3.Views.Layout
             EventBus.Subscribe<ReactionNotFoundEvent>(OnNotFound);
             EventBus.Subscribe<MaterialPreviewChangedEvent>(OnNewReagent);
             EventBus.Subscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Subscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
+            EventBus.Subscribe<MixIndicatorChangedEvent>(OnIndicator);
         }
 
         private void OnDisable()
@@ -87,6 +92,8 @@ namespace ChemLabSimV3.Views.Layout
             EventBus.Unsubscribe<ReactionNotFoundEvent>(OnNotFound);
             EventBus.Unsubscribe<MaterialPreviewChangedEvent>(OnNewReagent);
             EventBus.Unsubscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Unsubscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
+            EventBus.Unsubscribe<MixIndicatorChangedEvent>(OnIndicator);
         }
 
         // A new reagent A starts a new experiment: the last reaction's headline no longer applies.
@@ -95,6 +102,44 @@ namespace ChemLabSimV3.Views.Layout
         // Titration: the burette stands where the headline is drawn, so the headline steps aside;
         // the titration panel names the reaction and its net ionic equation.
         private void OnTitration(TitrationUpdatedEvent e) => targetAlpha = 0f;
+
+        // ── What there is to see ───────────────────────────────────────
+
+        private int indicator = -1;
+        private StoichiometryEvaluatedEvent lastMix;
+
+        private void OnIndicator(MixIndicatorChangedEvent e)
+        {
+            indicator = e.Indicator;
+            ShowNote();
+        }
+
+        // Published right after the evaluation of the same mix.
+        private void OnStoichiometry(StoichiometryEvaluatedEvent e)
+        {
+            lastMix = e;
+            ShowNote();
+        }
+
+        private void ShowNote()
+        {
+            string text = lastMix.Reaction == null ? string.Empty
+                : NoteFor(lastMix.Reaction, lastMix.Proceeded, indicator >= 0, Bench3D.LabInstruments.PhAfterMix(lastMix).IsCalculated);
+            // On the status line: a line of its own would push the headline onto the beaker on a phone.
+            status.text = text.Length == 0 ? statusLabel
+                : statusLabel + "  ·  <color=#" + ColorUtility.ToHtmlStringRGB(LabTheme.Partial) + ">" + text + "</color>";
+        }
+
+        /// <summary>Says when a reaction has nothing to see, and when the indicator cannot show its pH.</summary>
+        public static string NoteFor(ReactionEntry reaction, bool proceeded, bool indicatorAdded, bool phKnown)
+        {
+            if (!proceeded || !VisibleChange.None(reaction)) return string.Empty;
+            if (indicatorAdded)
+                return phKnown ? string.Empty : "The indicator's colour is not shown: the pH of this mixture is not modelled.";
+            return phKnown
+                ? "No visible change in reality: follow the thermometer and the pH meter, or add an indicator."
+                : "No visible change in reality: follow the thermometer.";
+        }
 
         private void Update()
         {
@@ -118,11 +163,15 @@ namespace ChemLabSimV3.Views.Layout
         }
 
         private void OnNotFound(ReactionNotFoundEvent e)
-            => Show("NO REACTION", LabTheme.Fail, e.Message ?? string.Empty, string.Empty);
+        {
+            lastMix = default;
+            Show("NO REACTION", LabTheme.Fail, e.Message ?? string.Empty, string.Empty);
+            ShowNote();
+        }
 
         private void Show(string label, Color color, string name, string eq)
         {
-            status.text = label;
+            statusLabel = status.text = label;
             status.color = color;
             title.text = name;
             title.fontSize = name.Length > 48 ? 20 : 28;

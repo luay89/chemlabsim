@@ -119,6 +119,13 @@ namespace ChemLabSimV3.Tests.EditMode
         [TestCase("Model: complete reaction at 25 °C, ideal solution, volumes additive, Kw = 1.0 × 10⁻¹⁴. y axis pH 0–14, dashed line = equivalence volume. " +
                   "Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance. Weak bases (NH3) and H2SO4 are not modelled.")]
         [TestCase("Contact: ●● Strong  (1.30)")]
+        [TestCase("before mixing: 25.0 °C\ncalculated from ΔH° and your amounts; no heat loss")]
+        [TestCase("before mixing: 2.38\ncalculated (approx., concentrated)")]
+        [TestCase("No visible change in reality: follow the thermometer and the pH meter, or add an indicator.")]
+        [TestCase("No visible change in reality: follow the thermometer.")]
+        [TestCase("REACTION  ·  <color=#FFBD47>No visible change in reality: follow the thermometer.</color>")]
+        [TestCase("The indicator's colour is not shown: the pH of this mixture is not modelled.")]
+        [TestCase("Indicator: phenolphthalein")]
         [TestCase("Objective (Lv4): Perform one valid successful reaction.")]
         [TestCase("<b>AgNO<sub>3</sub></b>  25 mL of 0.1 M bench stock  = 2.5 mmol  <color=#FF9F6B>limiting</color>")]
         [TestCase("For your amounts (ξ = 2.5 mmol): 0.164 kJ given out")]

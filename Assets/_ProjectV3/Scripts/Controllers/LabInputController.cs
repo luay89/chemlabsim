@@ -57,6 +57,7 @@ namespace ChemLabSimV3.Controllers
         // Built at runtime as a copy of the catalyst row (no scene change needed).
         private CatalystToggleView currentToggle;
         private ElectricCurrentView currentField;
+        private MixIndicatorView indicatorView;
 
         // Amount rows under reagents A–D (built at runtime) and what the student typed.
         private readonly ReagentAmountView[] amountViews = new ReagentAmountView[4];
@@ -127,6 +128,7 @@ namespace ChemLabSimV3.Controllers
 
             currentToggle = CreateElectricCurrentToggle();
             if (currentToggle != null) currentField = ElectricCurrentView.Attach(currentToggle);
+            if (mediumDropdown != null) indicatorView = MixIndicatorView.Attach(mediumDropdown.transform);
             CreateAmountRows();
             PopulateReagentOptions();
             SetDefaults();
@@ -345,6 +347,7 @@ namespace ChemLabSimV3.Controllers
             if (catalystToggle != null) catalystToggle.OnValueChanged += OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged += OnCurrentChanged;
             if (currentField != null) currentField.OnValueChanged += OnAmpsChanged;
+            if (indicatorView != null) indicatorView.OnValueChanged += OnIndicatorChanged;
             if (mixButton != null) mixButton.OnMixClicked += OnMix;
         }
 
@@ -361,6 +364,7 @@ namespace ChemLabSimV3.Controllers
             if (catalystToggle != null) catalystToggle.OnValueChanged -= OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged -= OnCurrentChanged;
             if (currentField != null) currentField.OnValueChanged -= OnAmpsChanged;
+            if (indicatorView != null) indicatorView.OnValueChanged -= OnIndicatorChanged;
             if (mixButton != null) mixButton.OnMixClicked -= OnMix;
         }
 
@@ -526,6 +530,7 @@ namespace ChemLabSimV3.Controllers
                 StockLabel = mat != null ? mat.stockLabel : string.Empty
             };
         }
+        private static void OnIndicatorChanged(int index) => EventBus.Publish(new MixIndicatorChangedEvent { Indicator = index });
         private void OnMediumChanged(int index)      { inputState.MediumIndex = index; NotifyInputChanged(); }
         private void OnTemperatureChanged(float val)  { inputState.Temperature = val; NotifyInputChanged(); PublishEnvironment(); }
         private void OnStirringChanged(float val)     { inputState.Stirring = val; NotifyInputChanged(); PublishEnvironment(); }

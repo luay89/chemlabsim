@@ -237,6 +237,7 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Subscribe<EnvironmentFxChangedEvent>(OnEnvironmentFx);
             EventBus.Subscribe<InputChangedEvent>(OnInputChanged);
             EventBus.Subscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Subscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Subscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Subscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
         }
@@ -251,6 +252,7 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Unsubscribe<EnvironmentFxChangedEvent>(OnEnvironmentFx);
             EventBus.Unsubscribe<InputChangedEvent>(OnInputChanged);
             EventBus.Unsubscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Unsubscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Unsubscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Unsubscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
         }
@@ -1392,6 +1394,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (heatingShown) boilLook.Boil = heatingBoiling ? 0.8 : 0;   // the heating model knows its own phase
             BoilAway(dt);
             RefreshLiquidColour(temperatureC);
+            TintWithIndicator(temperatureC);
             RefreshPrecipitate(temperatureC, dt);
             UpdateHeatedSolid(temperatureC, dt);
 

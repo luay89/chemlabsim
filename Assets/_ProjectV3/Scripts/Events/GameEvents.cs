@@ -36,6 +36,12 @@ namespace ChemLabSimV3.Events
         public bool Complete;    // the engine ran it to completion (Success)
     }
 
+    /// <summary>The student added drops of an acid–base indicator to the beaker (ordinary mixing), or took it away.</summary>
+    public struct MixIndicatorChangedEvent : IGameEvent
+    {
+        public int Indicator;                           // index in Indicators.All, −1 = none
+    }
+
     /// <summary>
     /// Stage 6 titration: the state after setting up or adding titrant. Active = false ends the
     /// titration (the pH meter goes back to the beaker's experiment).

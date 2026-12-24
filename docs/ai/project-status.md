@@ -2,6 +2,13 @@
 
 Last reviewed: `2026-12-23`
 
+## Readings of an acid-base mix, and an indicator (2026-12-24)
+
+- `PhModel.AfterReaction` covers acetic acid with a strong base, with the titration's charge balance (buffer, equivalence, excess base). Weak bases, other weak acids and mixtures of a weak and a strong acid stay unsupported.
+- `MixIndicatorView` (under the medium): phenolphthalein, bromothymol blue or methyl orange in an ordinary mix. `LabBench3D.TintWithIndicator` colours the liquid from the pH the meter shows; without a calculated pH nothing is coloured. Not modelled: phenolphthalein fading in strong base.
+- The temperature and pH cards show the reading before mixing. `VisibleChange` decides from the data when a reaction has nothing to see, and `ReactionHeadline` says so on its status line.
+- `-chemlab-tour-indicator` runs only these checks (about 5 minutes).
+
 ## Colours of substances and what heat does to them (2026-12-23)
 
 - A weighed solid as reagent B lies in a weighing boat (`PourFlask`), not in the measuring cylinder.
