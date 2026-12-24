@@ -24,7 +24,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private BurnLabController burn;
         private GameObject body;
-        private TextMeshProUGUI openLabel, readout, colour, message;
+        private TextMeshProUGUI intro, openLabel, readout, colour, message;
         private readonly TextMeshProUGUI[] amountLabels = new TextMeshProUGUI[3];
         private TextMeshProUGUI speedLabel, cobaltLabel, lightLabel;
         private Image[] fuelImages;
@@ -48,7 +48,8 @@ namespace ChemLabSimV3.Views.Layout
         private void Build(RectTransform panel)
         {
             burn = gameObject.AddComponent<BurnLabController>();
-            Text(panel, "Intro", 13f, LabTheme.MutedText).text =
+            intro = Text(panel, "Intro", 13f, LabTheme.MutedText);
+            intro.text =
                 "Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.";
             openLabel = Label(AddButton(Row(panel, "OpenRow"), "BurnOpen", "Open the burn bench", LabTheme.Accent, () => burn.SetOpen(!burn.IsOpen)));
 
@@ -118,6 +119,7 @@ namespace ChemLabSimV3.Views.Layout
             var fuel = e.State.Fuel;
             openLabel.text = e.Open ? "Back to the beaker" : "Open the burn bench";
             if (body.activeSelf != e.Open) body.SetActive(e.Open);
+            intro.gameObject.SetActive(!e.Open);   // leaves its room to the buttons
             for (int i = 0; i < fuelImages.Length; i++)
                 fuelImages[i].color = BurnModel.Fuels[i] == fuel ? LabTheme.Accent : LabTheme.ControlColor;
             for (int i = 0; i < amountLabels.Length; i++)

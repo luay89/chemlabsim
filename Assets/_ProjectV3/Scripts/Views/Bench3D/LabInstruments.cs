@@ -73,7 +73,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Probes: a steel temperature probe and a glass pH electrode, leaning into the beaker.
             var tempProbe = AddRod("TemperatureProbe", new Vector3(0.24f, 0.62f, 0.18f), new Vector3(0f, 0f, -8f), 0.022f, 0.95f, steel);
             var phProbe = AddRod("PhElectrode", new Vector3(-0.22f, 0.62f, 0.2f), new Vector3(0f, 0f, 8f), 0.032f, 0.95f,
-                                 Bench3DMeshes.Glass(new Color(0.75f, 0.85f, 0.95f, 0.35f), 3011, CullMode.Back));
+                                 Bench3DMeshes.Glass(new Color(0.35f, 0.44f, 0.50f, 0.35f), 3011, CullMode.Back));
             AddRod("PhElectrodeCap", new Vector3(-0.29f, 1.12f, 0.2f), new Vector3(0f, 0f, 8f), 0.04f, 0.12f, black);
 
             // Reading cards next to the top of each probe (cylinder primitives span y −1…1).

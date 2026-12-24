@@ -170,7 +170,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 card.Caption.gameObject.SetActive(open);
                 card.Title.gameObject.SetActive((open || card.TitleStays) && !string.IsNullOrEmpty(card.Title.text));
             }
-            const float padding = 24f;
+            const float padding = 30f;   // 24 of the card and a little, or the line would just wrap
             float width = open ? card.Width : Mathf.Min(card.Width, card.Value.preferredWidth + padding);
             if (card.Value.enableWordWrapping && !open)   // its preferred width is that of the line it would like
                 width = Mathf.Min(card.Width, card.Value.GetPreferredValues(card.Value.text, 2000f, 100f).x + padding);

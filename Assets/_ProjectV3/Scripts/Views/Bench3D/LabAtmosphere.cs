@@ -21,15 +21,15 @@ namespace ChemLabSimV3.Views.Bench3D
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.85f);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.45f);
             bloom.scatter.Override(0.72f);
 
             var tone = profile.Add<Tonemapping>(true);
-            tone.mode.Override(TonemappingMode.ACES);
+            tone.mode.Override(TonemappingMode.Neutral);
 
             var colour = profile.Add<ColorAdjustments>(true);
-            colour.postExposure.Override(0.25f);   // ACES darkens; bring the scene back up
+            colour.postExposure.Override(0.15f);   // Neutral keeps bright colours (a golden solid) from fading to cream
             colour.contrast.Override(8f);
             colour.saturation.Override(6f);
 
@@ -97,7 +97,7 @@ namespace ChemLabSimV3.Views.Bench3D
             board.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.47f, 0.34f, 0.23f), 0.35f);
             Object.Destroy(board.GetComponent<Collider>());
 
-            var glass = Bench3DMeshes.Glass(new Color(0.70f, 0.80f, 0.86f, 0.20f), 2985, CullMode.Back);
+            var glass = Bench3DMeshes.Glass(new Color(0.18f, 0.25f, 0.30f, 0.14f), 2985, CullMode.Back);
             var random = new System.Random(11);
             float x = -2.6f;
             int i = 0;

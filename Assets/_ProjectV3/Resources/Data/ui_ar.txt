@@ -1639,6 +1639,7 @@ Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
 Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
 Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
 Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.
+{0}: {1} ({2}).	{0}: {1} ({2}).
 # ── Home screen ──────────────────────────────────────────
 Chemistry lab	مختبر الكيمياء
 Show me how	علّمني الاستخدام

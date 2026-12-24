@@ -1,11 +1,12 @@
 // ChemLabSim v3 — how the room looks: colours of the lab and its light
-// Two looks: the lab (warm light, mid-grey tiles, so that steam, white solids and glass stand out)
-// and the classroom (white tiles, stronger light, for a projector in a bright room). The choice is
+// Two looks: the classroom (light tiles, strong light, also right for a projector; the default) and
+// the lab (mid-grey tiles, softer light, in which steam and white solids stand out more). The choice is
 // kept on this device. RoomLights applies it and dims the room while something burns, as a teacher
 // turns the lights down for a flame.
 //
 // Glass is seen by what it mirrors: Reflections() paints a small room with windows, and URP mirrors
-// it more strongly towards the edges of a vessel. Before a white wall a dark room gives dark edges.
+// it more strongly towards the edges of a vessel. The room is dark but for its windows: a light one
+// would lie over the glass as a milky haze.
 
 using ChemLabSimV3.Events;
 using ChemLabSimV3.Engine.Chemistry;
@@ -21,10 +22,8 @@ namespace ChemLabSimV3.Views.Bench3D
         public static event System.Action Changed;
         public static bool Bright { get; private set; } = Load();
 
-        public static Color Wall => Bright ? new Color(0.90f, 0.90f, 0.87f) : new Color(0.60f, 0.62f, 0.62f);
-        public static Color Bench => Bright ? new Color(0.70f, 0.64f, 0.56f) : new Color(0.50f, 0.43f, 0.36f);
-        public static Color Marks => Bright ? new Color(0.10f, 0.17f, 0.25f) : Color.white;
-        public static Color MarkOutline => Bright ? new Color(1f, 1f, 1f, 0.75f) : new Color(0.04f, 0.08f, 0.14f, 0.8f);
+        public static Color Wall => Bright ? new Color(0.82f, 0.84f, 0.84f) : new Color(0.58f, 0.62f, 0.65f);
+        public static Color Bench => Bright ? new Color(0.70f, 0.65f, 0.58f) : new Color(0.52f, 0.47f, 0.42f);
         public static float Sun => Bright ? 1.15f : 0.95f;
         public static float Sky => Bright ? 1.15f : 1f;
 
@@ -39,8 +38,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private static bool Load()
         {
-            try { return PlayerPrefs.GetInt(Key, 0) == 1; }
-            catch (System.Exception) { return false; }
+            try { return PlayerPrefs.GetInt(Key, 1) == 1; }
+            catch (System.Exception) { return true; }
         }
 
         /// <summary>The room the glassware mirrors: walls, a lighter ceiling, a tall window at each side.</summary>
@@ -48,7 +47,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             const int size = 64;
             var cube = new Cubemap(size, TextureFormat.RGBA32, true) { name = "LabReflections", wrapMode = TextureWrapMode.Clamp };
-            float wall = bright ? 0.22f : 0.38f, ceiling = bright ? 0.5f : 0.62f, floor = bright ? 0.2f : 0.24f;
+            float wall = bright ? 0.12f : 0.16f, ceiling = bright ? 0.22f : 0.28f, floor = 0.10f;
             var pixels = new Color[size * size];
             foreach (CubemapFace face in new[] { CubemapFace.PositiveX, CubemapFace.NegativeX, CubemapFace.PositiveY,
                                                  CubemapFace.NegativeY, CubemapFace.PositiveZ, CubemapFace.NegativeZ })
@@ -80,7 +79,7 @@ namespace ChemLabSimV3.Views.Bench3D
     /// <summary>Applies the look to the scene's lights and turns them down while something burns.</summary>
     public class RoomLights : MonoBehaviour
     {
-        private const float BurnBenchLevel = 0.16f, FlameTestLevel = 0.30f, BeakerFlameLevel = 0.45f;
+        private const float BurnBenchLevel = 0.12f, FlameTestLevel = 0.30f, BeakerFlameLevel = 0.45f;
         private const float FlameTestSeconds = 8f;
         private static readonly Color Sky = new Color(0.62f, 0.66f, 0.70f), Horizon = new Color(0.52f, 0.52f, 0.51f), Ground = new Color(0.36f, 0.32f, 0.28f);
 
@@ -89,7 +88,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private Material wall, bench;
         private Cubemap mirrored;
         private float level = 1f, flameUntil;
-        private bool burnBench, dirty = true;
+        private bool burning, dirty = true;
 
         /// <summary>A solid burns in the beaker.</summary>
         public bool BeakerFlame { get; set; }
@@ -130,7 +129,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private void OnDestroy() { if (mirrored != null) Destroy(mirrored); }
 
         private void OnLook() => dirty = true;
-        private void OnBurn(BurnUpdatedEvent e) => burnBench = e.Open;
+        private void OnBurn(BurnUpdatedEvent e) => burning = e.Open && e.State.Phase == BurnPhase.Burning;
         private void OnFlameTest(FlameTestEvent e)
         {
             if (e.Result.Status != FlameTestStatus.Unsupported) flameUntil = Time.unscaledTime + FlameTestSeconds;
@@ -138,9 +137,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private void Update()
         {
-            float target = burnBench ? BurnBenchLevel : Time.unscaledTime < flameUntil ? FlameTestLevel : BeakerFlame ? BeakerFlameLevel : 1f;
-            // The camera jumps to the burn bench, so its light is there at once.
-            float next = burnBench ? target : Mathf.MoveTowards(level, target, Time.unscaledDeltaTime * 1.6f);
+            float target = burning ? BurnBenchLevel : Time.unscaledTime < flameUntil ? FlameTestLevel : BeakerFlame ? BeakerFlameLevel : 1f;
+            float next = Mathf.MoveTowards(level, target, Time.unscaledDeltaTime * 1.6f);
             if (!dirty && Mathf.Approximately(next, level)) return;
             level = next;
             if (dirty) Repaint();
@@ -152,7 +150,6 @@ namespace ChemLabSimV3.Views.Bench3D
             dirty = false;
             Paint(wall, LabLook.Wall);
             Paint(bench, LabLook.Bench);
-            GlasswareScale.Recolour();
             if (mirrored != null) Destroy(mirrored);
             mirrored = LabLook.Reflections(LabLook.Bright);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;

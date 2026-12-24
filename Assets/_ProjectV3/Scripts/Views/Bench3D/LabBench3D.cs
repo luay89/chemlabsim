@@ -55,9 +55,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float BeakerMarkHeight = 0.80f;                   // height of the 100 mL mark above the inside bottom
 
         // ── Look ────────────────────────────────────────────────────────
-        private static readonly Color WaterColor   = new Color(0.78f, 0.88f, 1.00f, 0.20f);
+        private static readonly Color WaterColor   = new Color(0.44f, 0.56f, 0.63f, 0.14f);   // clear: a pale film would look like milk
         private static readonly Color PowderColor  = new Color(0.93f, 0.93f, 0.90f, 1.00f);
-        private static readonly Color GlassTint    = new Color(0.62f, 0.74f, 0.80f, 0.10f);
+        private static readonly Color GlassTint    = new Color(0.10f, 0.17f, 0.20f, 0.08f);   // glass takes a little light and scatters none
         private static readonly Color FrostTint    = new Color(0.55f, 0.65f, 0.75f, 0.45f);
         private static readonly Color HeatColor    = new Color(1.00f, 0.45f, 0.12f);
         private static readonly Color MoltenColor  = new Color(1.00f, 0.55f, 0.15f, 0.95f);
@@ -312,7 +312,7 @@ namespace ChemLabSimV3.Views.Bench3D
             key.transform.LookAt(new Vector3(0f, 0.4f, 0f));
             key.shadows = LightShadows.Soft;
 
-            var rim = CreateLight("RimLight", LightType.Point, new Vector3(0.9f, 1.4f, 1.3f), new Color(0.45f, 0.65f, 1f), 2.2f, 4f);
+            var rim = CreateLight("RimLight", LightType.Point, new Vector3(0.9f, 1.4f, 1.3f), new Color(0.75f, 0.87f, 1f), 0.8f, 4f);
             rim.shadows = LightShadows.None;
 
             glowLight = CreateLight("HeatGlow", LightType.Point, new Vector3(0f, 0.40f, 0f), HeatColor, 0f, 1.6f);
@@ -829,8 +829,12 @@ namespace ChemLabSimV3.Views.Bench3D
                 pourFlask.Set(PourFlask.Content.Gas, TryGasLook(formula.Trim(), out var gas) ? gas : new Color(0.9f, 0.92f, 0.95f, 0.06f), volume);
             else
                 pourFlask.Set(PourFlask.Content.Liquid, TryCylinderLook(amountB, out var look) ? look
-                              : hasColour ? new Color(c.r, c.g, c.b, 0.55f) : WaterColor, volume);
+                              : hasColour ? Authored(c, 0.55f) : WaterColor, volume);
         }
+
+        /// <summary>A liquid's colour from the data file; an almost white one stands for a colourless liquid.</summary>
+        private static Color Authored(Color c, float alpha)
+            => Mathf.Min(c.r, Mathf.Min(c.g, c.b)) > 0.8f ? WaterColor : new Color(c.r, c.g, c.b, alpha);
 
         /// <summary>What the pour adds to the beaker before the reaction itself takes over.</summary>
         private void AddPouredReagent()
@@ -1044,7 +1048,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 solidTarget = 0f;
                 liquidTarget = LevelFor(beakerVolume, 0.55f);
                 if (!SetContents(Speciation.Unreacted(AmountsInBeaker(false))))
-                    liquidTargetColor = hasColor ? new Color(c.r, c.g, c.b, 0.55f) : WaterColor;
+                    liquidTargetColor = hasColor ? Authored(c, 0.55f) : WaterColor;
             }
         }
 
@@ -1289,7 +1293,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 solidTarget = reactantLayer;
                 solidFull = 0f;
                 if (!SetContentsAfter(reaction))
-                    liquidTargetColor = hasColour ? new Color(target.r, target.g, target.b, 0.6f) : WaterColor;
+                    liquidTargetColor = hasColour ? Authored(target, 0.6f) : WaterColor;
             }
             else
             {
@@ -1375,8 +1379,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 framing.FootRoom = tag > 0f ? tag + 0.03f : 0f;
                 framing.HeadPoint = titrationShown ? LabTestRigs.BuretteTop : new Vector3(0f, Height, OuterRadius);
                 cards.Shown = !framing.FixedZoom;   // the burn bench has cards of its own
-                labelA.Covered = LabScreenLayout.HintOverTags;
-                labelB.Covered = LabScreenLayout.HintOverTags || pourFlask != null && pourFlask.Busy;   // its tag would cross the readings
+                labelB.Covered = pourFlask != null && pourFlask.Busy;   // its tag would cross the readings
             }
 
             float dt = Time.deltaTime;

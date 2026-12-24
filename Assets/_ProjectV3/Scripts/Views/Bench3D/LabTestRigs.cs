@@ -46,7 +46,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             burette = new GameObject("Burette");
             burette.transform.SetParent(transform, false);
-            var glass = Bench3DMeshes.Glass(new Color(0.85f, 0.92f, 1f, 0.45f), 3012, CullMode.Back);
+            var glass = Bench3DMeshes.Glass(new Color(0.22f, 0.30f, 0.35f, 0.16f), 3012, CullMode.Back);
             Rod(burette.transform, "Tube", new Vector3(0f, BuretteBottom + 0.08f + BuretteLength * 0.5f, 0.12f), 0.045f, BuretteLength, glass);
             Rod(burette.transform, "Tip", new Vector3(0f, BuretteBottom + 0.04f, 0.12f), 0.012f, 0.08f, glass);
             Rod(burette.transform, "Stopcock", new Vector3(0f, BuretteBottom + 0.07f, 0.12f), 0.02f, 0.03f,
@@ -62,7 +62,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Rod(burette.transform, "Clamp", new Vector3(0f, 1.62f, 0.12f), 0.055f, 0.06f, Bench3DMeshes.Lit(new Color(0.15f, 0.15f, 0.17f), 0.4f));
 
             buretteLiquid = Rod(burette.transform, "Titrant", Vector3.zero, 0.038f, BuretteLength * 0.96f,
-                                Bench3DMeshes.Glass(new Color(0.55f, 0.75f, 1f, 0.7f), 3013, CullMode.Back)).transform;
+                                Bench3DMeshes.Glass(new Color(0.32f, 0.48f, 0.60f, 0.40f), 3013, CullMode.Back)).transform;
             GlasswareScale.Build(burette.transform, BuretteScale, new GlasswareScale.Style
             {
                 Radius = 0.045f, ZeroY = BuretteBottom + 0.08f + BuretteBelowScale, CentreDegrees = 0f,

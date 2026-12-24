@@ -60,8 +60,6 @@ namespace ChemLabSimV3.Views.Layout
         public static float HeadlineEdge { get; private set; } = 1f;
         /// <summary>The hint speaks of the beaker; another bench that needs its place turns it off.</summary>
         public static bool HintOff { get; set; }
-        /// <summary>On a phone the hint lies over the reagent tags for a few seconds.</summary>
-        public static bool HintOverTags { get; private set; }
 
         private static readonly Color TabOn  = new Color(0.16f, 0.45f, 0.85f, 1f);
         private static readonly Color TabOff = new Color(0.12f, 0.14f, 0.20f, 0.92f);
@@ -79,6 +77,7 @@ namespace ChemLabSimV3.Views.Layout
         private LabAssistantView assistantView;
         private LabTestsView tests;
         private HomeView home;
+        private GameObject moreBelow;
         private FirstRunGuide guide;
         private SimulationSpeedBar speedBar;
         private MaterialPickerView materialPicker;
@@ -185,6 +184,7 @@ namespace ChemLabSimV3.Views.Layout
             controlsHandle = CreateHandle("ControlsHandle", "Controls", ToggleControls, out controlsHandleGroup);
             resultsHandle = CreateHandle("ResultsHandle", "Results", ToggleResults, out resultsHandleGroup);
             fullHandle = CreateHandle("FullViewHandle", "Full view", ToggleFullView, out fullHandleGroup);
+            moreBelow = CreateMoreBelow(column);
             homeHandle = CreateHandle("HomeButton", string.Empty, OpenHome, out homeHandleGroup);
             homeHandle.sizeDelta = new Vector2(HomeWidth, HandleHeight);
             AddPicture(homeHandle, "Modes/home", 9f);
@@ -238,7 +238,9 @@ namespace ChemLabSimV3.Views.Layout
                 PlacePanels();
             }
             WatchHint();
-            HintOverTags = Metrics.Phone && HintVisible;
+            var list = scrolls[activeTab];
+            bool more = ResultsOpen && list.content.rect.height > list.viewport.rect.height + 8f && list.verticalNormalizedPosition > 0.02f;
+            if (moreBelow.activeSelf != more) moreBelow.SetActive(more);
             // The back key of a phone leads home, from anywhere but the panels that have their own way back.
             if (Input.GetKeyDown(KeyCode.Escape) && !guide.Running && !home.IsOpen && !periodicTable.IsOpen) OpenHome();
             HeadlineEdge = headline != null && headline.Visible ? BelowTop(Metrics.Margin + headline.Height * HeadlineSize) : 1f;
@@ -523,28 +525,18 @@ namespace ChemLabSimV3.Views.Layout
 
         // ── Placing everything ─────────────────────────────────────────
 
-        // On a phone the hint only has room beside the open controls, which is where it is needed.
-        // There it covers the foot of the beaker, so it leaves again a few seconds after it was written.
-        private const float PhoneHintSeconds = 5f;
+        // The hint speaks of mixing, so it leaves while a test or a guided experiment is open. On a phone
+        // it would cover the foot of the beaker; there the guide explains how the lab is used.
         private bool HintVisible => !fullView && !HintOff && !(materialPicker != null && materialPicker.IsOpen)
-                                    && (!Metrics.Phone || leftOpen && Time.unscaledTime < hintUntil);
-        private float hintUntil;
-        private bool hintShown, pickerShown;
+                                    && !Metrics.Phone && !(rightOpen && (activeTab == TestsTab || activeTab == LearnTab));
+        private bool hintShown, pickerShown, otherBench;
         // On a phone the open cards need the height up to the top edge; they have their own close button.
         private bool PickerCoversTop => Metrics.Phone && !fullView && materialPicker != null && materialPicker.IsOpen;
-        private string hintText;
-        private TMP_Text[] hintLabels;
 
         private void WatchHint()
         {
-            if (hintLabels == null) hintLabels = FindPanel("GuidancePanel")?.GetComponentsInChildren<TMP_Text>(true) ?? new TMP_Text[0];
-            string text = hintLabels.Length > 0 ? hintLabels[hintLabels.Length - 1].text : string.Empty;
-            if (text != hintText)
-            {
-                hintText = text;
-                hintUntil = Time.unscaledTime + PhoneHintSeconds;
-            }
-            if (HintVisible == hintShown && PickerCoversTop == pickerShown) return;
+            if (HintVisible == hintShown && PickerCoversTop == pickerShown && HintOff == otherBench) return;
+            otherBench = HintOff;
             hintShown = HintVisible;
             pickerShown = PickerCoversTop;
             headline.Covered = pickerShown;
@@ -603,7 +595,7 @@ namespace ChemLabSimV3.Views.Layout
             Show(speedGroup, showSpeed);
             speed.anchoredPosition = new Vector2(leftOpen ? leftX : freeLeft, margin);
             speed.sizeDelta = new Vector2(leftOpen ? left : speedWidth, BarRow);
-            Show(mixGroup, !fullView);
+            Show(mixGroup, !fullView && !HintOff);   // reagents and Mix belong to the beaker
             if (mixRow != null)
             {
                 mixRow.anchoredPosition = leftOpen ? new Vector2(leftX, mixY) : new Vector2(freeRight - mixWidth, margin);
@@ -625,7 +617,7 @@ namespace ChemLabSimV3.Views.Layout
                 bottom += MixHeight + Gap;
             }
             float barCentre = (rowLeft + rowRight) * 0.5f - width * 0.5f;
-            Show(pickerGroup, !fullView);
+            Show(pickerGroup, !fullView && !HintOff);
             if (materialPicker != null) materialPicker.Place(barCentre, bottom, barWidth, height,
                 (freeLeft + freeRight) * 0.5f - width * 0.5f, freeRight - freeLeft);
 
@@ -648,7 +640,7 @@ namespace ChemLabSimV3.Views.Layout
                 hint.sizeDelta = new Vector2(Mathf.Clamp(free, 200f, 720f), hintHeight);
             }
 
-            float top = above + (HintVisible && !Metrics.Phone ? hintHeight + Gap : 0f);   // on a phone the hint soon leaves
+            float top = above + (HintVisible ? hintHeight + Gap : 0f);
             FreeBottom = fullView ? 0f : (Screen.safeArea.yMin + top * scale) / Screen.height;
 
             // Headline between the edge buttons, smaller on a phone; the toast below the middle.
@@ -703,6 +695,31 @@ namespace ChemLabSimV3.Views.Layout
             // A phone shows only the first rows of the controls: the temperature is one of them.
             var temperature = controlsPanel != null ? controlsPanel.GetComponentInChildren<TemperatureSliderView>(true) : null;
             if (Metrics.Phone && temperature != null) temperature.transform.SetSiblingIndex(2);
+        }
+
+        /// <summary>An arrow at the foot of the column: the list goes on below.</summary>
+        private static GameObject CreateMoreBelow(RectTransform column)
+        {
+            var badge = NewRect("MoreBelow", column);
+            badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(0.5f, 0f);
+            badge.anchoredPosition = new Vector2(0f, 6f);
+            badge.sizeDelta = new Vector2(44f, 24f);
+            var back = badge.gameObject.AddComponent<Image>();
+            LabTheme.Round(back, LabTheme.Accent, 1f);
+            back.raycastTarget = false;
+            badge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var stroke = NewRect("Stroke", badge);
+                stroke.anchorMin = stroke.anchorMax = stroke.pivot = new Vector2(0.5f, 0.5f);
+                stroke.anchoredPosition = new Vector2(side * 4.2f, 0f);
+                stroke.sizeDelta = new Vector2(13f, 3f);
+                stroke.localRotation = Quaternion.Euler(0f, 0f, side * 40f);
+                var line = stroke.gameObject.AddComponent<Image>();
+                line.color = Color.white;
+                line.raycastTarget = false;
+            }
+            return badge.gameObject;
         }
 
         private static void AddPicture(RectTransform button, string resource, float inset)

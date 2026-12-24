@@ -119,7 +119,7 @@ namespace ChemLabSimV3.Views.Layout
                         line = Mathf.Max(line, text.GetPreferredValues(text.text, 4000f, 100f).x);
                 plate.sizeDelta = new Vector2(Mathf.Min(width, line + 44f), 0f);
             }
-            group.alpha = Mathf.MoveTowards(group.alpha, Covered ? 0f : targetAlpha, Time.unscaledDeltaTime * 3f);   // also while paused
+            group.alpha = Mathf.MoveTowards(group.alpha, Covered || LabScreenLayout.HintOff ? 0f : targetAlpha, Time.unscaledDeltaTime * 3f);   // also while paused
         }
 
         private void OnEvaluated(ReactionEvaluatedEvent e)

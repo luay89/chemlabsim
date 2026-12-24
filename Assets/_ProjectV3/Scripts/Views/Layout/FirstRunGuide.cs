@@ -23,7 +23,7 @@ namespace ChemLabSimV3.Views.Layout
     {
         private const string DoneKey = "chemlab.guide.done";
         private const int SortingOrder = 96;   // over the home screen
-        private const float BubbleWidth = 320f, Pad = 6f, LostSeconds = 3f, SearchSeconds = 0.2f;
+        private const float BubbleWidth = 320f, PhoneHeight = 410f, Pad = 6f, LostSeconds = 3f, SearchSeconds = 0.2f;
 
         private LabScreenLayout lab;
         private RectTransform root, bubble, ring;
@@ -135,6 +135,7 @@ namespace ChemLabSimV3.Views.Layout
 
         public void Begin()
         {
+            lab.OpenHome();
             gameObject.SetActive(true);
             index = -1;
             Show(GuideScript.Welcome);
@@ -307,13 +308,15 @@ namespace ChemLabSimV3.Views.Layout
 
             bubbleGroup.alpha = Mathf.MoveTowards(bubbleGroup.alpha, Time.unscaledTime - stepStart >= step.Delay ? 1f : 0f, Time.unscaledDeltaTime * 5f);
             bubbleGroup.blocksRaycasts = bubbleGroup.alpha > 0.5f;
+            float size = Mathf.Clamp(page.height / PhoneHeight, 1f, 1.5f);   // a large screen is seen from further away
+            bubble.localScale = new Vector3(size, size, 1f);
             bubble.sizeDelta = new Vector2(Mathf.Min(BubbleWidth, page.width - 24f), bubble.sizeDelta.y);
             bubble.anchoredPosition = BubbleAt(step, page, hole, lit, watching) - page.center;
         }
 
         private Vector2 BubbleAt(GuideStep step, Rect page, Rect hole, bool lit, bool watching)
         {
-            Vector2 half = bubble.rect.size * 0.5f;
+            Vector2 half = bubble.rect.size * (0.5f * bubble.localScale.x);
             const float gap = 14f, edge = 12f;
             Vector2 Inside(Vector2 p) => new Vector2(Mathf.Clamp(p.x, page.xMin + half.x + edge, Mathf.Max(page.xMin + half.x + edge, page.xMax - half.x - edge)),
                                                      Mathf.Clamp(p.y, page.yMin + half.y + edge, Mathf.Max(page.yMin + half.y + edge, page.yMax - half.y - edge)));

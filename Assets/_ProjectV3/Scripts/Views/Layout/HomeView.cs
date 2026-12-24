@@ -17,11 +17,13 @@ namespace ChemLabSimV3.Views.Layout
     {
         public const int SortingOrder = 90;   // over the lab, under the periodic table
         private const float HeaderHeight = 40f, Gap = 12f;
+        private const float PhoneWidth = 911f, PhoneHeight = 410f;   // the page is drawn for this size and grows with the screen
 
         public static readonly Color Ink = new Color(0.114f, 0.204f, 0.278f), SoftInk = new Color(0.29f, 0.38f, 0.45f);
         private static readonly Color Paper = new Color(0.955f, 0.95f, 0.935f);
 
         private LabScreenLayout lab;
+        private RectTransform page;
         private HorizontalLayoutGroup header, large, small;
         private readonly List<HorizontalLayoutGroup> wide = new List<HorizontalLayoutGroup>();
         private TextMeshProUGUI roomLabel;
@@ -54,7 +56,7 @@ namespace ChemLabSimV3.Views.Layout
             paper.offsetMax = Vector2.one * 400f;
             paper.gameObject.AddComponent<Image>().color = Paper;
 
-            var page = Rect("Page", root);
+            page = Rect("Page", root);
             Stretch(page);
             var column = page.gameObject.AddComponent<VerticalLayoutGroup>();
             column.padding = new RectOffset(18, 18, 12, 14);
@@ -178,6 +180,15 @@ namespace ChemLabSimV3.Views.Layout
         }
 
         public void Close() => gameObject.SetActive(false);
+
+        private void LateUpdate()
+        {
+            Vector2 screen = ((RectTransform)transform).rect.size;
+            float size = Mathf.Clamp(Mathf.Min(screen.x / PhoneWidth, screen.y / PhoneHeight), 1f, 2f);
+            if (Mathf.Approximately(page.localScale.x, size) && page.sizeDelta == screen / size - screen) return;
+            page.localScale = new Vector3(size, size, 1f);
+            page.sizeDelta = screen / size - screen;
+        }
 
         // ── Small builders ─────────────────────────────────────────────
 

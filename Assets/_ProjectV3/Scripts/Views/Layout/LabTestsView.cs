@@ -69,6 +69,7 @@ namespace ChemLabSimV3.Views.Layout
                     break;
                 case LabTest.Flame:
                     if (FlameTest.Test(a).Status != FlameTestStatus.Characteristic) Take(0, "CuSO4", double.NaN);
+                    RunFlameTest();   // the burner stands on the bench while a sample is in its flame
                     break;
             }
         }
