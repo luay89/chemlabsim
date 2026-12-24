@@ -16,6 +16,7 @@ namespace ChemLabSimV3.Views.Bench3D
     {
         private const int RenderQueue = 3020;
         private const int ArcSegments = 4;
+        private static readonly Color Ink = new Color(0.03f, 0.06f, 0.10f, 1f), Edge = new Color(1f, 1f, 1f, 0.55f);
         private static Material markMaterial, labelMaterial;
 
         public struct Style
@@ -46,14 +47,17 @@ namespace ChemLabSimV3.Views.Bench3D
                 float half = len / r * Mathf.Rad2Deg * 0.5f;
                 // Marks start at the same edge (left) like printed glassware; longer ones reach further.
                 float a0 = s.CentreDegrees - s.MajorLength / r * Mathf.Rad2Deg * 0.5f;
-                AddArcBand(v, c, t, r, y, thick, a0, a0 + half * 2f, new Color(0.95f, 0.97f, 1f, 0.9f));
+                // Dark print with a pale edge: readable on clear glass as well as before a dark liquid.
+                float rim = thick * 0.45f, rimDegrees = rim / r * Mathf.Rad2Deg;
+                AddArcBand(v, c, t, r, y, thick + 2f * rim, a0 - rimDegrees, a0 + half * 2f + rimDegrees, Edge);
+                AddArcBand(v, c, t, r, y, thick, a0, a0 + half * 2f, Ink);
                 if (m.Labelled) AddLabel(root.transform, Number(m.Ml), r, y, a0 + half * 2f + 1.5f, s.FontSize, TextAlignmentOptions.MidlineLeft);
             }
             if (!string.IsNullOrEmpty(s.UnitText))
             {
                 // Above the top mark (the capacity mark, or a burette's 0 mark).
                 float aUnit = s.CentreDegrees - s.MajorLength / r * Mathf.Rad2Deg * 0.5f;
-                float unitY = s.ZeroY + (float)scale.CapacityHeight + s.FontSize * 0.12f;
+                float unitY = s.ZeroY + (float)scale.CapacityHeight + s.FontSize * 0.17f;
                 AddLabel(root.transform, s.UnitText, r, unitY, aUnit, s.FontSize * 0.9f, TextAlignmentOptions.BottomLeft);
             }
 
@@ -107,7 +111,7 @@ namespace ChemLabSimV3.Views.Bench3D
             tmp.fontSize = size;
             tmp.alignment = align;
             tmp.enableWordWrapping = false;
-            tmp.color = new Color(0.95f, 0.97f, 1f, 0.95f);
+            tmp.color = Color.white;   // the colours are those of the material
             tmp.rectTransform.pivot = new Vector2(0f, 0.5f);
             tmp.rectTransform.sizeDelta = new Vector2(0.3f, 0.06f);
             var renderer = go.GetComponent<MeshRenderer>();
@@ -129,11 +133,13 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (labelMaterial == null && fontMaterial != null)
             {
-                // A dark outline keeps white numbers readable over pale liquids and precipitates.
+                // The pale outline keeps the numbers readable before a dark liquid.
                 labelMaterial = new Material(fontMaterial) { name = "GlasswareLabel", renderQueue = RenderQueue };
                 labelMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                labelMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.25f);
-                labelMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.04f, 0.08f, 0.14f, 0.8f));
+                labelMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.1f);
+                labelMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.3f);   // the outline takes from the letter
+                labelMaterial.SetColor(ShaderUtilities.ID_FaceColor, Ink);
+                labelMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 1f, 1f, 0.8f));
             }
             return labelMaterial != null ? labelMaterial : fontMaterial;
         }

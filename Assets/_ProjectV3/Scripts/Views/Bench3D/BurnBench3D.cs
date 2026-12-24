@@ -89,10 +89,10 @@ namespace ChemLabSimV3.Views.Bench3D
             station.transform.localPosition = StationPosition;
             var root = station.transform;
 
-            Box(root, "BurnTop", new Vector3(0f, -0.05f, 1f), new Vector3(12f, 0.1f, 6f), Bench3DMeshes.Lit(new Color(0.045f, 0.047f, 0.052f), 0.72f));
-            Box(root, "BackWall", new Vector3(0f, 3f, 3.5f), new Vector3(16f, 8f, 0.1f), Bench3DMeshes.Lit(new Color(0.022f, 0.024f, 0.030f), 0.15f));
+            Box(root, "BurnTop", new Vector3(0f, -0.05f, 1f), new Vector3(12f, 0.1f, 6f), Bench3DMeshes.Lit(new Color(0.24f, 0.24f, 0.25f), 0.55f));
+            Box(root, "BackWall", new Vector3(0f, 3f, 3.5f), new Vector3(16f, 8f, 0.1f), Bench3DMeshes.Lit(new Color(0.13f, 0.15f, 0.17f), 0.15f));
 
-            var fill = PointLight(root, "DimFill", new Vector3(-1.4f, 2.6f, -2.2f), new Color(0.75f, 0.85f, 1f), 1.6f, 7f);
+            var fill = PointLight(root, "DimFill", new Vector3(-1.4f, 2.6f, -2.2f), new Color(0.75f, 0.85f, 1f), 0.8f, 7f);
             fill.shadows = LightShadows.None;
             fireLight = PointLight(root, "FireLight", new Vector3(0f, 0.8f, 0f), Color.white, 0f, 7f);
 
@@ -108,6 +108,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var cards = PinnedCards.Create(root);
             heightCard = cards.Add("FlameHeightCard", "FLAME HEIGHT (ESTIMATE)", new Color(0.03f, 0.07f, 0.12f, 0.88f), root,
                                    Vector3.zero, new Vector2(1f, 0.5f), new Vector2(-14f, 0f), 210f, 20f);
+            heightCard.AlwaysOpen = true;
             heightCard.Hidden = true;
             station.SetActive(false);
         }
@@ -129,7 +130,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Renderer(watchGlass.transform, "GlassInside", Cap(true), Bench3DMeshes.Glass(tint, 2990, CullMode.Back));
             Renderer(watchGlass.transform, "GlassOutside", Cap(false), Bench3DMeshes.Glass(tint, 3010, CullMode.Back));
 
-            poolMat = Bench3DMeshes.Glass(new Color(0.20f, 0.26f, 0.32f, 0.30f), 3000, CullMode.Back);
+            poolMat = Bench3DMeshes.Glass(new Color(0.42f, 0.56f, 0.66f, 0.45f), 3000, CullMode.Back);
             pool = Renderer(watchGlass.transform, "Pool", Bench3DMeshes.LiquidColumn(1f, 64), poolMat).transform;
         }
 

@@ -794,14 +794,14 @@ no sample was chosen	لم تُختر عينة
 {0} are not in this flame-test table	{0} ليست في جدول اختبار اللهب هذا
 {0} contains {1}; their colours overlap (sodium's yellow masks the others)	{0} يحوي {1}، وألوانها تتداخل (أصفر الصوديوم يحجب غيره)
 {0} ions give no characteristic flame colour; the flame stays its normal colour.	أيونات {0} لا تعطي لوناً مميزاً، ويبقى اللهب بلونه العادي.
-Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
-Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
+Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
+Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
 K lines at 766.5/769.9 nm (deep red) and 404.4 nm (violet); seen through cobalt-blue glass	خطوط K عند 766.5/769.9 nm (أحمر داكن) و 404.4 nm (بنفسجي)، تُرى عبر زجاج الكوبالت الأزرق
-CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
-SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
-Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
-CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
-BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
+CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
+SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
+Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
+CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
+BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
 # ── Burn bench ───────────────────────────────────────────
 BURN BENCH	طاولة الاحتراق
 Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.	أحرق سائلاً أو عنصراً، وانظر كيف يتبع اللهب كمية الوقود، ولوّنه بالأملاح.
@@ -1639,3 +1639,52 @@ Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
 Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
 Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
 Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.
+{0}: {1} ({2}).	{0}: {1} ({2}).
+# ── Home screen ──────────────────────────────────────────
+Chemistry lab	مختبر الكيمياء
+Show me how	علّمني الاستخدام
+Light: lab	الإضاءة: مختبر
+Light: classroom	الإضاءة: صف
+Mix substances	مزج المواد
+Mix two substances and watch them react	امزج مادتين وشاهد تفاعلهما
+Burn substances	حرق المواد
+Light a fuel and colour its flame	أشعل وقوداً ولوّن لهبه
+Titration	المعايرة
+Heating	التسخين
+Flame test	كشف اللهب
+Guided experiments	تجارب موجّهة
+How is this worked out?	كيف حُسب هذا؟
+Hide the details	إخفاء التفاصيل
+# ── First-run guide ──────────────────────────────────────
+Skip the guide	تخطي الدليل
+Mixing  ·  {0} / {1}	المزج  ·  {0} / {1}
+Burning  ·  {0} / {1}	الحرق  ·  {0} / {1}
+Welcome to the chemistry lab	أهلاً بك في مختبر الكيمياء
+Learn the lab in two minutes: you will make a golden solid, then a green flame.	تعلّم المختبر في دقيقتين: ستصنع راسباً ذهبياً، ثم لهباً أخضر.
+Open the salts	افتح الأملاح
+Substances are sorted by kind, one colour for each.	المواد مرتبة حسب النوع، ولكل نوع لون.
+Choose potassium iodide	اختر يوديد البوتاسيوم
+The first substance goes into the beaker.	المادة الأولى توضع في الكأس.
+Choose lead nitrate	اختر نترات الرصاص
+The second one is poured onto the first.	المادة الثانية تُصب على الأولى.
+Press Mix	اضغط اخلط
+Both liquids are clear. Watch the colour!	السائلان شفافان. راقب اللون!
+A golden solid!	راسب ذهبي!
+Two clear liquids made solid lead iodide. It hardly dissolves, so it sinks.	سائلان شفافان كوّنا يوديد الرصاص الصلب. لا يكاد يذوب، فيترسب في القاع.
+Tap a reading	اضغط على القراءة
+It shows how the number was worked out.	يظهر لك كيف حُسب الرقم.
+Go to the home screen	انتقل إلى الشاشة الرئيسية
+Everything in the lab starts there.	منها يبدأ كل شيء في المختبر.
+Choose burning	اختر الحرق
+It has a bench of its own.	له طاولة خاصة به.
+Choose methanol	اختر الميثانول
+Its own flame is almost invisible, so a colour shows well.	لهبه يكاد لا يُرى، فيظهر اللون بوضوح.
+Add 5 mL of fuel	أضف 5 mL من الوقود
+More fuel makes a wider and taller flame.	كلما زاد الوقود اتسع اللهب وارتفع.
+Add boric acid	أضف حمض البوريك
+A pinch is enough to colour the flame.	رشة واحدة تكفي لتلوين اللهب.
+Light it	أشعله
+Now watch the flame.	والآن راقب اللهب.
+A green flame!	لهب أخضر!
+Boron gives it this colour. Try the other salts, or press the house to go home. Never try this outside a real lab.	البورون يعطيه هذا اللون. جرّب الأملاح الأخرى، أو اضغط على البيت للعودة. لا تجرّب هذا خارج مختبر حقيقي.
+Start exploring	ابدأ الاستكشاف
