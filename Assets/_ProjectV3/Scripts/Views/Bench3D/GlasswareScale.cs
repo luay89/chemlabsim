@@ -117,11 +117,23 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private static string Number(double ml) => ml.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
+        /// <summary>White print before the grey wall, dark print before the white one of the classroom look.</summary>
+        public static void Recolour()
+        {
+            if (markMaterial != null) markMaterial.SetColor("_BaseColor", LabLook.Marks);
+            if (labelMaterial == null) return;
+            labelMaterial.SetColor(ShaderUtilities.ID_FaceColor, LabLook.Marks);
+            labelMaterial.SetColor(ShaderUtilities.ID_OutlineColor, LabLook.MarkOutline);
+        }
+
         // Shared by every scale: one material for the marks, one (font) material for the numbers.
         private static Material MarkMaterial()
         {
             if (markMaterial == null)
+            {
                 markMaterial = Bench3DMeshes.Particle(Texture2D.whiteTexture, false, RenderQueue);
+                Recolour();
+            }
             return markMaterial;
         }
 
@@ -129,11 +141,11 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (labelMaterial == null && fontMaterial != null)
             {
-                // A dark outline keeps white numbers readable over pale liquids and precipitates.
+                // An outline of the opposite shade keeps the numbers readable over any liquid.
                 labelMaterial = new Material(fontMaterial) { name = "GlasswareLabel", renderQueue = RenderQueue };
                 labelMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
                 labelMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.25f);
-                labelMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.04f, 0.08f, 0.14f, 0.8f));
+                Recolour();
             }
             return labelMaterial != null ? labelMaterial : fontMaterial;
         }

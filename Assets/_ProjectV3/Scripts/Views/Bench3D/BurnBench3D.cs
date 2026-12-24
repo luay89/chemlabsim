@@ -108,6 +108,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var cards = PinnedCards.Create(root);
             heightCard = cards.Add("FlameHeightCard", "FLAME HEIGHT (ESTIMATE)", new Color(0.03f, 0.07f, 0.12f, 0.88f), root,
                                    Vector3.zero, new Vector2(1f, 0.5f), new Vector2(-14f, 0f), 210f, 20f);
+            heightCard.AlwaysOpen = true;
             heightCard.Hidden = true;
             station.SetActive(false);
         }

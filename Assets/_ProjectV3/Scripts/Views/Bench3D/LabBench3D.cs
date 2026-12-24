@@ -1,5 +1,5 @@
 // ChemLabSim v3 — 3D Lab Bench (vertical slice V0)
-// A dark lab scene with one glass beaker whose contents follow the chemistry:
+// A lab scene (its light: LabLook) with one glass beaker whose contents follow the chemistry:
 //   • liquid colour, coloured gases, heated solids ← LabBench3D.Substances.cs (calculated)
 //   • colour cloud      ← MixingModel: the new colour spreads from the pour, faster when warm or stirred
 //   • precipitate       ← precipitate + precipitate_color; amount, K_sp and settling from
@@ -55,10 +55,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float BeakerMarkHeight = 0.80f;                   // height of the 100 mL mark above the inside bottom
 
         // ── Look ────────────────────────────────────────────────────────
-        private static readonly Color Background   = new Color(0.018f, 0.022f, 0.032f);
         private static readonly Color WaterColor   = new Color(0.78f, 0.88f, 1.00f, 0.20f);
         private static readonly Color PowderColor  = new Color(0.93f, 0.93f, 0.90f, 1.00f);
-        private static readonly Color GlassTint    = new Color(0.10f, 0.12f, 0.14f, 0.10f);
+        private static readonly Color GlassTint    = new Color(0.62f, 0.74f, 0.80f, 0.10f);
         private static readonly Color FrostTint    = new Color(0.55f, 0.65f, 0.75f, 0.45f);
         private static readonly Color HeatColor    = new Color(1.00f, 0.45f, 0.12f);
         private static readonly Color MoltenColor  = new Color(1.00f, 0.55f, 0.15f, 0.95f);
@@ -74,6 +73,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private ParticleSystem bubbles, steam, smoke, sparks, flame;
         private Transform flakeFloor;
         private Light glowLight;
+        private RoomLights room;
         private bool liquidShaderOk;
 
         // ── Contents state (fractions of MaxFill) ───────────────────────
@@ -280,7 +280,6 @@ namespace ChemLabSimV3.Views.Bench3D
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Background;
                 cam.fieldOfView = 30f;
                 cam.nearClipPlane = 0.05f;
                 cam.transform.position = CameraHome;
@@ -289,18 +288,22 @@ namespace ChemLabSimV3.Views.Bench3D
             }
 
             RenderSettings.skybox = null;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.07f, 0.08f, 0.10f);
             RenderSettings.fog = false;
 
+            // Daylight-like main light from above the student's left shoulder; RoomLights sets how bright.
+            Light sun = null;
             foreach (var existing in FindObjectsOfType<Light>())
             {
                 if (existing.type == LightType.Directional)
                 {
-                    existing.intensity = 0.25f;
-                    existing.color = new Color(0.70f, 0.80f, 1.00f);
+                    sun = existing;
+                    existing.color = new Color(1.00f, 0.96f, 0.90f);
+                    existing.transform.rotation = Quaternion.Euler(48f, 28f, 0f);
+                    existing.shadows = LightShadows.Soft;
+                    existing.shadowStrength = 0.55f;
                 }
             }
+            room = RoomLights.Create(transform, cam, sun);
 
             // Warm key light from the front-left, cool rim light from behind.
             var key = CreateLight("KeyLight", LightType.Spot, new Vector3(-1.6f, 2.8f, -1.8f), new Color(1f, 0.95f, 0.88f), 6f, 7f);
@@ -336,8 +339,8 @@ namespace ChemLabSimV3.Views.Bench3D
             table.transform.SetParent(transform, false);
             table.transform.localScale = new Vector3(12f, 0.1f, 10f);   // reaches behind the camera, so its front edge never shows
             table.transform.position = new Vector3(0f, -0.05f - HotPlate.Height, -2f);   // the beaker stands on the hot plate
-            // Epoxy-resin lab bench: charcoal, satin — a step lighter than the wall so the bench reads.
-            table.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.085f, 0.09f, 0.10f), 0.6f);
+            var benchMat = Bench3DMeshes.Lit(LabLook.Bench, 0.45f);   // warm satin bench top
+            table.GetComponent<Renderer>().sharedMaterial = benchMat;
             Destroy(table.GetComponent<Collider>());
 
             var wall = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -345,8 +348,8 @@ namespace ChemLabSimV3.Views.Bench3D
             wall.transform.SetParent(transform, false);
             wall.transform.localScale = new Vector3(14f, 6f, 1f);
             wall.transform.position = new Vector3(0f, 2.5f, 3f);
-            // Tiled lab wall (dark, so the glassware and labels stay the brightest things in view).
-            var wallMat = Bench3DMeshes.Lit(new Color(0.06f, 0.07f, 0.085f), 0.35f);
+            // Tiled lab wall; its shade (LabLook) keeps steam and white solids visible in front of it.
+            var wallMat = Bench3DMeshes.Lit(LabLook.Wall, 0.35f);
             var tiles = Bench3DMeshes.TileTexture(64, 3);
             wallMat.SetTexture("_BaseMap", tiles);
             wallMat.SetTexture("_MainTex", tiles);
@@ -354,6 +357,7 @@ namespace ChemLabSimV3.Views.Bench3D
             wallMat.SetTextureScale("_MainTex", new Vector2(14f / 0.32f, 6f / 0.32f));
             wall.GetComponent<Renderer>().sharedMaterial = wallMat;
             Destroy(wall.GetComponent<Collider>());
+            room.Paints(wallMat, benchMat);
         }
 
         private void BuildBeaker()
@@ -748,6 +752,7 @@ namespace ChemLabSimV3.Views.Bench3D
             electrolysisCard = cards.Add("ElectrolysisCard", "ELECTROLYSIS", new Color(0.05f, 0.05f, 0.12f, 0.9f), electrodes.transform,
                                          new Vector3(0.18f, RodTop - 0.05f, 0f), new Vector2(0f, 0.5f), new Vector2(18f, -86f), 230f, 18f);
             electrolysisCard.Value.enableWordWrapping = true;
+            electrolysisCard.AlwaysOpen = true;
             electrolysisCard.Hidden = true;
             electrolysisCard.Under = "TemperatureCard";
 
@@ -1781,6 +1786,7 @@ namespace ChemLabSimV3.Views.Bench3D
             float glow = reactionGlow;   // heating from below is shown by the hot plate
 
             float burn = flameOn ? Mathf.Clamp01(1f - (reactionTime - 4f) / 4f) : 0f;
+            room.BeakerFlame = burn > 0f;
             glowLight.color = burn > 0f ? flameColor : HeatColor;
             glowLight.intensity = Mathf.Max(glow * 4f, burn * (flameColor.b > 0.85f && flameColor.r > 0.95f ? 9f : 5f));
             if (liquidShaderOk)

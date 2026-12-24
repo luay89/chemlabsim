@@ -6,6 +6,7 @@
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
 // Adding   -chemlab-tour-substances   runs only the part on colours and heated solids (about 3 minutes).
+// Adding   -chemlab-tour-home         runs only the home screen, its modes and the first-run guide.
 // Without -chemlab-tour it does nothing, so it is safe in every build.
 
 using System;
@@ -14,6 +15,7 @@ using System.IO;
 using System.Linq;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Core;
+using ChemLabSimV3.Data;
 using ChemLabSimV3.Services;
 using ChemLabSimV3.Views;
 using ChemLabSimV3.Views.Bench3D;
@@ -125,6 +127,15 @@ namespace ChemLabSimV3.DebugTools
                 yield break;
             }
 
+            yield return HomeTour(string.Empty);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-home") >= 0)
+            {
+                SetArabic(true);
+                yield return HomeTour("ar_");
+                Finish();
+                yield break;
+            }
+
             foreach (var step in Steps)
             {
                 var p = step.Split('|');
@@ -218,6 +229,55 @@ namespace ChemLabSimV3.DebugTools
             SetSlider<TemperatureSliderView>(celsius);
             if (amountA != null) SetAmount("ReagentAAmountRow", amountA);
             if (amountB != null) SetAmount("ReagentBAmountRow", amountB);
+        }
+
+        // Home screen, each mode it opens, both looks of the room, and the first-run guide played by
+        // pressing exactly the buttons it lights up.
+        private IEnumerator HomeTour(string tag)
+        {
+            var screen = FindObjectOfType<LabScreenLayout>();
+            screen.OpenHome();
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture(tag + "home");
+            foreach (var mode in HomeModes.All)
+            {
+                screen.OpenHome();
+                yield return new WaitForSeconds(0.3f);
+                Click(GameObject.Find("Mode_" + mode.Id)?.GetComponent<Button>());
+                yield return new WaitForSeconds(1.5f);
+                yield return Capture(tag + "mode_" + mode.Id);
+                Expect("home opens " + mode.Id, screen.HomeOpen == mode.KeepsHome, screen.HomeOpen ? "home" : "lab");
+                FindObjectOfType<PeriodicTableView>(true)?.Close();
+            }
+
+            screen.StartGuide();
+            var guide = FindObjectOfType<FirstRunGuide>();
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture(tag + "guide_welcome");
+            Click(GameObject.Find("GuideNext")?.GetComponent<Button>());
+            for (int i = 0; i < GuideScript.Steps.Count; i++)
+            {
+                yield return new WaitForSeconds(1.2f + GuideScript.Steps[i].Delay);
+                yield return Capture($"{tag}guide_{i + 1:00}");
+                var press = GuideScript.Steps[i].Goal == GuideGoal.Read ? GameObject.Find("GuideNext") : guide.Target != null ? guide.Target.gameObject : null;
+                Expect($"guide step {i + 1} has its button", press != null && guide.StepIndex == i, guide.StepIndex + " " + GuideScript.Steps[i].Target);
+                if (press != null) Click(press.GetComponentInChildren<Button>());
+            }
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture(tag + "guide_done");
+            Expect("guide finished", !guide.Running, guide.ShownText);
+
+            foreach (bool bright in new[] { true, false })
+            {
+                LabLook.SetBright(bright);
+                screen.OpenBench();
+                SetUp("CuSO4", "NaOH", 25f);
+                yield return new WaitForSeconds(1f);
+                Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                yield return new WaitForSeconds(6f);
+                yield return Capture(tag + (bright ? "look_classroom" : "look_lab"));
+            }
+            screen.SetOpen(true, false);
         }
 
         // Calculated colours of solutions and gases, solids while they are heated, a precipitate that dissolves when hot.

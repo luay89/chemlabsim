@@ -1639,3 +1639,51 @@ Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
 Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
 Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
 Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.
+# ── Home screen ──────────────────────────────────────────
+Chemistry lab	مختبر الكيمياء
+Show me how	علّمني الاستخدام
+Light: lab	الإضاءة: مختبر
+Light: classroom	الإضاءة: صف
+Mix substances	مزج المواد
+Mix two substances and watch them react	امزج مادتين وشاهد تفاعلهما
+Burn substances	حرق المواد
+Light a fuel and colour its flame	أشعل وقوداً ولوّن لهبه
+Titration	المعايرة
+Heating	التسخين
+Flame test	كشف اللهب
+Guided experiments	تجارب موجّهة
+How is this worked out?	كيف حُسب هذا؟
+Hide the details	إخفاء التفاصيل
+# ── First-run guide ──────────────────────────────────────
+Skip the guide	تخطي الدليل
+Mixing  ·  {0} / {1}	المزج  ·  {0} / {1}
+Burning  ·  {0} / {1}	الحرق  ·  {0} / {1}
+Welcome to the chemistry lab	أهلاً بك في مختبر الكيمياء
+Learn the lab in two minutes: you will make a golden solid, then a green flame.	تعلّم المختبر في دقيقتين: ستصنع راسباً ذهبياً، ثم لهباً أخضر.
+Open the salts	افتح الأملاح
+Substances are sorted by kind, one colour for each.	المواد مرتبة حسب النوع، ولكل نوع لون.
+Choose potassium iodide	اختر يوديد البوتاسيوم
+The first substance goes into the beaker.	المادة الأولى توضع في الكأس.
+Choose lead nitrate	اختر نترات الرصاص
+The second one is poured onto the first.	المادة الثانية تُصب على الأولى.
+Press Mix	اضغط اخلط
+Both liquids are clear. Watch the colour!	السائلان شفافان. راقب اللون!
+A golden solid!	راسب ذهبي!
+Two clear liquids made solid lead iodide. It hardly dissolves, so it sinks.	سائلان شفافان كوّنا يوديد الرصاص الصلب. لا يكاد يذوب، فيترسب في القاع.
+Tap a reading	اضغط على القراءة
+It shows how the number was worked out.	يظهر لك كيف حُسب الرقم.
+Go to the home screen	انتقل إلى الشاشة الرئيسية
+Everything in the lab starts there.	منها يبدأ كل شيء في المختبر.
+Choose burning	اختر الحرق
+It has a bench of its own.	له طاولة خاصة به.
+Choose methanol	اختر الميثانول
+Its own flame is almost invisible, so a colour shows well.	لهبه يكاد لا يُرى، فيظهر اللون بوضوح.
+Add 5 mL of fuel	أضف 5 mL من الوقود
+More fuel makes a wider and taller flame.	كلما زاد الوقود اتسع اللهب وارتفع.
+Add boric acid	أضف حمض البوريك
+A pinch is enough to colour the flame.	رشة واحدة تكفي لتلوين اللهب.
+Light it	أشعله
+Now watch the flame.	والآن راقب اللهب.
+A green flame!	لهب أخضر!
+Boron gives it this colour. Try the other salts, or press the house to go home. Never try this outside a real lab.	البورون يعطيه هذا اللون. جرّب الأملاح الأخرى، أو اضغط على البيت للعودة. لا تجرّب هذا خارج مختبر حقيقي.
+Start exploring	ابدأ الاستكشاف

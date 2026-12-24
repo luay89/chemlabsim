@@ -617,6 +617,12 @@ namespace ChemLabSimV3.Controllers
         /// <summary>The selected reagents with their amounts, as the Mix button would send them.</summary>
         public List<ReagentAmountInput> CurrentAmounts() => BuildAmounts();
 
+        /// <summary>Sets the amount of reagent slot 0–3 as if typed, in the unit shown.</summary>
+        public void SetAmount(int slot, double value)
+        {
+            if (slot >= 0 && slot < amountViews.Length && amountViews[slot] != null) amountViews[slot].SetValue(value);
+        }
+
         /// <summary>Amount typed for reagent slot 0–3 (A–D).</summary>
         public bool TryGetAmount(int slot, out double value, out string unit)
         {

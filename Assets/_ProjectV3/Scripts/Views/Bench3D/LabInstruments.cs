@@ -82,6 +82,7 @@ namespace ChemLabSimV3.Views.Bench3D
                                  new Vector2(0f, 0.5f), new Vector2(18f, 0f), 210f, 30f);
             phCard = cards.Add("PhCard", "pH", tint, phProbe, new Vector3(0f, 1f, 0f),
                                new Vector2(1f, 0.5f), new Vector2(-18f, 0f), 210f, 30f);
+            phCard.TitleStays = true;
         }
 
         private Transform AddRod(string name, Vector3 pos, Vector3 euler, float radius, float length, Material mat)
@@ -293,6 +294,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (heatingActive && Math.Abs(heatingC - 25.0) > 1.0)
                 ph = PhResult.Unsupported("pH is modelled at 25 °C only (Kw changes with temperature)");
             shownPh = ph;
+            phCard.Hidden = !ph.IsCalculated;   // no number, no card
             PhDisplay(ph, out string value, out string caption);
             if (titrating && ph.IsCalculated) caption += " · titration";
             phCard.Value.text = value;

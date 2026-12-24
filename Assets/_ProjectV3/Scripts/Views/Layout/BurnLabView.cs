@@ -42,6 +42,9 @@ namespace ChemLabSimV3.Views.Layout
             return view;
         }
 
+        /// <summary>Opens or closes the burn bench (home screen).</summary>
+        public void SetOpen(bool open) => burn.SetOpen(open);
+
         private void Build(RectTransform panel)
         {
             burn = gameObject.AddComponent<BurnLabController>();
@@ -98,7 +101,7 @@ namespace ChemLabSimV3.Views.Layout
             message = Text(b, "Message", 14f, LabTheme.Partial);
             readout = Text(b, "Readout", 15f, LabTheme.TextColor);
             colour = Text(b, "Colour", 14f, LabTheme.TextColor);
-            Text(b, "Note", 11.5f, LabTheme.MutedText).text =
+            UiKit.Note(b, "Note").text =
                 BurnModel.Fidelity + " Flame colours are illustrative; heats are for complete combustion. Data: " + BurnModel.Source +
                 ". Real burning is done by a teacher, with eye protection, in a fume hood.";
 
