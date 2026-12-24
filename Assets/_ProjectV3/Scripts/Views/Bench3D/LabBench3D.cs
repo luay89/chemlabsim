@@ -842,7 +842,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private static Color Authored(Color c, float alpha)
         {
             float least = Mathf.Min(c.r, Mathf.Min(c.g, c.b)), most = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
-            float seen = Mathf.Max((most - least) / 0.15f, Mathf.InverseLerp(0.8f, 0.6f, least));
+            float seen = Mathf.Max(Mathf.InverseLerp(0.2f, 0.4f, most - least), Mathf.InverseLerp(0.8f, 0.6f, least));
             return Color.Lerp(WaterColor, new Color(c.r, c.g, c.b, alpha), seen);
         }
 
@@ -1642,7 +1642,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Band heights are fractions of the column; foam gets a small margin above the top
             // so the cap is never cut by the shader's soft top edge.
             float inv = total > 0f ? 1f / total : 0f;
-            liquidMat.SetFloat("_RoomLight", Mathf.Lerp(0.3f, 1f, room.Level));
+            liquidMat.SetFloat("_RoomLight", Mathf.Lerp(0.3f, 0.82f, room.Level));   // light from the room behind it, so it never outshines the room
             liquidMat.SetFloat("_ContainerBottomY", liquid.position.y);
             liquidMat.SetFloat("_ContainerHeight", meshHeight * transform.lossyScale.y);
             liquidMat.SetFloat("_SolidHeight", solidLevel * inv);
