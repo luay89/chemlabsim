@@ -173,6 +173,7 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
         [Test]
         public void StoredLiquidColours_AgreeWithTheModel()
         {
+            var wrong = new List<string>();
             foreach (var r in Reactions())
             {
                 if (r.visual_effects.color_from_indicator || r.id == "rxn_124") continue;   // molten NaCl is not a solution
@@ -181,13 +182,12 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
                 if (!mix.Known) continue;
                 var seen = Seen(mix);
                 string stored = r.visual_effects.color_change ?? string.Empty;
-                if (seen.Absorbed < 0.05) Assert.That(stored, Is.EqualTo("").Or.EqualTo("#FFFFFF"), r.id);
-                else
-                {
-                    Assert.That(HeatResponse.TryHex(stored, out float red, out float g, out float b), r.id + " needs a colour");
-                    Assert.That(Math.Abs(red - seen.R) + Math.Abs(g - seen.G) + Math.Abs(b - seen.B), Is.LessThan(0.03), r.id);
-                }
+                bool ok = seen.Absorbed < 0.05 ? stored == "" || stored == "#FFFFFF"
+                    : HeatResponse.TryHex(stored, out float red, out float g, out float b)
+                      && Math.Abs(red - seen.R) + Math.Abs(g - seen.G) + Math.Abs(b - seen.B) < 0.03;
+                if (!ok) wrong.Add($"{r.id} {r.name_en}: stored '{stored}', model {SolutionColour.Hex(seen)}");
             }
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
         [Test]

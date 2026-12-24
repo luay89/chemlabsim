@@ -4,6 +4,7 @@
 
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine;
+using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Events;
 using TMPro;
 using UnityEngine;
@@ -118,16 +119,40 @@ namespace ChemLabSimV3.Views.Layout
         private void OnStoichiometry(StoichiometryEvaluatedEvent e)
         {
             lastMix = e;
+            var step = e.Mixture?.ShownStep;
+            if (step != null && !step.FromTheseReagents)
+            {
+                // The stored entry names other bottles with the same ions, so only the ions are shown.
+                title.text = "Reaction between the dissolved ions";
+                equation.text = NetIonicEquation.Of(step.Reaction).Text();
+            }
             ShowNote();
         }
 
         private void ShowNote()
         {
-            string text = lastMix.Reaction == null ? string.Empty
+            string also = AlsoText(lastMix.Mixture);
+            string note = lastMix.Reaction == null ? string.Empty
                 : NoteFor(lastMix.Reaction, lastMix.Proceeded, indicator >= 0, Bench3D.LabInstruments.PhAfterMix(lastMix).IsCalculated);
+            string text = note.Length > 0 || !lastMix.Proceeded ? note : also;
             // On the status line: a line of its own would push the headline onto the beaker on a phone.
             status.text = text.Length == 0 ? statusLabel
                 : statusLabel + "  ·  <color=#" + ColorUtility.ToHtmlStringRGB(LabTheme.Partial) + ">" + text + "</color>";
+        }
+
+        /// <summary>The other reactions of a mixture, or the reagents that take no part.</summary>
+        public static string AlsoText(MixOutcome mixture)
+        {
+            if (mixture == null || !mixture.NeedsMixtureModel) return string.Empty;
+            var others = mixture.Steps.FindAll(s => s != mixture.ShownStep && !s.Dissolving);
+            if (others.Count > 0)
+            {
+                // The entry's name lists its reagents; one from other bottles is told by what it makes.
+                string first = others[0].FromTheseReagents ? others[0].Reaction.name_en : NetIonicEquation.Of(others[0].Reaction).Text();
+                return others.Count == 1 ? $"Also happens: {first}" : $"Also happens: {first}, and {others.Count - 1} more";
+            }
+            return mixture.Spectators.Count > 0 && mixture.Spectators.Count < mixture.Reagents.Count
+                ? $"Takes no part: {string.Join(", ", mixture.Spectators.ConvertAll(ChemText.Formula))}" : string.Empty;
         }
 
         /// <summary>Says when a reaction has nothing to see, and when the indicator cannot show its pH.</summary>
@@ -165,7 +190,10 @@ namespace ChemLabSimV3.Views.Layout
         private void OnNotFound(ReactionNotFoundEvent e)
         {
             lastMix = default;
-            Show("NO REACTION", LabTheme.Fail, e.Message ?? string.Empty, string.Empty);
+            var m = e.Mixture;
+            if (m == null || m.Reasons.Count == 0) Show("NO REACTION", LabTheme.Fail, e.Message ?? string.Empty, string.Empty);
+            else if (m.Explained) Show("NO REACTION", LabTheme.Fail, m.Reasons.Count > 2 ? m.Reasons[0] + " " + m.Reasons[1] : string.Join(" ", m.Reasons), string.Empty);
+            else Show("NO DATA FOR THIS MIXTURE", LabTheme.Partial, NoReaction.NoData, string.Empty);
             ShowNote();
         }
 

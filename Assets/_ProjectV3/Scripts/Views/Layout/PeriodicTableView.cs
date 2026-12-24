@@ -382,7 +382,7 @@ namespace ChemLabSimV3.Views.Layout
                 sb.Append($"In compounds: {string.Join(", ", compounds.Take(12).Select(m => ChemText.Formula(m.formula)))}" +
                           (compounds.Count > 12 ? $" and {compounds.Count - 12} more" : string.Empty) + "\n");
             var formulas = new HashSet<string>(elemental.Concat(compounds).Select(m => m.formula));
-            int reactionCount = reactions?.reactions?.Count(r => r?.reactants != null && r.reactants.Any(c => formulas.Contains(c.formula))) ?? 0;
+            int reactionCount = reactions?.reactions?.Count(r => r?.reactants != null && !r.in_beaker && r.reactants.Any(c => formulas.Contains(c.formula))) ?? 0;
             sb.Append(reactionCount > 0 ? $"Reactions in the lab's database that use these materials: <b>{reactionCount}</b>\n"
                                         : Muted("No reaction in the lab's database uses these materials.") + "\n");
             var flame = compounds.Select(m => FlameTest.Test(m.formula)).FirstOrDefault(r => r.HasColour && r.Entry.Element == e.symbol);

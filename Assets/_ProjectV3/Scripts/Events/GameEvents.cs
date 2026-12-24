@@ -34,6 +34,7 @@ namespace ChemLabSimV3.Events
         public ReactionEntry Reaction;
         public bool Proceeded;   // the engine let the reaction run (Success or Partial)
         public bool Complete;    // the engine ran it to completion (Success)
+        public Engine.Chemistry.MixOutcome Mixture;   // every step and what is left; null without amounts
     }
 
     /// <summary>The student added drops of an acid–base indicator to the beaker (ordinary mixing), or took it away.</summary>
@@ -91,6 +92,7 @@ namespace ChemLabSimV3.Events
     public struct ReactionNotFoundEvent : IGameEvent
     {
         public string Message;
+        public Engine.Chemistry.MixOutcome Mixture;   // the unreacted mixture and the reasons; null without amounts
     }
 
     // ----------------------------------------------

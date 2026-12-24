@@ -1,6 +1,15 @@
 # Project Status
 
-Last reviewed: `2026-12-23`
+Last reviewed: `2026-12-24`
+
+## Mixtures of one to four substances (2026-12-24)
+
+- `MixSequence` keeps a mixture as a pool of ions, molecules, solids and gases and runs the stored reactions one after the other on it, by the ions they use and not by the bottles they name. A step needs an ion product above Ksp; what an excess takes up again dissolves. Colour, precipitate, pH, temperature and the contents panel read the resulting `MixOutcome`.
+- `NoReaction` explains a mixture in which nothing happens (ions stay dissolved, activity series, oxide layer, a floating liquid, dry solids ...). Where no rule and no data apply, the lab says that it has no data; it never says that such a mixture is harmless.
+- `batch_010.py` added 381 reactions with their sources (817 now); `curate_011.py` corrects older entries, among them copper with dilute nitric acid (NO, not NO2). Entries marked `in_beaker` start from a solid that forms in the beaker and are not offered as reagents; `concentrated` ones run only as a pair of their own.
+- Order of steps: a model. Real reactions overlap; the end is the same because each step goes to completion. Not modelled: equilibria that stop half-way, slow side reactions, the pH of a mixture with a weak base or metal ion that takes part. The panels say so.
+- Of the 7260 pairs of the 121 reagents about a third has no data (rare gases with oxidisers, organic liquids with solids, and the like).
+- `-chemlab-tour-mixtures` runs only the mixtures, in both languages. `MixSequenceTests` checks order, mass and charge balance, redissolving, the reasons and their Arabic texts.
 
 ## Readings of an acid-base mix, and an indicator (2026-12-24)
 
@@ -24,7 +33,7 @@ Last reviewed: `2026-12-23`
 - `LabScreenLayout` / `LabScreenMetrics`: the bench fills the screen; controls and results are drawers sized in density-independent units for phone, tablet and desktop. `-chemlab-phone` and `-chemlab-tablet` preview those layouts on a desktop build.
 - `NumberField`: temperature, electrolysis current (0-10 A) and amounts are typed; Arabic digits are accepted. The boxes have a border and show their unit; on a phone the temperature row stands at the top of the controls. `ElectrolysisModel` turns current and time into amounts with Faraday's law (bench time x60).
 - Language: Arabic by default, switched with `LanguageButton`, stored in the save. Code and data stay in English; `UiLocalizer` translates each label just before it is drawn, using `ArabicUi` and `Resources/Data/ui_ar.txt`. A new English text needs a line there; the screenshot tour logs `[TourMissing]` for texts without one.
-- Names, observations, conditions and explanations of the 436 reactions are generated in Arabic from their data (`ReactionTextAr`, `ReactionWhyAr`), shorter than the authored English. Quoted source texts in the periodic table stay in English.
+- Names, observations, conditions and explanations of the reactions are generated in Arabic from their data (`ReactionTextAr`, `ReactionWhyAr`), shorter than the authored English. Quoted source texts in the periodic table stay in English.
 - `BenchFraming` moves and shrinks the bench so that the beaker (or the burette) and the reagent tags fit between the headline and the buttons; `PinnedCards` keeps its cards inside `LabScreenLayout.FreeLeft/FreeRight/FreeBottom/FreeTop`.
 - Checked in Unity 2022.3.62f3 on Linux: 648 of 648 EditMode tests, player build, and the screenshot tour (209 checks) at phone (2400x1080), tablet (2048x1536) and desktop (1920x1080) sizes. Not run on a real phone or tablet; no Android or iOS build was made.
 - Known, cosmetic: in English the category bar, picker and beaker-contents card stay Arabic; on a phone the pH card covers the top of the measuring cylinder.

@@ -6,6 +6,7 @@
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
 // Adding   -chemlab-tour-substances   runs only the part on colours and heated solids (about 3 minutes).
+// Adding   -chemlab-tour-mixtures     runs only the mixtures of up to four substances, in both languages.
 // Without -chemlab-tour it does nothing, so it is safe in every build.
 
 using System;
@@ -128,6 +129,13 @@ namespace ChemLabSimV3.DebugTools
                 yield break;
             }
 
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-mixtures") >= 0)
+            {
+                yield return MixtureTour();
+                Finish();
+                yield break;
+            }
+
             yield return IndicatorTour();
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-indicator") >= 0)
             {
@@ -177,6 +185,7 @@ namespace ChemLabSimV3.DebugTools
             }
 
             yield return SubstancesTour();
+            yield return MixtureTour();
             yield return TitrationTour();
             yield return FlameTour();
             yield return BurnTour();
@@ -246,6 +255,47 @@ namespace ChemLabSimV3.DebugTools
             while (indicator.Value >= 0) indicator.Next();
             yield return new WaitForSeconds(1.5f);
             yield return Capture("indicator_arabic_c_none");
+            SetArabic(false);
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        // name | formulas and amounts of the four bottles | checks after mixing
+        private static readonly string[] Mixtures =
+        {
+            "base_and_copper|HCl 25,NaOH 50,CuSO4 25|note~Also happens;prec~Cu(OH)",
+            "two_silver_salts|AgNO3 25,NaCl 25,KBr 25|note~Takes no part;prec~AgBr",
+            "sulfate_and_chloride|BaCl2 25,Na2SO4 25,AgNO3 25|note~Also happens;prec~ + ",
+            "three_metals|CuSO4 50,Mg 0.05,Zn 0.5,Fe 0.5|note~Zinc",
+            "ammonia_takes_it_up|CuSO4 25,NaOH 1,NH3 0.05|prec~dissolved again",
+            "aluminium_redissolves|AlCl3 0.3,NaOH 60,HCl 10|prec~dissolved again",
+            "acid_base_only|HCl 25,NaOH 25,NaCl 25|note~No visible change in reality;phv=7.00",
+            "four_salts|NaCl 25,KBr 25,MgSO4 25,NaBr 25|note~NO REACTION",
+            "bleach_and_acid|NaClO 25,HCl 25,NaCl 25|",
+            "copper_in_acid|Cu 1,HCl 50|note~NO REACTION",
+            "not_known|Ag 1,NaClO 50|note~NO DATA",
+        };
+
+        private IEnumerator MixtureTour()
+        {
+            foreach (bool arabic in new[] { false, true })
+            {
+                SetArabic(arabic);
+                foreach (string mixture in Mixtures)
+                {
+                    var p = mixture.Split('|');
+                    var bottles = p[1].Split(',').Select(b => b.Split(' ')).ToList();
+                    SetUp("H2O", null, 25f);     // the same reagents again would keep the last mix in the beaker
+                    yield return null;
+                    for (int i = 0; i < 4; i++) Select("Reagent" + "ABCD"[i], i < bottles.Count ? bottles[i][0] : null);
+                    for (int i = 0; i < bottles.Count; i++) SetAmount($"Reagent{"ABCD"[i]}AmountRow", bottles[i][1]);
+                    yield return new WaitForSeconds(2.5f);
+                    Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                    yield return new WaitForSeconds(p[0] == "aluminium_redissolves" ? 16f : 9f);
+                    yield return Capture($"mixture_{(arabic ? "ar" : "en")}_{p[0]}");
+                    if (!arabic) Verify(p[0], p[2]);
+                    Debug.Log($"[TourMixture] {p[0]}: {ShownText("cont")} || {ShownText("why")}");
+                }
+            }
             SetArabic(false);
             yield return new WaitForSeconds(0.5f);
         }

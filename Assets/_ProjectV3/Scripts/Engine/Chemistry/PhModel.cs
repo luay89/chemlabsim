@@ -136,6 +136,56 @@ namespace ChemLabSimV3.Engine.Chemistry
             return FromOH(cOH, Basis, cOH > DiluteLimitM);
         }
 
+        // Ions that take no H+ and give none; the second row gives a little (hydrolysis), which a strong acid drowns.
+        private static readonly HashSet<string> NeutralIons = new HashSet<string>
+            { "Na+", "K+", "Li+", "Ca+2", "Ba+2", "Mg+2", "Cl-", "Br-", "I-", "NO3-", "S4O6-2" };
+        private static readonly HashSet<string> HardlyAcidIons = new HashSet<string>
+            { "Ag+", "Pb+2", "Zn+2", "Cu+2", "Ni+2", "Mn+2", "Fe+2", "NH4+", "SCN-", "MnO4-" };
+        private static readonly HashSet<string> NeutralMolecules = new HashSet<string>
+            { "C2H5OH", "CH3OH", "CH3COCH3", "C12H22O11", "C6H12O6", "H2O2",
+              "O2", "H2", "N2", "He", "Ne", "Ar", "CH4", "C2H4", "C2H2" };
+
+        /// <summary>
+        /// pH of a mixture of up to four reagents after everything in it has reacted: the strong acid or base left over, or
+        /// acetic acid and acetate, in the whole volume. Anything else that takes or gives H+ makes it unsupported.
+        /// </summary>
+        public static PhResult OfMixture(MixOutcome mixture)
+        {
+            if (mixture == null || !mixture.AmountsKnown || !mixture.Wet || !(mixture.Litres > 0))
+                return PhResult.Unsupported("the amounts of the reagents are not complete");
+            double h = mixture.Molar("H+"), oh = mixture.Molar("OH-"), acetic = mixture.Molar("CH3COOH|aq"), acetate = mixture.Molar("CH3COO-");
+            bool acid = h > 1e-3, basic = oh > 1e-3;
+            foreach (var p in mixture.Pool)
+            {
+                string k = p.Key;
+                if (p.Value / mixture.Litres < 1e-9 || k == "H+" || k == "OH-" || k == "CH3COOH|aq" || k == "CH3COO-" || NeutralIons.Contains(k)) continue;
+                if (k == "SO4-2" && h <= 1e-9) continue;
+                if (k == "SO4-2") return PhResult.Unsupported("excess H2SO4 leaves HSO4− in solution; that mixture is not modelled");
+                int bar = k.IndexOf('|');
+                if (bar > 0 && (k[bar + 1] == 's' || NeutralMolecules.Contains(k.Substring(0, bar)))) continue;
+                if (bar > 0 && k[bar + 1] == 'l') return PhResult.Unsupported($"{k.Substring(0, bar)} is a layer of its own; the water with it is not modelled");
+                if (acid && HardlyAcidIons.Contains(k)) continue;
+                return PhResult.Unsupported($"{(bar > 0 ? k.Substring(0, bar) : Body(k))} in the mixture also takes or gives H+; its share is not modelled");
+            }
+            foreach (string gas in mixture.GasesFormed.Keys)
+                if (gas != "H2" && gas != "O2" && gas != "N2" && gas != "NO" && !(acid && gas == "CO2"))
+                    return PhResult.Unsupported($"some of the {gas} stays dissolved and changes the pH; that is not modelled");
+            const string Basis = "strong acid or base left over in the combined volume (volumes taken as additive)";
+            if (acetic + acetate > 1e-9)
+            {
+                // All acetate counts as acid that was neutralised by strong base: cB = [CH3COO−] + [OH−] − [H+].
+                double cB = acetate + oh - h;
+                if (cB < 0) return PhResult.Unsupported("a mixture of a weak and a strong acid is not modelled");
+                return PhResult.Calculated(PhWeakAcidWithStrongBase(acetic + acetate, KaAceticAcid, cB), "acetic acid and acetate in the combined volume, Ka = 1.75 × 10⁻⁵",
+                                           acetic + acetate > DiluteLimitM || basic && oh > DiluteLimitM);
+            }
+            if (h > oh) return FromH(h - oh, Basis, h > DiluteLimitM);
+            if (oh > h) return FromOH(oh - h, Basis, oh > DiluteLimitM);
+            return PhResult.Calculated(7.0, "only ions that neither take nor give H+ are left");
+        }
+
+        private static string Body(string ion) => NetIonicEquation.Body(ion);
+
         /// <summary>Acetic acid (mol) and a strong base (mol OH−) in the combined volume.</summary>
         private static PhResult AfterWeakAcid(double acid, double ka, double strongH, double oh, double totalMl)
         {

@@ -265,6 +265,7 @@ namespace ChemLabSimV3.Controllers
             if (dbAvailable)
             {
                 availableReagents = db.reactions
+                    .Where(r => r != null && !r.in_beaker)
                     .SelectMany(r => r != null ? r.GetReactantFormulas() : new List<string>())
                     .Where(x => !string.IsNullOrWhiteSpace(x))
                     .Distinct()

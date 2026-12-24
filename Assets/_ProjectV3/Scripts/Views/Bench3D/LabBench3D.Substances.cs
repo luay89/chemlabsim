@@ -80,9 +80,44 @@ namespace ChemLabSimV3.Views.Bench3D
             return list;
         }
 
+        /// <summary>Several reactions, or reagents beside the one shown: everything that ran, when it all ran to the end.</summary>
+        private MixOutcome Mixture => mixAmounts.HasValue && mixAmounts.Value.Complete && mixAmounts.Value.Mixture != null
+                                      && mixAmounts.Value.Mixture.NeedsMixtureModel && mixAmounts.Value.Mixture.RanToCompletion
+                                      ? mixAmounts.Value.Mixture : null;
+
+        /// <summary>What the other steps of the mixture add to the picture of the reaction shown.</summary>
+        private void AddMixtureFx(ref FxState fx)
+        {
+            var mixture = Mixture;
+            if (mixture == null) return;
+            fx.PlayPrecipitate = mixture.Solids.Count > 0;
+            if (fx.PlayPrecipitate)
+            {
+                PrecipitateModel.OfMixture(mixture, BeakerTemperatureC, out var from);
+                fx.PrecipitateColorHex = from?.visual_effects?.precipitate_color;
+            }
+            if (mixture.GasesFormed.Count > 0) fx.PlayGas = true;
+            foreach (var step in mixture.Steps)
+            {
+                var v = step.Reaction.visual_effects;
+                if (v == null) continue;
+                fx.EffervescenceLevel = Mathf.Max(fx.EffervescenceLevel, v.effervescence == "violent" ? 3 : v.effervescence == "vigorous" ? 2 : v.effervescence == "mild" ? 1 : 0);
+                fx.PlayFoam |= v.foam;
+                fx.PlayVapor |= v.vapor;
+                fx.PlaySmoke |= v.smoke;
+            }
+        }
+
         /// <summary>The solution a reaction leaves: products, what is left over, and reagents that took no part.</summary>
         private bool SetContentsAfter(ReactionEntry reaction)
         {
+            var mixture = Mixture;
+            if (mixture != null)
+            {
+                foreach (var step in mixture.Steps)     // a dye or starch hides the colour of the ions
+                    if (step.Reaction.visual_effects != null && step.Reaction.visual_effects.color_from_indicator) return SetContents(null);
+                return SetContents(Speciation.OfMixture(mixture));
+            }
             if (reaction == null || reaction.visual_effects != null && reaction.visual_effects.color_from_indicator) return SetContents(null);
             var known = mixAmounts.HasValue && mixAmounts.Value.Complete ? mixAmounts.Value.Evaluation?.Stoichiometry : null;
             var others = known == null ? null
@@ -153,6 +188,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Amounts are used only when the reaction ran to completion; otherwise the layer is illustrative.
             var known = mixAmounts.HasValue && mixAmounts.Value.Complete ? mixAmounts.Value.Evaluation?.Stoichiometry : null;
             precipitateAtC = celsius;
+            if (Mixture != null) return PrecipitateModel.OfMixture(Mixture, celsius, out _);
             return PrecipitateModel.Of(reaction, known, mixVolume.Known ? mixVolume.Ml : double.NaN, celsius);
         }
 
