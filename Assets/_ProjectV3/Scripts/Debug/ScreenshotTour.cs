@@ -53,12 +53,12 @@ namespace ChemLabSimV3.DebugTools
                 // Before mixing (right after the previous experiment's 25 + 25 mL): only reagent A, 20 mL.
                 "vol=20 mL;labelA~20 mL",
             "magnesium_acid_amounts|Mg|HCl|Neutral|25|0.6|0.6|0|0|0.5|10|" +
-                "panel~Limiting reactant: <b>HCl</b>;panel~10.08 mg;phv=--;phc~not supported;labelA~0.5 g;labelB~10 mL;vol=10 mL;" +
+                "panel~Limiting reactant: <b>HCl</b>;panel~10.08 mg;phv=hidden;labelA~0.5 g;labelB~10 mL;vol=10 mL;" +
                 // ΔH° = −467.0 kJ/mol; ξ = 5 mmol in 10 mL → 0.005 × 467 000 / (10 × 4.184) = 55.8 K.
                 "panel~ΔH° = −467 kJ per mol of reaction;panel~2.335 kJ given out;tc~calculated from ΔH° and your amounts;tv=80.8 °C;beaker=80.8 held",
             "silver_chloride|AgNO3|NaCl|Neutral|25|0.6|0.5|0|0|25|25|" +
                 "prec~0.36 g;prec~AgCl;" +
-                "panel~Exact proportions;panel~= 0.358 g;phv=--;phc~AgNO3 is not a strong acid or base;labelA~0.1 M bench stock;vol=50 mL;" +
+                "panel~Exact proportions;panel~= 0.358 g;phv=hidden;labelA~0.1 M bench stock;vol=50 mL;" +
                 // ΔH° = −65.72 kJ/mol; 2.5 mmol in 50 mL → +0.79 K.
                 "panel~ΔH° = −65.72 kJ per mol of reaction;panel~Sources: CODATA Key Values 1989;tc~calculated from ΔH° and your amounts;tv=25.8 °C",
             // Endothermic: the calculated cooling drives the condensation on the beaker.
@@ -83,7 +83,7 @@ namespace ChemLabSimV3.DebugTools
             "water_no_current|H2O||Neutral|25|0.3|0|0|0",
             "water_electrolysis|H2O||Neutral|25|0.3|0|0|1",
             "copper_electrolysis|CuSO4||Acidic|25|0.3|0|0|1",
-            "magnesium_cold|Mg|O2|Neutral|25|0.6|0.6|0|0|||panel~did not proceed;phv=--;phc~did not proceed;tc~set on the hot plate",
+            "magnesium_cold|Mg|O2|Neutral|25|0.6|0.6|0|0|||panel~did not proceed;phv=hidden;tc~set on the hot plate",
         };
 
         private string outDir;
@@ -577,7 +577,11 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
-            Click(GameObject.Find("IndicatorButton")?.GetComponent<Button>());   // phenolphthalein
+            for (int i = 0; i < 4 && !(ShownText("titr") ?? "").Contains("Phenolphthalein"); i++)
+            {
+                Click(GameObject.Find("IndicatorButton")?.GetComponent<Button>());
+                yield return null;
+            }
             yield return new WaitForSeconds(1.5f);
             yield return Capture("titration_a_setup");
             Verify("titration_setup", "tsetup~Equivalence point at <b>20.00 mL</b>;phv=0.00;phc~titration;titr~no titrant added yet");
@@ -622,14 +626,14 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
             yield return new WaitForSeconds(1.2f);
-            Verify("titration_acid_acid", "tsetup~Not supported;tsetup~both solutions are acids;phv=--");
+            Verify("titration_acid_acid", "tsetup~Not supported;tsetup~both solutions are acids;phv=hidden");
         }
 
         private IEnumerator FlameTour()
         {
             foreach (var test in new[]
             {
-                "NaCl|flame~yellow-orange;flame~(Na⁺);tsetup~The reagents or the volume changed;phc~no acid–base model for NaCl",
+                "NaCl|flame~yellow-orange;flame~(Na⁺);tsetup~The reagents or the volume changed",
                 "CuSO4|flame~blue-green;flame~(Cu²⁺)",
                 "LiOH|flame~crimson;flame~(Li⁺)",
                 "KMnO4|flame~Not supported;flame~Mn is not in this flame-test table",
@@ -725,7 +729,7 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(2.5f);
             yield return ThermometerSteady();
             yield return Capture("heating_b_boiling");
-            Verify("heating_boiling", "heat~boiling;heat~100.0 °C;heat~latent;tv=100.0 °C;phv=--;phc~25 °C only;volc~liquid left");
+            Verify("heating_boiling", "heat~boiling;heat~100.0 °C;heat~latent;tv=100.0 °C;phv=hidden;volc~liquid left");
 
             Click(GameObject.Find("HeaterOffButton")?.GetComponent<Button>());
             yield return new WaitForSeconds(2f);
@@ -967,7 +971,7 @@ namespace ChemLabSimV3.DebugTools
             switch (key)
             {
                 case "panel":  return Texts("StoichiometryPanel", "Body");
-                case "phv":    return CardLine("PhCard", 1);
+                case "phv":    return CardLine("PhCard", 1) ?? "hidden";   // no card without a calculated pH
                 case "phc":    return CardLine("PhCard", 2);
                 case "tc":     return CardLine("TemperatureCard", 2);
                 case "tv":     return CardLine("TemperatureCard", 1);

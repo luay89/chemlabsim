@@ -58,7 +58,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private static readonly Color WaterColor   = new Color(0.44f, 0.56f, 0.63f, 0.14f);   // clear: a pale film would look like milk
         private static readonly Color PowderColor  = new Color(0.93f, 0.93f, 0.90f, 1.00f);
         private static readonly Color GlassTint    = new Color(0.10f, 0.17f, 0.20f, 0.08f);   // glass takes a little light and scatters none
-        private static readonly Color FrostTint    = new Color(0.55f, 0.65f, 0.75f, 0.45f);
+        private static readonly Color FrostTint    = new Color(0.50f, 0.60f, 0.68f, 0.18f);
         private static readonly Color HeatColor    = new Color(1.00f, 0.45f, 0.12f);
         private static readonly Color MoltenColor  = new Color(1.00f, 0.55f, 0.15f, 0.95f);
         private static readonly Color SteamWhite   = new Color(0.92f, 0.95f, 1f, 1f);
