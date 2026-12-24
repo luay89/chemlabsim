@@ -727,7 +727,7 @@ namespace ChemLabSimV3.DebugTools
                 "Fe|Room|1|4|air~No rust",
                 "Cu||0|2,14|air~green patina",
                 "Zn||0|6|air~dull grey layer",
-                "Al|Room|0|1|air~Still bright",
+                "Al|Room|0|1|air~no change",
                 "Al||0|8|air~the metal below is sound",
                 "Li||1|2,8|air~hydroxide",
                 "Na||0|1,8|air~Hydrogen given off",
@@ -758,6 +758,10 @@ namespace ChemLabSimV3.DebugTools
             SetArabic(true);
             yield return new WaitForSeconds(0.6f);
             yield return Capture("air_arabic");
+            Click(GameObject.Find("Expose_Fe")?.GetComponent<Button>());
+            Click(GameObject.Find("ExposureStart")?.GetComponent<Button>());
+            yield return new WaitForSeconds(3f);
+            yield return Capture("air_arabic_sheet");
             SetArabic(false);
 
             // Only one bench has the camera.

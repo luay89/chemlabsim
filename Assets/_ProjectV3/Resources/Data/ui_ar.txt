@@ -1044,6 +1044,10 @@ A white crust of dry hydroxide grows.	تنمو قشرة بيضاء من الهي
 The crust is wet: the hydroxide dissolves in water from the air.	القشرة رطبة: يذوب الهيدروكسيد في ماء من الهواء.
 No metal is left, only dry hydroxide.	لم يبقَ فلز، بل هيدروكسيد جاف فقط.
 A puddle of concentrated hydroxide solution.	بركة من محلول هيدروكسيد مركّز.
+White solid carbonate settles in the puddle of hydroxide solution.	تترسب كربونات بيضاء صلبة في بركة محلول الهيدروكسيد.
+No metal is lost.	لا يُفقد شيء من الفلز.
+Its natural oxide layer stays a few nanometres thick.	تبقى طبقة أكسيده الطبيعية بسمك بضعة نانومترات.
+The balance shows no change.	لا يُظهر الميزان أي تغيّر.
 CO2 is turning the hydroxide into carbonate.	يحوّل CO2 الهيدروكسيد إلى كربونات.
 Only a dry white crust of carbonate is left.	لم تبقَ إلا قشرة كربونات بيضاء جافة.
 All the hydroxide is now carbonate, still dissolved in water.	صار الهيدروكسيد كله كربونات لا تزال ذائبة في الماء.

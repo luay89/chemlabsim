@@ -78,7 +78,9 @@ namespace ChemLabSimV3.Views.Layout
             for (int i = 0; i < airImages.Length; i++)
             {
                 var kind = AirExposureModel.Airs[i];
-                airImages[i] = (Image)AddButton(airs, "Air_" + kind.Id, kind.Name, LabTheme.ControlColor, () => air.ChooseAir(kind)).targetGraphic;
+                var button = AddButton(airs, "Air_" + kind.Id, kind.Name, LabTheme.ControlColor, () => air.ChooseAir(kind));
+                Label(button).enableWordWrapping = false;   // smaller letters rather than a second line
+                airImages[i] = (Image)button.targetGraphic;
             }
 
             speed = Text(b, "Speed", 13f, LabTheme.TitleColor);
@@ -138,6 +140,11 @@ namespace ChemLabSimV3.Views.Layout
             if (s.AtLimit) sb.Append("\nStopped after 50 years.");
             if (s.TimeS <= 0) return ChemText.Formula(sb.ToString());
 
+            if (s.Sample.Kind == ExposureKind.Sheet && s.DepthUm <= 0)
+            {
+                sb.Append(s.Sample.Formula == "Al" ? "\nIts natural oxide layer stays a few nanometres thick." : "\nNo metal is lost.");
+                return ChemText.Formula(sb.Append("\nThe balance shows no change.").ToString());
+            }
             switch (s.Sample.Kind)
             {
                 case ExposureKind.Sheet:

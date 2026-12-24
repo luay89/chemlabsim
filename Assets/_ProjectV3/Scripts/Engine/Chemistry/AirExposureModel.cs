@@ -427,7 +427,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 case "Fe":
                     float dark = Ramp(d, 20, 120);
                     Spot(ref l, 1 - Math.Exp(-d / RustSpread), Mix(0.76f, 0.40f, dark), Mix(0.36f, 0.19f, dark), Mix(0.13f, 0.11f, dark));
-                    Film(ref l, 0.7 * (1 - Math.Exp(-d / 1.5)), 0.52f, 0.34f, 0.22f);
+                    Film(ref l, 0.55 * (1 - Math.Exp(-d / 1.5)), 0.40f, 0.37f, 0.35f);   // the iron between the spots only turns dull
                     l.Crust = Ramp(d, 0.5, 60);
                     break;
                 case "Cu":
@@ -515,6 +515,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             {
                 if (s.SolutionMl <= 0) return s.Sample.Kind == ExposureKind.AlkaliMetal ? "No metal is left, only dry hydroxide." : "The pellets stay dry: this air has too little water.";
                 if (s.SolidHydroxideG > 0.02) return "The pellets are wet and begin to melt away.";
+                if (s.CarbonateMol * 2 < s.HydroxideMol && s.SolidCarbonateG > 0.05) return "White solid carbonate settles in the puddle of hydroxide solution.";
                 return s.CarbonateMol * 2 < s.HydroxideMol ? "A puddle of concentrated hydroxide solution." : "CO2 is turning the hydroxide into carbonate.";
             }
             return s.SolutionMl > 0 ? "All the hydroxide is now carbonate, still dissolved in water." : "Only a dry white crust of carbonate is left.";

@@ -31,7 +31,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private readonly StationCamera view = new StationCamera();
         private GameObject station, dish, stand;
         private Transform sheet, cube, heap, crust, puddle, jar, pellets;
+        private Mesh drop, fullDish;             // the puddle before and after it meets the wall
         private Material surface, crustMat, pelletMat;
+        private PinnedCards cards;
         private PinnedCards.Card timeCard;
 
         private Texture2D texture;
@@ -44,7 +46,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private ExposureUpdatedEvent shown;
         private bool open;
-        private float viewHeight, jarLift;
+        private float viewHeight, viewShift, jarLift;
 
         // ── Bootstrap (same pattern as LabBench3D) ─────────────────────
 
@@ -91,7 +93,7 @@ namespace ChemLabSimV3.Views.Bench3D
             LabScreenLayout.HintOff = open;
             station.SetActive(open);
             if (!open) { view.GiveBack(); return; }
-            viewHeight = WantedHeight();
+            viewHeight = 0f;   // starts at the right distance
             view.Take();
         }
 
@@ -132,7 +134,7 @@ namespace ChemLabSimV3.Views.Bench3D
             BuildDish(root);
             BuildJar(root);
 
-            var cards = PinnedCards.Create(root);
+            cards = PinnedCards.Create(root);
             timeCard = cards.Add("ExposureTimeCard", "TIME IN AIR", new Color(0.03f, 0.07f, 0.12f, 0.88f), root,
                                  Vector3.zero, new Vector2(0.5f, 0f), new Vector2(0f, 8f), 170f, 20f);   // above the sample
             timeCard.AlwaysOpen = true;
@@ -169,9 +171,12 @@ namespace ChemLabSimV3.Views.Bench3D
                 var p = Strip(GameObject.CreatePrimitive(PrimitiveType.Sphere), "Pellet", pellets, pelletMat).transform;
                 p.localPosition = new Vector3(Mathf.Cos(a) * r, 0.07f, Mathf.Sin(a) * r);
             }
-            // One flat drop under everything, as wide as the volume makes it.
-            puddle = Renderer(dish.transform, "Puddle", DropMesh(),
-                              Bench3DMeshes.Glass(new Color(0.50f, 0.66f, 0.76f, 0.42f), 3000, CullMode.Back)).transform;
+            // One flat drop under everything, as wide as the volume makes it. The lit liquid alone looks like
+            // a disc of paper from above, so its shine and its darker rim are painted on (DropLight).
+            drop = DropMesh(0.05f);
+            fullDish = DropMesh(0f);
+            puddle = Renderer(dish.transform, "Puddle", drop, Bench3DMeshes.Glass(new Color(0.50f, 0.66f, 0.76f, 0.22f), 3000, CullMode.Back)).transform;
+            Renderer(puddle, "PuddleLight", drop, Bench3DMeshes.Particle(DropLight(256), false, 3001));
         }
 
         private void BuildJar(Transform root)
@@ -228,7 +233,8 @@ namespace ChemLabSimV3.Views.Bench3D
         }
 
         /// <summary>A drop lying on glass, radius and height 1: flat in the middle, round at the edge, so that the light plays on its rim.</summary>
-        private static Mesh DropMesh()
+        /// <param name="wobble">How far the edge leaves the circle.</param>
+        private static Mesh DropMesh(float wobble)
         {
             const int rings = 24, segments = 72;
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
@@ -238,7 +244,8 @@ namespace ChemLabSimV3.Views.Bench3D
                 float a = i % segments / (float)segments * Mathf.PI * 2f, k = Mathf.Sin(r / (float)rings * Mathf.PI * 0.5f);   // more rings at the edge
                 float k4 = k * k * k * k;
                 var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                v.Add(dir * k + Vector3.up * Mathf.Sqrt(Mathf.Max(0f, 1f - k4)));
+                float edge = 1f - wobble * (1f + 0.6f * Mathf.Sin(2f * a + 0.7f) + 0.4f * Mathf.Sin(3f * a + 2.1f));
+                v.Add(dir * (k * edge) + Vector3.up * Mathf.Sqrt(Mathf.Max(0f, 1f - k4)));
                 // Normal of the drop at its usual shape (about ten times as wide as high), softened for a wide highlight.
                 n.Add((Vector3.up + dir * (1.6f * k4)).normalized);
                 uv.Add(new Vector2(0.5f + dir.x * k * 0.5f, 0.5f + dir.z * k * 0.5f));
@@ -250,6 +257,43 @@ namespace ChemLabSimV3.Views.Bench3D
                 t.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
             }
             return Bench3DMeshes.Build("Drop", v, n, uv, t);
+        }
+
+        /// <summary>
+        /// Light on a drop seen from the front and above, with the lamp at the front left: a dark rim, a sharp
+        /// highlight on the rim towards the lamp, the light gathered at the far side, the pale wall mirrored in the flat part.
+        /// </summary>
+        private static Texture2D DropLight(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "DropLight", anisoLevel = 4 };
+            var px = new Color32[size * size];
+            float lamp = Mathf.Atan2(-0.80f, -0.60f);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size * 2f - 1f, w = (y + 0.5f) / size * 2f - 1f, r = Mathf.Sqrt(u * u + w * w);
+                float turn = Mathf.DeltaAngle(lamp * Mathf.Rad2Deg, Mathf.Atan2(w, u) * Mathf.Rad2Deg);
+                var c = new Color(0.08f, 0.14f, 0.18f, 0.55f * Bell(r, 0.965f, 0.045f));
+                c = Over(c, new Color(0.86f, 0.93f, 0.97f, 0.26f * Mathf.SmoothStep(0f, 1f, (w + 0.35f) / 1.1f) * Mathf.SmoothStep(0f, 1f, (0.86f - r) / 0.12f)));
+                c = Over(c, new Color(0.90f, 0.97f, 1f, 0.45f * Bell(r, 0.87f, 0.05f) * Bell(Mathf.Abs(turn), 180f, 60f)));
+                c = Over(c, new Color(1f, 1f, 1f, 0.95f * Bell(r, 0.86f, 0.035f) * Bell(turn, 0f, 24f)));
+                c = Over(c, new Color(1f, 1f, 1f, 0.80f * Bell(r, 0.84f, 0.03f) * Bell(turn, 52f, 7f)));
+                px[y * size + x] = c;
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true);
+            return tex;
+        }
+
+        private static float Bell(float v, float centre, float width) => Mathf.Exp(-(v - centre) * (v - centre) / (width * width));
+
+        private static Color Over(Color below, Color above)
+        {
+            float a = above.a + below.a * (1f - above.a);
+            if (a < 0.001f) return new Color(above.r, above.g, above.b, 0f);
+            var c = (above * above.a + below * (below.a * (1f - above.a))) / a;
+            c.a = a;
+            return c;
         }
 
         /// <summary>A low heap of grains standing on y = 0.</summary>
@@ -326,9 +370,11 @@ namespace ChemLabSimV3.Views.Bench3D
                 float radius = Mathf.Min(DishRadius - 0.05f, Mathf.Sqrt(volume / (Mathf.PI * 0.07f)));   // 1.4 mm deep until it meets the wall
                 puddle.localScale = new Vector3(radius, volume / (Mathf.PI * radius * radius), radius);
                 puddle.localPosition = Vector3.up * (DishFloor + 0.002f);
+                var shape = radius < DishRadius - 0.051f ? drop : fullDish;
+                foreach (var part in puddle.GetComponentsInChildren<MeshFilter>()) part.sharedMesh = shape;
             }
 
-            timeCard.LocalPoint = isSheet ? new Vector3(0f, 2.58f, 0.45f) : new Vector3(0f, 0.25f, 1.45f);
+            timeCard.LocalPoint = Outline()[0];
             timeCard.Value.text = ExposureLabView.Span(s.TimeS);
             timeCard.Caption.text = s.Exposed || s.TimeS > 0 ? s.Air.Name : "closed jar";
         }
@@ -411,8 +457,59 @@ namespace ChemLabSimV3.Views.Bench3D
         // ── Camera and jar ─────────────────────────────────────────────
 
         private bool IsSheet => shown.State.Sample.Kind == ExposureKind.Sheet;
-        private float WantedHeight() => (IsSheet ? 3.7f : 2.9f) / FreeShare;   // the sample and the card above it
-        private static float FreeShare => Mathf.Clamp(LabScreenLayout.FreeTop - LabScreenLayout.FreeBottom, 0.5f, 1f);
+        private float JarRadius => IsSheet ? 1.72f : 1.52f;
+        private float JarHeight => IsSheet ? 2.75f : 1.0f;
+
+        /// <summary>The points that must stay in view: the jar while it is closed, then the sample. The first is the highest on the screen.</summary>
+        private Vector3[] Outline()
+        {
+            if (!shown.State.Exposed && shown.State.TimeS <= 0)
+                return new[]
+                {
+                    new Vector3(0f, JarHeight, JarRadius), new Vector3(0f, JarHeight, -JarRadius), new Vector3(0f, 0f, -JarRadius),
+                    new Vector3(-JarRadius, 0f, 0f), new Vector3(JarRadius, 0f, 0f), new Vector3(-JarRadius, JarHeight, 0f), new Vector3(JarRadius, JarHeight, 0f)
+                };
+            if (IsSheet)
+                return new[]
+                {
+                    new Vector3(0f, 2.55f, 0.45f), new Vector3(-1.5f, 0f, -0.55f), new Vector3(1.5f, 0f, -0.55f)
+                };
+            return new[]
+            {
+                new Vector3(0f, DishHeight, DishRadius), new Vector3(0f, 0f, -1.47f), new Vector3(-1.47f, 0f, 0f), new Vector3(1.47f, 0f, 0f)
+            };
+        }
+
+        /// <summary>
+        /// The smallest view (its height at the station) that keeps the outline between the buttons below and the time
+        /// card above, and how far the camera goes up for it. Both in scene units.
+        /// </summary>
+        private void Fit(Camera cam, Quaternion turn, out float height, out float up)
+        {
+            var points = Outline();
+            float low = LabScreenLayout.FreeBottom + 0.02f;
+            float high = Mathf.Max(low + 0.2f, LabScreenLayout.FreeTop - cards.ShareOfHeight(timeCard) - 0.03f);
+            float half = Mathf.Max(0.1f, (LabScreenLayout.FreeRight - LabScreenLayout.FreeLeft) * 0.48f) * cam.aspect;
+            float perHeight = 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);   // distance for each unit of height
+            height = up = 0f;
+            for (float h = 2f; h < 16f; h *= 1.02f)
+            {
+                float most = float.MaxValue, least = float.MinValue;
+                bool wide = true;
+                foreach (var point in points)
+                {
+                    var p = Quaternion.Inverse(turn) * point;
+                    float size = h + p.z / perHeight;   // height of the view at the depth of this point
+                    if (size <= 0.1f) { wide = false; break; }
+                    most = Mathf.Min(most, p.y - (low - 0.5f) * size);
+                    least = Mathf.Max(least, p.y - (high - 0.5f) * size);
+                    wide &= Mathf.Abs(p.x) <= half * size;
+                }
+                height = h;
+                up = Mathf.Min(most, (most + least) * 0.5f);
+                if (wide && least <= most) return;
+            }
+        }
 
         private void LateUpdate()
         {
@@ -420,22 +517,19 @@ namespace ChemLabSimV3.Views.Bench3D
             if (!open || cam == null) return;
             float dt = Time.unscaledDeltaTime;
 
-            // Narrow screens: go back far enough for the sample to fit between the panels.
-            float free = Mathf.Max(0.2f, LabScreenLayout.FreeRight - LabScreenLayout.FreeLeft);
-            float wanted = Mathf.Max(WantedHeight(), (IsSheet ? 3.1f : 3.0f) / (cam.aspect * free));
-            viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-dt * 4f));
-            float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            var target = station.transform.position + Vector3.up * (IsSheet ? 1.62f : 0.45f);
-            // The middle of the free height is not the middle of the screen (headline above, buttons below).
-            target += Vector3.down * ((LabScreenLayout.FreeTop + LabScreenLayout.FreeBottom - 1f) * 0.5f * viewHeight);
-            float rise = IsSheet ? 0.16f : 0.62f;   // the dish is seen from above
-            view.Place(target + new Vector3(0f, rise, -1f).normalized * distance, target);
+            var back = new Vector3(0f, IsSheet ? 0.16f : 0.62f, -1f).normalized;   // the dish is seen from above
+            var turn = Quaternion.LookRotation(-back);
+            Fit(cam, turn, out float wanted, out float up);
+            float share = viewHeight <= 0f ? 1f : 1f - Mathf.Exp(-dt * 4f);
+            viewHeight = Mathf.Lerp(viewHeight, wanted, share);
+            viewShift = Mathf.Lerp(viewShift, up, share);
+            var target = station.transform.position + turn * Vector3.up * viewShift;
+            view.Place(target + back * (viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)), target);
 
             // The jar is lifted off, and put back over the sample.
-            float radius = IsSheet ? 1.72f : 1.52f, height = IsSheet ? 2.75f : 1.0f;
             jarLift = Mathf.MoveTowards(jarLift, shown.State.Exposed ? 1f : 0f, dt * 1.6f);
             if (jar.gameObject.activeSelf != jarLift < 1f) jar.gameObject.SetActive(jarLift < 1f);
-            jar.localScale = new Vector3(radius, height, radius);
+            jar.localScale = new Vector3(JarRadius, JarHeight, JarRadius);
             jar.localPosition = Vector3.up * (jarLift * jarLift * viewHeight * 1.3f);
         }
     }
