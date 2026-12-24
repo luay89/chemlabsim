@@ -26,14 +26,14 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float UnitsPerCm = 0.5f, MlToUnits = UnitsPerCm * UnitsPerCm * UnitsPerCm;
         private const float DishRadius = 1.25f, DishHeight = 0.22f, DishFloor = 0.05f;
         private const int TextureSize = 160, FaceCells = 28;
-        private static readonly Color LiquidOnGlass = new Color(0.50f, 0.66f, 0.76f, 0.22f), LiquidOnCrust = new Color(0.30f, 0.38f, 0.43f, 0.45f);
+        private static readonly Color LiquidTint = new Color(0.30f, 0.42f, 0.50f, 0.42f);   // wet is darker, on glass and on the crust
         private static readonly Vector3 StationPosition = new Vector3(-60f, 0f, 0f);
 
         private readonly StationCamera view = new StationCamera();
         private GameObject station, dish, stand;
         private Transform sheet, cube, heap, crust, puddle, jar, pellets;
         private Mesh drop, fullDish;             // the puddle before and after it meets the wall
-        private Material surface, crustMat, pelletMat, liquidMat, dropLight;
+        private Material surface, crustMat, pelletMat, dropLight;
         private PinnedCards cards;
         private PinnedCards.Card timeCard;
 
@@ -172,11 +172,13 @@ namespace ChemLabSimV3.Views.Bench3D
                 var p = Strip(GameObject.CreatePrimitive(PrimitiveType.Sphere), "Pellet", pellets, pelletMat).transform;
                 p.localPosition = new Vector3(Mathf.Cos(a) * r, 0.07f, Mathf.Sin(a) * r);
             }
-            // One flat drop under everything, as wide as the volume makes it. The lit liquid alone looks like
-            // a disc of paper from above, so its shine and its darker rim are painted on (DropLight).
+            // One flat drop under everything, as wide as the volume makes it. Its shine and its
+            // darker rim are painted on (DropLight).
             drop = DropMesh(0.05f);
             fullDish = DropMesh(0f);
-            liquidMat = Bench3DMeshes.Glass(LiquidOnGlass, 3000, CullMode.Back);
+            // Not the glass material: seen this flat, it mirrors the bright room and becomes one pale disc.
+            var liquidMat = Bench3DMeshes.Particle(Texture2D.whiteTexture, false, 3000);
+            liquidMat.SetColor("_BaseColor", LiquidTint);
             dropLight = Bench3DMeshes.Particle(DropLight(256), false, 3001);
             puddle = Renderer(dish.transform, "Puddle", drop, liquidMat).transform;
             Renderer(puddle, "PuddleLight", drop, dropLight);
@@ -374,10 +376,9 @@ namespace ChemLabSimV3.Views.Bench3D
                 puddle.localScale = new Vector3(radius, volume / (Mathf.PI * radius * radius), radius);
                 puddle.localPosition = Vector3.up * (DishFloor + 0.002f);
                 var shape = radius < DishRadius - 0.051f ? drop : fullDish;
-                // A white crust that fills the puddle is seen through a thin film: wet is darker, without the light of a free drop.
+                // A crust that fills the puddle leaves only a thin film, without the light of a free drop.
                 float free = crust.gameObject.activeSelf ? Mathf.SmoothStep(0f, 1f, (1f - 0.75f * crust.localScale.x / radius) / 0.45f) : 1f;
                 dropLight.SetColor("_BaseColor", new Color(1f, 1f, 1f, free));
-                liquidMat.SetColor("_BaseColor", Color.Lerp(LiquidOnCrust, LiquidOnGlass, free));
                 foreach (var part in puddle.GetComponentsInChildren<MeshFilter>()) part.sharedMesh = shape;
             }
 

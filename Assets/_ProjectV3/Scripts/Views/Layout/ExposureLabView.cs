@@ -94,10 +94,21 @@ namespace ChemLabSimV3.Views.Layout
             UiKit.Note(b, "Note").text = ChemText.Formula(AirExposureModel.Fidelity) + " Data: " + AirExposureModel.Source + ".";
 
             EventBus.Subscribe<ExposureUpdatedEvent>(Show);   // here, not in OnEnable: the tab is often hidden
+            EventBus.Subscribe<LanguageChangedEvent>(OnLanguage);
             Show(new ExposureUpdatedEvent { State = air.Session.State });
         }
 
-        private void OnDestroy() => EventBus.Unsubscribe<ExposureUpdatedEvent>(Show);
+        private void OnDestroy()
+        {
+            EventBus.Unsubscribe<ExposureUpdatedEvent>(Show);
+            EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguage);
+        }
+
+        // The texts above take another height, which would push the title out of view.
+        private void OnLanguage(LanguageChangedEvent e)
+        {
+            if (body.activeSelf && isActiveAndEnabled) StartCoroutine(ScrollHere());
+        }
 
         private void Show(ExposureUpdatedEvent e)
         {
