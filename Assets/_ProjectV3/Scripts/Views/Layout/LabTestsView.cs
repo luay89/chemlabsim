@@ -9,6 +9,7 @@
 // Heating    reagent A in the beaker on the hot plate (HeatingLabController + PhaseHeatingModel):
 //             temperature, phase, liquid left, a temperature–time plot and what is happening.
 // Burning    a fuel on a watch glass, with its own bench: BurnLabView (added at the top).
+// Left in air a substance out of its jar, with its own bench and fast time: ExposureLabView.
 // Changing reagent A/B or A's amount ends the titration, so no stale curve is ever shown.
 // Display/presenter only — the chemistry lives in Engine/Chemistry.
 
@@ -67,6 +68,7 @@ namespace ChemLabSimV3.Views.Layout
             layout.childForceExpandHeight = false;
             var view = go.AddComponent<LabTestsView>();
             BurnLabView.Create((RectTransform)go.transform);
+            ExposureLabView.Create((RectTransform)go.transform);
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);

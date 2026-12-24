@@ -6,6 +6,7 @@
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
 // Adding   -chemlab-tour-substances   runs only the part on colours and heated solids (about 3 minutes).
+// Adding   -chemlab-tour-air   runs only the air bench (about 3 minutes).
 // Without -chemlab-tour it does nothing, so it is safe in every build.
 
 using System;
@@ -118,6 +119,12 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.5f);
             yield return Capture("idle");
 
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-air") >= 0)
+            {
+                yield return ExposureTour();
+                Finish();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-substances") >= 0)
             {
                 yield return SubstancesTour();
@@ -170,6 +177,7 @@ namespace ChemLabSimV3.DebugTools
             yield return TitrationTour();
             yield return FlameTour();
             yield return BurnTour();
+            yield return ExposureTour();
             yield return HeatingTour();
             yield return PeriodicTableTour();
             yield return LearnTour();
@@ -641,6 +649,68 @@ namespace ChemLabSimV3.DebugTools
             Verify("burn_closed", "burn=closed");
         }
 
+        // ── Air bench (rust, tarnish, water from the air) ──────────────
+
+        private IEnumerator ExposureTour()
+        {
+            Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("air_closed_jar");
+            Verify("air_closed_jar", "air~Fresh from the closed jar");
+
+            // sample | air (empty = the suggested one) | clicks on Faster | seconds to wait, one picture each | checks at the end
+            foreach (var test in new[]
+            {
+                "Fe||0|2,8,12|air~rust;air~FeO(OH) formed",
+                "Fe|Sea|1|3,8|air~crust of rust",
+                "Fe|Room|1|4|air~No rust",
+                "Cu||0|2,14|air~green patina",
+                "Zn||0|6|air~dull grey layer",
+                "Al||0|6|air~Still bright",
+                "Li||1|2,8|air~hydroxide",
+                "Na||0|1,8|air~Hydrogen given off",
+                "Na||1|3,8|air~No metal is left",
+                "Na||2|4,6|air~dry white crust",
+                "K||1|4,6|air~hydroxide",
+                "NaOH||0|1,4,12|air~puddle",
+                "CuSO4||0|2,5,14|air~Fully blue",
+                "CuSO4|Dry|1|5|air~too dry for the blue salt",
+            })
+            {
+                var p = test.Split('|');
+                Click(GameObject.Find("Expose_" + p[0])?.GetComponent<Button>());
+                if (p[1].Length > 0) Click(GameObject.Find("Air_" + p[1])?.GetComponent<Button>());
+                for (int i = 0; i < int.Parse(p[2]); i++) Click(GameObject.Find("ExposureFaster")?.GetComponent<Button>());
+                Click(GameObject.Find("ExposureStart")?.GetComponent<Button>());
+                string name = $"air_{p[0]}_{(p[1].Length > 0 ? p[1] : "usual")}_x{p[2]}";
+                int shotNo = 0;
+                foreach (string wait in p[3].Split(','))
+                {
+                    yield return new WaitForSeconds(float.Parse(wait, System.Globalization.CultureInfo.InvariantCulture));
+                    yield return Capture(name + "_" + (char)('a' + shotNo++));
+                }
+                Verify(name, p[4]);
+            }
+
+            SetArabic(true);
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("air_arabic");
+            SetArabic(false);
+
+            // Only one bench has the camera.
+            Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            Verify("air_gives_way_to_burning", "air=closed;burn~Ethanol");
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            Verify("burning_gives_way_to_air", "burn=closed;air~Time in air");
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("air_bench_left");
+            Verify("air_bench_left", "air=closed");
+        }
+
         // ── Heating lab (physical change) ─────────────────────────────
 
         private IEnumerator HeatingTour()
@@ -915,6 +985,7 @@ namespace ChemLabSimV3.DebugTools
                 case "labelB": return CardLine("ReagentBLabel", 2);
                 case "titr":   return FindObjectOfType<LabTestsView>(true)?.TitrationText;
                 case "tsetup": return Texts("TitrationPanel", "Setup");
+                case "air":    return FindObjectOfType<ExposureLabView>(true)?.ShownText;
                 case "burn":   return FindObjectOfType<BurnLabView>(true)?.ShownText;
                 case "flame":  return FindObjectOfType<LabTestsView>(true)?.FlameText;
                 case "vol":    return CardLine("VolumeTag", 1);
