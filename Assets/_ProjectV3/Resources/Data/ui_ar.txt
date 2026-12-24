@@ -957,6 +957,16 @@ real time	الزمن الحقيقي
 10 minutes	10 دقائق
 1 minute	دقيقة واحدة
 {0} minutes	{0} دقيقة
+1 hour	ساعة واحدة
+2 hours	ساعتان
+3 hours	3 ساعات
+4 hours	4 ساعات
+5 hours	5 ساعات
+6 hours	6 ساعات
+7 hours	7 ساعات
+8 hours	8 ساعات
+9 hours	9 ساعات
+10 hours	10 ساعات
 {0} hours	{0} ساعة
 2 days	يومان
 3 days	3 أيام
@@ -978,6 +988,15 @@ real time	الزمن الحقيقي
 9 months	9 أشهر
 10 months	10 أشهر
 {0} months	{0} شهر
+2 years	سنتان
+3 years	3 سنوات
+4 years	4 سنوات
+5 years	5 سنوات
+6 years	6 سنوات
+7 years	7 سنوات
+8 years	8 سنوات
+9 years	9 سنوات
+10 years	10 سنوات
 {0} years	{0} سنة
 Time in air: <b>{0}</b>	الزمن في الهواء: <b>{0}</b>
 Stopped after 50 years.	توقف بعد 50 سنة.

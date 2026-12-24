@@ -762,6 +762,9 @@ namespace ChemLabSimV3.DebugTools
             Click(GameObject.Find("ExposureStart")?.GetComponent<Button>());
             yield return new WaitForSeconds(3f);
             yield return Capture("air_arabic_sheet");
+            Click(GameObject.Find("Expose_NaOH")?.GetComponent<Button>());
+            yield return new WaitForSeconds(2.5f);
+            yield return Capture("air_arabic_closed_dish");
             SetArabic(false);
 
             // Only one bench has the camera.

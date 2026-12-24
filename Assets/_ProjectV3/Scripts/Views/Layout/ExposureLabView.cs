@@ -4,6 +4,7 @@
 // experiment in ExposureController, the 3D view in ExposureBench3D.
 
 using System;
+using System.Collections;
 using System.Globalization;
 using System.Text;
 using ChemLabSimV3.Controllers;
@@ -106,7 +107,7 @@ namespace ChemLabSimV3.Views.Layout
             if (body.activeSelf != e.Open)
             {
                 body.SetActive(e.Open);
-                if (e.Open) ScrollHere();
+                if (e.Open && isActiveAndEnabled) StartCoroutine(ScrollHere());
             }
             for (int i = 0; i < sampleImages.Length; i++)
                 sampleImages[i].color = AirExposureModel.Samples[i] == s.Sample ? LabTheme.Accent : LabTheme.ControlColor;
@@ -120,10 +121,12 @@ namespace ChemLabSimV3.Views.Layout
         }
 
         /// <summary>Brings the top of this panel to the top of the list it stands in.</summary>
-        private void ScrollHere()
+        private IEnumerator ScrollHere()
         {
             var scroll = GetComponentInParent<ScrollRect>();
-            if (scroll == null) return;
+            if (scroll == null) yield break;
+            yield return null;   // the texts may turn Arabic first, and take another height
+            yield return null;
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
             var panel = (RectTransform)transform;
             float above = scroll.content.rect.yMax - scroll.content.InverseTransformPoint(panel.TransformPoint(new Vector3(0f, panel.rect.yMax))).y;
@@ -174,12 +177,13 @@ namespace ChemLabSimV3.Views.Layout
             // Whole words: a unit symbol counts as notation and would stay as it is in Arabic.
             if (seconds < 59.5) return Count(seconds, "second");
             if (seconds < 3570) return Count(seconds / 60, "minute");
-            if (seconds < 2 * 86400) return N(seconds / 3600, 1) + " hours";
+            if (seconds < 2 * 86400) { string h = Short(seconds / 3600); return h + (h == "1" ? " hour" : " hours"); }
             if (seconds < 60 * 86400) return N(seconds / 86400, 0) + " days";
             if (seconds < 2 * AirExposureModel.Year) return N(seconds / AirExposureModel.Year * 12, 0) + " months";
-            return N(seconds / AirExposureModel.Year, 1) + " years";
+            return Short(seconds / AirExposureModel.Year) + " years";
         }
 
+        private static string Short(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
         private static string Count(double v, string unit) => N(v, 0) == "1" ? "1 " + unit : N(v, 0) + " " + unit + "s";
         private static string Length(double um) => um < 0.1 ? N(um * 1000, um < 0.01 ? 1 : 0) + " nm" : um < 1000 ? N(um, um < 10 ? 2 : 0) + " µm" : N(um / 1000, 1) + " mm";
         private static string Mass(double g) => g < 0.0995 ? N(g * 1000, g < 0.01 ? 2 : 0) + " mg" : N(g, 2) + " g";

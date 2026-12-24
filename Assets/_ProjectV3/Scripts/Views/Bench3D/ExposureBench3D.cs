@@ -26,13 +26,14 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float UnitsPerCm = 0.5f, MlToUnits = UnitsPerCm * UnitsPerCm * UnitsPerCm;
         private const float DishRadius = 1.25f, DishHeight = 0.22f, DishFloor = 0.05f;
         private const int TextureSize = 160, FaceCells = 28;
+        private static readonly Color LiquidOnGlass = new Color(0.50f, 0.66f, 0.76f, 0.22f), LiquidOnCrust = new Color(0.30f, 0.38f, 0.43f, 0.45f);
         private static readonly Vector3 StationPosition = new Vector3(-60f, 0f, 0f);
 
         private readonly StationCamera view = new StationCamera();
         private GameObject station, dish, stand;
         private Transform sheet, cube, heap, crust, puddle, jar, pellets;
         private Mesh drop, fullDish;             // the puddle before and after it meets the wall
-        private Material surface, crustMat, pelletMat;
+        private Material surface, crustMat, pelletMat, liquidMat, dropLight;
         private PinnedCards cards;
         private PinnedCards.Card timeCard;
 
@@ -106,7 +107,7 @@ namespace ChemLabSimV3.Views.Bench3D
             station.transform.localPosition = StationPosition;
             var root = station.transform;
 
-            Box(root, "Bench", new Vector3(0f, -0.05f, 1f), new Vector3(16f, 0.1f, 9f), Bench3DMeshes.Lit(new Color(0.34f, 0.37f, 0.41f), 0.45f));
+            Box(root, "Bench", new Vector3(0f, -0.05f, -1.5f), new Vector3(16f, 0.1f, 14f), Bench3DMeshes.Lit(new Color(0.34f, 0.37f, 0.41f), 0.45f));
             Box(root, "BackWall", new Vector3(0f, 4f, 5f), new Vector3(24f, 10f, 0.1f), Bench3DMeshes.Lit(new Color(0.50f, 0.57f, 0.64f), 0.1f));
             // The room light does the rest (RoomLights).
             PointLight(root, "Key", new Vector3(-2.6f, 4.2f, -3.4f), new Color(1f, 0.97f, 0.92f), 5f, 14f).shadows = LightShadows.None;
@@ -175,8 +176,10 @@ namespace ChemLabSimV3.Views.Bench3D
             // a disc of paper from above, so its shine and its darker rim are painted on (DropLight).
             drop = DropMesh(0.05f);
             fullDish = DropMesh(0f);
-            puddle = Renderer(dish.transform, "Puddle", drop, Bench3DMeshes.Glass(new Color(0.50f, 0.66f, 0.76f, 0.22f), 3000, CullMode.Back)).transform;
-            Renderer(puddle, "PuddleLight", drop, Bench3DMeshes.Particle(DropLight(256), false, 3001));
+            liquidMat = Bench3DMeshes.Glass(LiquidOnGlass, 3000, CullMode.Back);
+            dropLight = Bench3DMeshes.Particle(DropLight(256), false, 3001);
+            puddle = Renderer(dish.transform, "Puddle", drop, liquidMat).transform;
+            Renderer(puddle, "PuddleLight", drop, dropLight);
         }
 
         private void BuildJar(Transform root)
@@ -274,10 +277,10 @@ namespace ChemLabSimV3.Views.Bench3D
                 float u = (x + 0.5f) / size * 2f - 1f, w = (y + 0.5f) / size * 2f - 1f, r = Mathf.Sqrt(u * u + w * w);
                 float turn = Mathf.DeltaAngle(lamp * Mathf.Rad2Deg, Mathf.Atan2(w, u) * Mathf.Rad2Deg);
                 var c = new Color(0.08f, 0.14f, 0.18f, 0.55f * Bell(r, 0.965f, 0.045f));
-                c = Over(c, new Color(0.86f, 0.93f, 0.97f, 0.26f * Mathf.SmoothStep(0f, 1f, (w + 0.35f) / 1.1f) * Mathf.SmoothStep(0f, 1f, (0.86f - r) / 0.12f)));
+                c = Over(c, new Color(0.86f, 0.93f, 0.97f, 0.42f * Mathf.SmoothStep(0f, 1f, (w + 0.35f) / 1.1f) * Mathf.SmoothStep(0f, 1f, (0.86f - r) / 0.12f)));
                 c = Over(c, new Color(0.90f, 0.97f, 1f, 0.45f * Bell(r, 0.87f, 0.05f) * Bell(Mathf.Abs(turn), 180f, 60f)));
-                c = Over(c, new Color(1f, 1f, 1f, 0.95f * Bell(r, 0.86f, 0.035f) * Bell(turn, 0f, 24f)));
-                c = Over(c, new Color(1f, 1f, 1f, 0.80f * Bell(r, 0.84f, 0.03f) * Bell(turn, 52f, 7f)));
+                c = Over(c, new Color(0.92f, 1f, 1f, 0.95f * Bell(r, 0.86f, 0.035f) * Bell(turn, 0f, 24f)));
+                c = Over(c, new Color(0.92f, 1f, 1f, 0.80f * Bell(r, 0.84f, 0.03f) * Bell(turn, 52f, 7f)));
                 px[y * size + x] = c;
             }
             tex.SetPixels32(px);
@@ -371,6 +374,10 @@ namespace ChemLabSimV3.Views.Bench3D
                 puddle.localScale = new Vector3(radius, volume / (Mathf.PI * radius * radius), radius);
                 puddle.localPosition = Vector3.up * (DishFloor + 0.002f);
                 var shape = radius < DishRadius - 0.051f ? drop : fullDish;
+                // A white crust that fills the puddle is seen through a thin film: wet is darker, without the light of a free drop.
+                float free = crust.gameObject.activeSelf ? Mathf.SmoothStep(0f, 1f, (1f - 0.75f * crust.localScale.x / radius) / 0.45f) : 1f;
+                dropLight.SetColor("_BaseColor", new Color(1f, 1f, 1f, free));
+                liquidMat.SetColor("_BaseColor", Color.Lerp(LiquidOnCrust, LiquidOnGlass, free));
                 foreach (var part in puddle.GetComponentsInChildren<MeshFilter>()) part.sharedMesh = shape;
             }
 
