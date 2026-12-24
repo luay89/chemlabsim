@@ -10,9 +10,11 @@
 //   • acetic acid: Ka = 1.75 × 10⁻⁵ (pKa 4.756), solved exactly (quadratic)
 //   • after a strong acid + strong base neutralisation with known amounts: the excess
 //     H+ or OH− in the total volume (volumes taken as additive; solids add no volume)
+//   • after acetic acid + a strong base with known amounts: the same charge balance as the
+//     titration (buffer, acetate hydrolysis at equivalence, or excess base)
 // Sources: Kw = 1.0 × 10⁻¹⁴ at 25 °C; Ka values from CRC Handbook of Chemistry and Physics,
 // 97th ed., "Dissociation Constants of Inorganic Acids and Bases" / "… of Organic Acids".
-// Anything else (salt hydrolysis, buffers, weak acid + base, redox, non-aqueous mixtures)
+// Anything else (other salt hydrolysis, buffers and weak acids, weak bases, redox, non-aqueous mixtures)
 // returns Unsupported with the reason — never a guessed number.
 
 using System;
@@ -81,7 +83,7 @@ namespace ChemLabSimV3.Engine.Chemistry
         }
 
         /// <summary>
-        /// pH after a strong acid + strong base reaction, from the student's amounts.
+        /// pH after a strong acid, or acetic acid, reacted with a strong base, from the student's amounts.
         /// Needs the volume of every solution (mL), so the total volume is known.
         /// </summary>
         public static PhResult AfterReaction(ReactionEntry reaction, AmountEvaluation amounts)
@@ -89,7 +91,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             if (reaction == null || amounts == null || !amounts.Success)
                 return PhResult.Unsupported("the amounts of the reagents are not complete");
 
-            double totalMl = 0, h = 0, oh = 0;
+            double totalMl = 0, h = 0, oh = 0, weak = 0, ka = double.NaN;
             foreach (var line in amounts.Lines)
             {
                 string f = line.Input.Formula;
@@ -104,10 +106,12 @@ namespace ChemLabSimV3.Engine.Chemistry
                 if (StrongAcids.TryGetValue(f, out int nh)) h += nh * line.Moles.Moles;
                 else if (StrongBases.TryGetValue(f, out int noh)) oh += noh * line.Moles.Moles;
                 else if (f == "H2SO4") h += 2 * line.Moles.Moles;
+                else if (!double.IsNaN(WeakAcidKa(f))) { weak += line.Moles.Moles; ka = WeakAcidKa(f); }
                 else if (f != "H2O")
                     return PhResult.Unsupported($"{f} is not a strong acid or base, so the pH after the reaction is not modelled");
             }
 
+            if (weak > 0) return AfterWeakAcid(weak, ka, h, oh, totalMl);
             if (h <= 0 || oh <= 0)
                 return PhResult.Unsupported("this is not an acid + base neutralisation");
             if (totalMl <= 0)
@@ -130,6 +134,20 @@ namespace ChemLabSimV3.Engine.Chemistry
             }
             double cOH = (oh - h) / litres;
             return FromOH(cOH, Basis, cOH > DiluteLimitM);
+        }
+
+        /// <summary>Acetic acid (mol) and a strong base (mol OH−) in the combined volume.</summary>
+        private static PhResult AfterWeakAcid(double acid, double ka, double strongH, double oh, double totalMl)
+        {
+            if (strongH > 0) return PhResult.Unsupported("a mixture of a weak and a strong acid is not modelled");
+            if (oh <= 0) return PhResult.Unsupported("this is not an acid + base neutralisation");
+            if (totalMl <= 0) return PhResult.Unsupported("the final volume is unknown");
+            double litres = totalMl / 1000.0, cA = acid / litres, cB = oh / litres;
+            string basis = Math.Abs(acid - oh) <= 1e-9 * Math.Max(acid, oh)
+                    ? "exact neutralisation of a weak acid: its anion makes the solution basic"
+                : acid > oh ? "buffer: the weak acid left over and its salt, Ka = 1.75 × 10⁻⁵"
+                : "excess strong base in the combined volume (volumes taken as additive)";
+            return PhResult.Calculated(PhWeakAcidWithStrongBase(cA, ka, cB), basis, Math.Max(cA, cB) > DiluteLimitM);
         }
 
         /// <summary>H+ per formula unit of a strong acid (0 when it is not one of the modelled strong acids).</summary>

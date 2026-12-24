@@ -652,6 +652,10 @@ switch the electric current off	أوقف التيار الكهربائي
 TITRATION  ·  ACID / BASE	المعايرة  ·  حمض / قاعدة
 Set up	تجهيز
 Indicator: none	الكاشف: بدون
+before mixing: {0}	قبل المزج: {0}
+The indicator's colour is not shown: the pH of this mixture is not modelled.	لا يظهر لون الكاشف لأن قيمة pH لهذا المزيج غير محسوبة.
+No visible change in reality: follow the thermometer and the pH meter, or add an indicator.	لا تغير مرئي في الواقع: راقب مقياسي الحرارة وpH، أو أضف كاشفاً.
+No visible change in reality: follow the thermometer.	لا تغير مرئي في الواقع: راقب مقياس الحرارة.
 Indicator: {0}	الكاشف: {0}
 none	بدون
 phenolphthalein	فينولفثالين

@@ -70,6 +70,9 @@ namespace ChemLabSimV3.DebugTools
             "water_70C|H2O|NaCl|Neutral|70|0.2|0|0|0|40|||boil=H2O not boiling",
             "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling;tv=100.0 °C",
             "zinc_acid|Zn|HCl|Acidic|25|0.6|0.6|0",
+            // Weak acid + strong base: nothing to see, so the readings carry it. 50 mmol in 100 mL → 56.07·0.05/(0.4184) = 6.7 K; 0.5 M acetate → pH 9.23.
+            "vinegar_base|CH3COOH|NaOH|Neutral|25|0.6|0|0|0|50|50|" +
+                "tv=31.7 °C;tc~before mixing: 25.0 °C;phv=9.23;phc~before mixing: 2.38;note~No visible change in reality",
             "vinegar_soda|CH3COOH|NaHCO3|Acidic|25|0.6|0.5|0",
             "iron_copper|Fe|CuSO4|Neutral|25|0.6|0.6|0",
             "iron_copper_acidic_hot|Fe|CuSO4|Acidic|52|0.6|0|0|0",
@@ -121,6 +124,13 @@ namespace ChemLabSimV3.DebugTools
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-substances") >= 0)
             {
                 yield return SubstancesTour();
+                Finish();
+                yield break;
+            }
+
+            yield return IndicatorTour();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-indicator") >= 0)
+            {
                 Finish();
                 yield break;
             }
@@ -195,6 +205,49 @@ namespace ChemLabSimV3.DebugTools
             yield return ArabicTour();
 
             Finish();
+        }
+
+        // Vinegar + sodium hydroxide with each indicator, and a mixture whose pH is not modelled.
+        private IEnumerator IndicatorTour()
+        {
+            var indicator = FindObjectOfType<MixIndicatorView>(true);
+            foreach (string mix in new[] { "CH3COOH|NaOH|50|50", "CH3COOH|NaOH|100|25", "NaHCO3|NaOH|20|20" })
+            {
+                var p = mix.Split('|');
+                do
+                {
+                    string name = indicator.Value < 0 ? "none" : ChemLabSimV3.Engine.Chemistry.Indicators.All[indicator.Value].Name.Replace(' ', '_');
+                    Select("ReagentA", "H2O");   // the same reagent again would keep the last mix in the beaker
+                    yield return null;
+                    SetUp(p[0], p[1], 25f, p[2], p[3]);
+                    yield return new WaitForSeconds(2.5f);
+                    yield return Capture($"indicator_{p[0]}_{p[2]}_{name}_a_before");
+                    string before = ShownText("liq")?.Split(' ')[0];
+                    Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                    yield return new WaitForSeconds(7f);
+                    yield return Capture($"indicator_{p[0]}_{p[2]}_{name}_b_after");
+                    string after = ShownText("liq")?.Split(' ')[0];
+                    bool changes = p[0] == "CH3COOH" && (p[3] == "50" ? indicator.Value >= 0 : name == "methyl_orange");
+                    Expect($"{mix} with {name}: colour {(changes ? "changes" : "stays")}", before != after == changes, before + " → " + after);
+                    Verify($"{mix} with {name}", p[0] == "NaHCO3"
+                        ? indicator.Value < 0 ? "note~follow the thermometer." : "note~not modelled"
+                        : p[3] == "50" ? "phv=9.23;phc~before mixing: 2.38" : "phv=4.28");
+                    indicator.Next();
+                } while (indicator.Value >= 0);
+            }
+            SetArabic(true);
+            indicator.Next();
+            SetUp("CH3COOH", "NaOH", 25f, "50", "50");
+            yield return new WaitForSeconds(2f);
+            yield return Capture("indicator_arabic_a_before");
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(7f);
+            yield return Capture("indicator_arabic_b_after");
+            while (indicator.Value >= 0) indicator.Next();
+            yield return new WaitForSeconds(1.5f);
+            yield return Capture("indicator_arabic_c_none");
+            SetArabic(false);
+            yield return new WaitForSeconds(0.5f);
         }
 
         private void Finish()
@@ -913,6 +966,7 @@ namespace ChemLabSimV3.DebugTools
                 case "tv":     return CardLine("TemperatureCard", 1);
                 case "labelA": return CardLine("ReagentALabel", 2);
                 case "labelB": return CardLine("ReagentBLabel", 2);
+                case "note":   return Texts("ReactionHeadline", "Status");
                 case "titr":   return FindObjectOfType<LabTestsView>(true)?.TitrationText;
                 case "tsetup": return Texts("TitrationPanel", "Setup");
                 case "burn":   return FindObjectOfType<BurnLabView>(true)?.ShownText;

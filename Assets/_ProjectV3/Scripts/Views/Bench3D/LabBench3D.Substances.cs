@@ -12,6 +12,7 @@ using System.Linq;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine.Chemistry;
+using ChemLabSimV3.Events;
 using UnityEngine;
 
 namespace ChemLabSimV3.Views.Bench3D
@@ -96,6 +97,36 @@ namespace ChemLabSimV3.Views.Bench3D
             if (contents == null || Mathf.Abs(temperatureC - colourAtC) < 1f) return;
             colourAtC = temperatureC;
             liquidTargetColor = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm, out targetLayers);
+        }
+
+        // ── Indicator in an ordinary mix ───────────────────────────────
+
+        private int mixIndicator = -1;                // index in Indicators.All, −1 = none
+        private bool indicatorTinted;
+
+        private void OnMixIndicator(MixIndicatorChangedEvent e) => mixIndicator = e.Indicator;
+
+        /// <summary>
+        /// A few drops of indicator take the colour of the pH the meter shows. Without a calculated pH,
+        /// or in a liquid whose own colour is not modelled, the indicator is left out rather than guessed.
+        /// </summary>
+        private void TintWithIndicator(float temperatureC)
+        {
+            var ph = instruments != null ? instruments.ShownPh : default;
+            bool on = mixIndicator >= 0 && mixIndicator < Indicators.All.Length && contents != null
+                      && instruments != null && ph.IsCalculated && !titrationShown && !heatingShown;
+            if (!on && !indicatorTinted) return;
+            indicatorTinted = on;
+            if (contents == null) return;             // its authored colour was set again
+            var own = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm);
+            if (!on) { liquidTargetColor = own; return; }
+            var indicator = Indicators.All[mixIndicator];
+            var c = Indicators.ColourAt(indicator, ph.Ph);
+            var tint = new Color(c[0], c[1], c[2], c[3]);
+            // The colourless form leaves the liquid as it is.
+            liquidTargetColor = indicator.AcidColourName != "colourless" ? tint
+                : Color.Lerp(own, new Color(indicator.BaseRgba[0], indicator.BaseRgba[1], indicator.BaseRgba[2], indicator.BaseRgba[3]),
+                             (float)Indicators.BaseFraction(indicator, ph.Ph));
         }
 
         private void ConcentrateContents(double leftMl)
