@@ -176,6 +176,24 @@ namespace ChemLabSimV3.Editor
         }
     }
 
+    /// <summary>Adds Google's Play In-App Updates library, which Assets/Plugins/Android/AppUpdate.java uses.</summary>
+    internal sealed class AddPlayUpdateLibrary : UnityEditor.Android.IPostGenerateGradleAndroidProject
+    {
+        private const string Library = "com.google.android.play:app-update:2.1.0";
+
+        public int callbackOrder => 1;
+
+        public void OnPostGenerateGradleAndroidProject(string unityLibraryPath)
+        {
+            string gradle = Path.Combine(unityLibraryPath, "build.gradle");
+            if (!File.ReadAllText(gradle).Contains(Library))
+                File.AppendAllText(gradle, $"\ndependencies {{\n    implementation '{Library}'\n}}\n");
+            string properties = Path.Combine(unityLibraryPath, "..", "gradle.properties");
+            if (!File.ReadAllText(properties).Contains("android.useAndroidX"))
+                File.AppendAllText(properties, "\nandroid.useAndroidX=true\n");
+        }
+    }
+
     /// <summary>
     /// Apps that target Android 16 lose their orientation lock on tablets and foldables.
     /// The lab is laid out for landscape only, so ask Android to keep the lock.

@@ -402,6 +402,17 @@ namespace ChemLabSimV3.DebugTools
             Expect("text smallest", !TextSize.CanShrink, TextSize.Scale.ToString());
             SetArabic(false);
             TextSize.Change(TextSize.DefaultStep - TextSize.Step);
+            var update = FindObjectOfType<UpdateNotice>();
+            update.OnUpdateAvailable("99");
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("update_notice");
+            SetArabic(true);
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("update_notice_arabic");
+            SetArabic(false);
+            Click(GameObject.Find("UpdateLater")?.GetComponent<Button>());
+            yield return null;
+            Expect("update notice closes", !update.Visible, "still there");
             screen.SetOpen(false, true);
             yield return new WaitForSeconds(0.8f);
             yield return Capture("screen_results");

@@ -184,6 +184,7 @@ namespace ChemLabSimV3.Views.Layout
             fullHandle = CreateHandle("FullViewHandle", "Full view", ToggleFullView, out fullHandleGroup);
             overlayHost.SetAsLastSibling();
             LabTheme.Apply(transform);
+            UpdateNotice.Create(safeArea);
 
             // Start with the controls in view; a wide screen has room for the results as well.
             leftOpen = true;
