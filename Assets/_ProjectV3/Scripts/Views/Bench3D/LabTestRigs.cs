@@ -189,7 +189,7 @@ namespace ChemLabSimV3.Views.Bench3D
             emission.rateOverTime = flameColour == BurnerBlue ? 60f : 160f;
             if (flameTimer > 0f)
             {
-                flameTimer -= Time.unscaledDeltaTime;
+                flameTimer = Layout.HomeView.Shown ? 0f : flameTimer - Time.unscaledDeltaTime;   // left the test
                 if (flameTimer <= 0f)
                 {
                     SetFlameColour(BurnerBlue);

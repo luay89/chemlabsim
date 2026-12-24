@@ -24,8 +24,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
         public static Color Wall => Bright ? new Color(0.82f, 0.84f, 0.84f) : new Color(0.58f, 0.62f, 0.65f);
         public static Color Bench => Bright ? new Color(0.70f, 0.65f, 0.58f) : new Color(0.52f, 0.47f, 0.42f);
-        public static float Sun => Bright ? 1.15f : 0.95f;
-        public static float Sky => Bright ? 1.15f : 1f;
+        public static float Sun => Bright ? 1.35f : 0.95f;
+        public static float Sky => Bright ? 1.4f : 1f;
 
         public static void SetBright(bool bright)
         {
@@ -137,6 +137,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private void Update()
         {
+            if (Layout.HomeView.Shown) flameUntil = 0f;
             float target = burning ? BurnBenchLevel : Time.unscaledTime < flameUntil ? FlameTestLevel : BeakerFlame ? BeakerFlameLevel : 1f;
             float next = Mathf.MoveTowards(level, target, Time.unscaledDeltaTime * 1.6f);
             if (!dirty && Mathf.Approximately(next, level)) return;
