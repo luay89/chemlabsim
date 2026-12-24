@@ -10,8 +10,8 @@ namespace ChemLabSimV3.Views.Layout
 {
     public static class LabTheme
     {
-        public static readonly Color PanelColor  = new Color(0.055f, 0.08f, 0.125f, 0.90f);
-        public static readonly Color ControlColor = new Color(0.11f, 0.15f, 0.22f, 1f);
+        public static readonly Color PanelColor  = new Color(0.085f, 0.15f, 0.215f, 0.94f);
+        public static readonly Color ControlColor = new Color(0.16f, 0.24f, 0.33f, 1f);
         public static readonly Color Accent      = new Color(0.25f, 0.58f, 1f, 1f);
         public static readonly Color TitleColor  = new Color(0.50f, 0.74f, 1f, 1f);
         public static readonly Color TextColor   = new Color(0.88f, 0.92f, 0.97f, 1f);

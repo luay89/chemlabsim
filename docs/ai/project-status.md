@@ -437,6 +437,24 @@ Every effect reads one engine model; the bench only draws it.
 - The tour writes to the player's normal save (`~/.config/unity3d/ChemLabSim`). Run it with a temporary `HOME`/`XDG_CONFIG_HOME`.
 - Known limits: the Result tab shows the theoretical yield, the precipitate card what is really solid; pour rate is not adjustable; no burner flame.
 
+## Home screen, first-run guide and room light (2026-12-24, branch `claude/project-thread-uiilj1`)
+
+- `Views/Layout/HomeView` + `HomeModes`: one card per mode, opened at start, by the house button (`HomeButton`) and by the back key. A new mode needs one entry in `HomeModes.All`, a picture `Resources/Modes/<id>.png` (drawn by `tools/branding/modes`) and its Arabic text. The modes use `LabScreenLayout.OpenBench/OpenTest/OpenLearn/OpenPeriodicTable`.
+- `Views/Layout/FirstRunGuide` + `Data/GuideScript`: lights up the real buttons one by one (KI + Pb(NO3)2, then methanol with boric acid). Shown once per device (`PlayerPrefs` `chemlab.guide.done`), again with "Show me how". Neither the guide nor the home screen opens by itself during a tour.
+- `Views/Bench3D/LabLook`: two looks, lab and classroom (`chemlab.look.bright`). `RoomLights` sets sun, ambient light and reflections, and dims them on the burn bench, for a flame test and for a fire in the beaker. Calculated liquid colours are not touched.
+- `PinnedCards`: a card shows its number; a tap unfolds title and explanation, one at a time. `AlwaysOpen` for electrolysis and flame height. The pH card is hidden when no pH is calculated.
+- `UiKit.Note`: long notes behind a button. Never use it for safety texts.
+- Tests: `GuideScriptTests`. Tour: `HomeTour`, alone with `-chemlab-tour-home`.
+
+## Air bench (2026-12-24, branch `claude/project-thread-5re0t0`)
+
+- Home card "Leave in air" and the Tests tab: a sample stands in air without being lit, with sped-up time (real time to 1 year per second). `AirExposureModel` -> `ExposureController` -> `ExposureUpdatedEvent` -> `ExposureLabView` + `ExposureBench3D`.
+- Samples: Fe, Cu, Zn, Al, Na, K, Li, NaOH, CuSO4 hydrate. Air: dry 5 %, room 50 %, humid 90 %, sea 85 % with salt. Magnesium and calcium are left out.
+- Only one bench is open at a time (`StationOpeningEvent`). Camera and part helpers shared with the burn bench are in `StationKit`.
+- Rates are estimates; colours are chosen by eye.
+- Tests: `AirExposureModelTests`. Tour: `ExposureTour`, alone with `-chemlab-tour-air`.
+- Verified in Unity 2022.3.62f3 at 7c92dd63: EditMode 717/717, Linux build OK, air tour 23/23 at 1920x1080 and at 2400x1080, home tour 44/44. Android device: not tested.
+
 ## Factual Constraints For Future Tasks
 
 - the worktree may be dirty; unrelated edits already exist

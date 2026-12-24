@@ -17,7 +17,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float NeededAspect = 0.93f;   // width : height that shows the beaker, the cylinder and the cards
         private const float SmallestZoom = 0.6f;
 
-        /// <summary>The burn bench chooses its own distance; only the sideways shift applies then.</summary>
+        /// <summary>The burn bench and the air bench choose their own distance; only the sideways shift applies then.</summary>
         public bool FixedZoom { get; set; }
 
         /// <summary>A point under the beaker and the height (0…1 of the screen) needed below it for its tag.</summary>

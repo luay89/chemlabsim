@@ -69,6 +69,7 @@ Shader "ChemLabSim/Liquid"
         _Roil ("Boiling Surface Height (WS)", Float) = 0
         _Layers ("Liquid: Depth / Depth of Its Colour", Float) = 1
         _MixLayers ("Mixing Cloud: Depth / Depth of Its Colour", Float) = 1
+        _RoomLight ("Room Light (1 = on)", Range(0, 1)) = 1
         _HotColor ("Red Heat of the Solid (a = strength)", Color) = (0, 0, 0, 0)
         _SolidMelt ("Solid Is Molten", Range(0, 1)) = 0
     }
@@ -158,6 +159,7 @@ Shader "ChemLabSim/Liquid"
                 float  _Roil;
                 half4  _HotColor;
                 half   _SolidMelt;
+                half   _RoomLight;
                 float  _Layers;
                 float  _MixLayers;
             CBUFFER_END
@@ -433,6 +435,8 @@ Shader "ChemLabSim/Liquid"
                     col.rgb += (spec * 0.7 + (n.x + n.z) * 0.10) * coverage;
                     col.a = saturate(col.a + spec * 0.5h * coverage);
                 }
+
+                col.rgb *= _RoomLight;   // the liquid gives no light of its own when the lights go down
 
                 // Glow (energy mapping)
                 if (_GlowIntensity > 0.01)

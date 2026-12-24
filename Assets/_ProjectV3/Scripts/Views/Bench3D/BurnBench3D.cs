@@ -7,8 +7,7 @@
 //   ruler    centimetre marks behind the flame, to read its height
 //   element  a small heap on a ceramic tile instead of the watch glass, with sparks and white smoke
 //   glass    a cobalt-blue pane in front of the flame (the colour change comes from FlameLook)
-// While the bench is open it owns the camera. LabBench3D may still move the camera meanwhile, so
-// its last pose is remembered and given back on closing.
+// While the bench is open it owns the camera (StationCamera).
 
 using System.Collections.Generic;
 using ChemLabSimV3.Engine.Chemistry;
@@ -17,6 +16,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using static ChemLabSimV3.Views.Bench3D.StationKit;
 
 namespace ChemLabSimV3.Views.Bench3D
 {
@@ -44,8 +44,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private float flameHeight, flameWidth, strength;   // eased towards the state, scene units
         private float clock, viewHeight = MinViewHeight;
         private bool open;
-        private Vector3 returnPosition, lastSetPosition;
-        private Quaternion returnRotation, lastSetRotation;
+        private readonly StationCamera view = new StationCamera();
 
         // ── Bootstrap (same pattern as LabBench3D) ─────────────────────
 
@@ -89,10 +88,10 @@ namespace ChemLabSimV3.Views.Bench3D
             station.transform.localPosition = StationPosition;
             var root = station.transform;
 
-            Box(root, "BurnTop", new Vector3(0f, -0.05f, 1f), new Vector3(12f, 0.1f, 6f), Bench3DMeshes.Lit(new Color(0.045f, 0.047f, 0.052f), 0.72f));
-            Box(root, "BackWall", new Vector3(0f, 3f, 3.5f), new Vector3(16f, 8f, 0.1f), Bench3DMeshes.Lit(new Color(0.022f, 0.024f, 0.030f), 0.15f));
+            Box(root, "BurnTop", new Vector3(0f, -0.05f, 1f), new Vector3(12f, 0.1f, 6f), Bench3DMeshes.Lit(new Color(0.24f, 0.24f, 0.25f), 0.55f));
+            Box(root, "BackWall", new Vector3(0f, 3f, 3.5f), new Vector3(16f, 8f, 0.1f), Bench3DMeshes.Lit(new Color(0.13f, 0.15f, 0.17f), 0.15f));
 
-            var fill = PointLight(root, "DimFill", new Vector3(-1.4f, 2.6f, -2.2f), new Color(0.75f, 0.85f, 1f), 1.6f, 7f);
+            var fill = PointLight(root, "DimFill", new Vector3(-1.4f, 2.6f, -2.2f), new Color(0.75f, 0.85f, 1f), 0.8f, 7f);
             fill.shadows = LightShadows.None;
             fireLight = PointLight(root, "FireLight", new Vector3(0f, 0.8f, 0f), Color.white, 0f, 7f);
 
@@ -108,6 +107,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var cards = PinnedCards.Create(root);
             heightCard = cards.Add("FlameHeightCard", "FLAME HEIGHT (ESTIMATE)", new Color(0.03f, 0.07f, 0.12f, 0.88f), root,
                                    Vector3.zero, new Vector2(1f, 0.5f), new Vector2(-14f, 0f), 210f, 20f);
+            heightCard.AlwaysOpen = true;
             heightCard.Hidden = true;
             station.SetActive(false);
         }
@@ -129,7 +129,7 @@ namespace ChemLabSimV3.Views.Bench3D
             Renderer(watchGlass.transform, "GlassInside", Cap(true), Bench3DMeshes.Glass(tint, 2990, CullMode.Back));
             Renderer(watchGlass.transform, "GlassOutside", Cap(false), Bench3DMeshes.Glass(tint, 3010, CullMode.Back));
 
-            poolMat = Bench3DMeshes.Glass(new Color(0.20f, 0.26f, 0.32f, 0.30f), 3000, CullMode.Back);
+            poolMat = Bench3DMeshes.Glass(new Color(0.42f, 0.56f, 0.66f, 0.45f), 3000, CullMode.Back);
             pool = Renderer(watchGlass.transform, "Pool", Bench3DMeshes.LiquidColumn(1f, 64), poolMat).transform;
         }
 
@@ -233,24 +233,18 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             open = value;
             Layout.LabScreenLayout.HintOff = open;
-            var cam = Camera.main;
-            if (cam != null) BenchFraming.Of(cam).FixedZoom = open;   // this bench sets its own distance
             if (open)
             {
                 flameHeight = flameWidth = strength = 0f;
                 viewHeight = MinViewHeight;
                 station.SetActive(true);
                 foreach (var ps in new[] { sparks, whiteSmoke, soot }) ps.Play();   // stopped while inactive
-                if (cam == null) return;
-                returnPosition = cam.transform.position;
-                returnRotation = cam.transform.rotation;
-                lastSetPosition = returnPosition;
-                lastSetRotation = returnRotation;
+                view.Take();
             }
             else
             {
                 station.SetActive(false);
-                if (cam != null) cam.transform.SetPositionAndRotation(returnPosition, returnRotation);
+                view.GiveBack();
             }
         }
 
@@ -374,21 +368,12 @@ namespace ChemLabSimV3.Views.Bench3D
             var cam = Camera.main;
             if (!open || cam == null) return;
             var ct = cam.transform;
-            if (ct.position != lastSetPosition || ct.rotation != lastSetRotation)
-            {
-                returnPosition = ct.position;   // LabBench3D moved it: that is the pose to go back to
-                returnRotation = ct.rotation;
-            }
-
             // Keep the whole flame in the picture; move slowly so that growing and shrinking still show.
             float wanted = Mathf.Max(MinHeightInView(cam), flameHeight + 0.9f);
             viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 1.5f));
             float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var target = station.transform.position + Vector3.up * (viewHeight * 0.5f - 0.25f);
-            ct.position = target + new Vector3(0f, distance * 0.16f, -distance);
-            ct.LookAt(target);
-            lastSetPosition = ct.position;
-            lastSetRotation = ct.rotation;
+            view.Place(target + new Vector3(0f, distance * 0.16f, -distance), target);
 
             // The flame faces the camera around the vertical axis only.
             var facing = ct.position - flameQuad.position;
@@ -444,58 +429,6 @@ namespace ChemLabSimV3.Views.Bench3D
                 else        t.AddRange(new[] { a, c, b, b, c, d });
             }
             return Bench3DMeshes.Build(inside ? "WatchGlassInside" : "WatchGlassOutside", v, n, uv, t);
-        }
-
-        private static Light PointLight(Transform parent, string name, Vector3 position, Color colour, float intensity, float range)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            var light = go.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = colour;
-            light.intensity = intensity;
-            light.range = range;
-            return light;
-        }
-
-        private static GameObject Renderer(Transform parent, string name, Mesh mesh, Material mat)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            return go;
-        }
-
-        private static GameObject Quad(Transform parent, string name, Material mat)
-            => Strip(GameObject.CreatePrimitive(PrimitiveType.Quad), name, parent, mat);
-
-        private static void Box(Transform parent, string name, Vector3 position, Vector3 size, Material mat)
-        {
-            var go = Strip(GameObject.CreatePrimitive(PrimitiveType.Cube), name, parent, mat);
-            go.transform.localPosition = position;
-            go.transform.localScale = size;
-        }
-
-        private static void Cylinder(Transform parent, string name, Vector3 position, float radius, float length, Material mat)
-        {
-            var go = Strip(GameObject.CreatePrimitive(PrimitiveType.Cylinder), name, parent, mat);
-            go.transform.localPosition = position;
-            go.transform.localScale = new Vector3(radius * 2f, length * 0.5f, radius * 2f);
-        }
-
-        private static GameObject Strip(GameObject go, string name, Transform parent, Material mat)
-        {
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            Destroy(go.GetComponent<Collider>());
-            return go;
         }
     }
 }
