@@ -935,27 +935,29 @@ real time	الزمن الحقيقي
 1 s = 1 day	الثانية = يوم
 1 s = 1 month	الثانية = شهر
 1 s = 1 year	الثانية = سنة
-2 s	ثانيتان
-3 s	3 ثوان
-4 s	4 ثوان
-5 s	5 ثوان
-6 s	6 ثوان
-7 s	7 ثوان
-8 s	8 ثوان
-9 s	9 ثوان
-10 s	10 ثوان
-{0} s	{0} ثانية
-2 min	دقيقتان
-3 min	3 دقائق
-4 min	4 دقائق
-5 min	5 دقائق
-6 min	6 دقائق
-7 min	7 دقائق
-8 min	8 دقائق
-9 min	9 دقائق
-10 min	10 دقائق
-{0} min	{0} دقيقة
-{0} h	{0} ساعة
+2 seconds	ثانيتان
+3 seconds	3 ثوان
+4 seconds	4 ثوان
+5 seconds	5 ثوان
+6 seconds	6 ثوان
+7 seconds	7 ثوان
+8 seconds	8 ثوان
+9 seconds	9 ثوان
+10 seconds	10 ثوان
+1 second	ثانية واحدة
+{0} seconds	{0} ثانية
+2 minutes	دقيقتان
+3 minutes	3 دقائق
+4 minutes	4 دقائق
+5 minutes	5 دقائق
+6 minutes	6 دقائق
+7 minutes	7 دقائق
+8 minutes	8 دقائق
+9 minutes	9 دقائق
+10 minutes	10 دقائق
+1 minute	دقيقة واحدة
+{0} minutes	{0} دقيقة
+{0} hours	{0} ساعة
 2 days	يومان
 3 days	3 أيام
 4 days	4 أيام

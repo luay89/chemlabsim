@@ -727,7 +727,7 @@ namespace ChemLabSimV3.DebugTools
                 "Fe|Room|1|4|air~No rust",
                 "Cu||0|2,14|air~green patina",
                 "Zn||0|6|air~dull grey layer",
-                "Al|Humid|0|6|air~Still bright",
+                "Al|Room|0|1|air~Still bright",
                 "Al||0|8|air~the metal below is sound",
                 "Li||1|2,8|air~hydroxide",
                 "Na||0|1,8|air~Hydrogen given off",

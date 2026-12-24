@@ -36,7 +36,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
         private Texture2D texture;
         private Color32[] pixels;
-        private float[] rank, grain;             // patch order 0…1 (evenly spread), fine noise 0…1
+        private float[] rank, grain, brushed;    // patch order 0…1 (evenly spread), fine noise, fine lines along the metal
         private ExposureLook painted;
         private string paintedSample;
         private readonly Dictionary<Transform, Vector3[]> smooth = new Dictionary<Transform, Vector3[]>();
@@ -122,9 +122,12 @@ namespace ChemLabSimV3.Views.Bench3D
             stand.transform.SetParent(root, false);
             Shadow(stand.transform, 1.7f, 0.003f);
             Box(stand.transform, "Block", new Vector3(0f, 0.42f, 0.72f), new Vector3(1.1f, 0.84f, 0.42f), Bench3DMeshes.Lit(new Color(0.45f, 0.31f, 0.20f), 0.25f));
+            var wood = Bench3DMeshes.Lit(new Color(0.55f, 0.38f, 0.24f), 0.3f);
+            Box(stand.transform, "Foot", new Vector3(0f, 0.05f, 0.20f), new Vector3(3.0f, 0.10f, 1.5f), wood);
+            Box(stand.transform, "Lip", new Vector3(0f, 0.16f, -0.38f), new Vector3(3.0f, 0.14f, 0.12f), wood);   // the sheet stands behind it
             sheet = Shape(stand.transform, "Sheet", BlockMesh("Sheet", new Vector3(2.5f, 2.5f, 0.05f)), surface);
             sheet.localRotation = Quaternion.Euler(16f, 0f, 0f);
-            sheet.localPosition = new Vector3(0f, 1.25f * Mathf.Cos(16f * Mathf.Deg2Rad) + 0.02f, 0.10f);
+            sheet.localPosition = new Vector3(0f, 1.25f * Mathf.Cos(16f * Mathf.Deg2Rad) + 0.12f, 0.10f);
 
             BuildDish(root);
             BuildJar(root);
@@ -166,9 +169,9 @@ namespace ChemLabSimV3.Views.Bench3D
                 var p = Strip(GameObject.CreatePrimitive(PrimitiveType.Sphere), "Pellet", pellets, pelletMat).transform;
                 p.localPosition = new Vector3(Mathf.Cos(a) * r, 0.07f, Mathf.Sin(a) * r);
             }
-            // One film of liquid under everything: a disc as wide as the volume makes it.
-            puddle = Renderer(dish.transform, "Puddle", Bench3DMeshes.LiquidColumn(1f, 64),
-                              Bench3DMeshes.Glass(new Color(0.62f, 0.72f, 0.78f, 0.55f), 3000, CullMode.Back)).transform;
+            // One flat drop under everything, as wide as the volume makes it.
+            puddle = Renderer(dish.transform, "Puddle", DropMesh(),
+                              Bench3DMeshes.Glass(new Color(0.50f, 0.66f, 0.76f, 0.42f), 3000, CullMode.Back)).transform;
         }
 
         private void BuildJar(Transform root)
@@ -224,6 +227,31 @@ namespace ChemLabSimV3.Views.Bench3D
             return Bench3DMeshes.Build(name, v, n, uv, t);
         }
 
+        /// <summary>A drop lying on glass, radius and height 1: flat in the middle, round at the edge, so that the light plays on its rim.</summary>
+        private static Mesh DropMesh()
+        {
+            const int rings = 24, segments = 72;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int r = 0; r <= rings; r++)
+            for (int i = 0; i <= segments; i++)
+            {
+                float a = i % segments / (float)segments * Mathf.PI * 2f, k = Mathf.Sin(r / (float)rings * Mathf.PI * 0.5f);   // more rings at the edge
+                float k4 = k * k * k * k;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                v.Add(dir * k + Vector3.up * Mathf.Sqrt(Mathf.Max(0f, 1f - k4)));
+                // Normal of the drop at its usual shape (about ten times as wide as high), softened for a wide highlight.
+                n.Add((Vector3.up + dir * (1.6f * k4)).normalized);
+                uv.Add(new Vector2(0.5f + dir.x * k * 0.5f, 0.5f + dir.z * k * 0.5f));
+            }
+            for (int r = 0; r < rings; r++)
+            for (int i = 0; i < segments; i++)
+            {
+                int a = r * (segments + 1) + i, b = a + segments + 1;
+                t.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
+            }
+            return Bench3DMeshes.Build("Drop", v, n, uv, t);
+        }
+
         /// <summary>A low heap of grains standing on y = 0.</summary>
         private static Mesh HeapMesh(string name, float radius, float height)
         {
@@ -275,7 +303,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             heap.gameObject.SetActive(isPowder);
             // Water makes the crystals larger: 3.60 → 2.29 g/cm³ for the whole salt.
-            if (isPowder) heap.localScale = Vector3.one * Mathf.Pow(1f + 1.45f * (float)s.WaterPerFormula / 5f, 1f / 3f) * 0.8f;
+            if (isPowder) heap.localScale = Vector3.one * Mathf.Pow(1f + 1.45f * (float)s.WaterPerFormula / 5f, 1f / 3f) * 0.68f;
 
             bool isPellets = kind == ExposureKind.Hydroxide;
             float solid = isPellets ? Mathf.Pow(Mathf.Clamp01((float)(s.SolidHydroxideG / (s.Sample.StartMoles * s.Sample.MolarMass))), 1f / 3f) : 0f;
@@ -300,7 +328,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 puddle.localPosition = Vector3.up * (DishFloor + 0.002f);
             }
 
-            timeCard.LocalPoint = isSheet ? new Vector3(0f, 2.45f, 0.45f) : new Vector3(0f, 0.25f, 1.45f);
+            timeCard.LocalPoint = isSheet ? new Vector3(0f, 2.58f, 0.45f) : new Vector3(0f, 0.25f, 1.45f);
             timeCard.Value.text = ExposureLabView.Span(s.TimeS);
             timeCard.Caption.text = s.Exposed || s.TimeS > 0 ? s.Air.Name : "closed jar";
         }
@@ -317,10 +345,11 @@ namespace ChemLabSimV3.Views.Bench3D
             var metal = new Color(s.Sample.R, s.Sample.G, s.Sample.B);
             var film = new Color(l.FilmR, l.FilmG, l.FilmB);
             var spot = new Color(l.SpotR, l.SpotG, l.SpotB);
+            bool bare = s.Sample.Kind != ExposureKind.Hydrate;
             for (int i = 0; i < pixels.Length; i++)
             {
                 float g = grain[i];
-                var c = Color.LerpUnclamped(metal * (0.94f + 0.12f * g), film * (0.88f + 0.24f * g), Mathf.Clamp01(l.Film * (0.8f + 0.4f * rank[i])));
+                var c = Color.LerpUnclamped(metal * (bare ? 0.92f + 0.16f * brushed[i] : 0.94f + 0.12f * g), film * (0.88f + 0.24f * g), Mathf.Clamp01(l.Film * (0.8f + 0.4f * rank[i])));
                 float patch = l.Spots <= 0f ? 0f : Mathf.Clamp01((l.Spots * 1.06f - rank[i]) * 16f);
                 if (patch > 0f) c = Color.LerpUnclamped(c, spot * (0.72f + 0.56f * g), patch);
                 c.a = 1f;
@@ -328,8 +357,8 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             texture.SetPixels32(pixels);
             texture.Apply(true);
-            surface.SetFloat("_Metallic", 0.55f * l.Shine);
-            surface.SetFloat("_Smoothness", Mathf.Lerp(0.12f, 0.72f, l.Shine));
+            surface.SetFloat("_Metallic", 0.4f * l.Shine);
+            surface.SetFloat("_Smoothness", Mathf.Lerp(0.12f, 0.80f, l.Shine));
         }
 
         private static bool Near(float a, float b) => Mathf.Abs(a - b) < 0.006f && (a > 0f) == (b > 0f);
@@ -361,6 +390,7 @@ namespace ChemLabSimV3.Views.Bench3D
             int count = TextureSize * TextureSize;
             rank = new float[count];
             grain = new float[count];
+            brushed = new float[count];
             var height = new float[count];
             var order = new int[count];
             for (int y = 0; y < TextureSize; y++)
@@ -371,6 +401,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 height[i] = 0.45f * Mathf.PerlinNoise(u * 5f + 3f, w * 5f + 7f) + 0.33f * Mathf.PerlinNoise(u * 13f + 31f, w * 13f + 17f)
                           + 0.22f * Mathf.PerlinNoise(u * 34f + 71f, w * 34f + 53f);
                 grain[i] = 0.5f * Mathf.PerlinNoise(u * 60f + 11f, w * 60f + 13f) + 0.5f * Mathf.PerlinNoise(u * 22f + 41f, w * 22f + 43f);
+                brushed[i] = 0.6f * Mathf.PerlinNoise(u * 2.5f + 5f, w * 95f + 3f) + 0.4f * Mathf.PerlinNoise(u * 5f + 25f, w * 47f + 9f);
                 order[i] = i;
             }
             Array.Sort(height, order);
@@ -380,7 +411,8 @@ namespace ChemLabSimV3.Views.Bench3D
         // ── Camera and jar ─────────────────────────────────────────────
 
         private bool IsSheet => shown.State.Sample.Kind == ExposureKind.Sheet;
-        private float WantedHeight() => IsSheet ? 4.5f : 3.4f;
+        private float WantedHeight() => (IsSheet ? 3.7f : 2.9f) / FreeShare;   // the sample and the card above it
+        private static float FreeShare => Mathf.Clamp(LabScreenLayout.FreeTop - LabScreenLayout.FreeBottom, 0.5f, 1f);
 
         private void LateUpdate()
         {
@@ -393,12 +425,14 @@ namespace ChemLabSimV3.Views.Bench3D
             float wanted = Mathf.Max(WantedHeight(), (IsSheet ? 3.1f : 3.0f) / (cam.aspect * free));
             viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-dt * 4f));
             float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            var target = station.transform.position + Vector3.up * (IsSheet ? 1.55f : 0.45f);
+            var target = station.transform.position + Vector3.up * (IsSheet ? 1.62f : 0.45f);
+            // The middle of the free height is not the middle of the screen (headline above, buttons below).
+            target += Vector3.down * ((LabScreenLayout.FreeTop + LabScreenLayout.FreeBottom - 1f) * 0.5f * viewHeight);
             float rise = IsSheet ? 0.16f : 0.62f;   // the dish is seen from above
             view.Place(target + new Vector3(0f, rise, -1f).normalized * distance, target);
 
             // The jar is lifted off, and put back over the sample.
-            float radius = IsSheet ? 1.75f : 1.52f, height = IsSheet ? 2.9f : 1.0f;
+            float radius = IsSheet ? 1.72f : 1.52f, height = IsSheet ? 2.75f : 1.0f;
             jarLift = Mathf.MoveTowards(jarLift, shown.State.Exposed ? 1f : 0f, dt * 1.6f);
             if (jar.gameObject.activeSelf != jarLift < 1f) jar.gameObject.SetActive(jarLift < 1f);
             jar.localScale = new Vector3(radius, height, radius);

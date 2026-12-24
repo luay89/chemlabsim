@@ -125,6 +125,8 @@ namespace ChemLabSimV3.Tests.EditMode
         [TestCase("For your amounts (ξ = 2.5 mmol): 0.164 kJ given out")]
         [TestCase("▸ Hint: This selection may need an extra reactant in slot 3 or 4.")]
         [TestCase("<color=#FFBD47>The reaction did not proceed under these conditions. The numbers below are what it would give if it did.</color>")]
+        [TestCase("0 seconds")]
+        [TestCase("Time in air: <b>5.1 hours</b>")]
         [TestCase("3. Speed: 1 s = 1 day")]
         [TestCase("FeO(OH) formed: about <b>60 mg</b>")]
         [TestCase("Time in air: <b>12 days</b>\n90 % humidity, countryside with a trace of SO<sub>2</sub>.")]

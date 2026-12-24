@@ -100,8 +100,12 @@ namespace ChemLabSimV3.Views.Layout
         {
             var s = e.State;
             openLabel.text = e.Open ? "Back to the beaker" : "Open the air bench";
-            if (body.activeSelf != e.Open) body.SetActive(e.Open);
             intro.gameObject.SetActive(!e.Open);   // leaves its room to the buttons
+            if (body.activeSelf != e.Open)
+            {
+                body.SetActive(e.Open);
+                if (e.Open) ScrollHere();
+            }
             for (int i = 0; i < sampleImages.Length; i++)
                 sampleImages[i].color = AirExposureModel.Samples[i] == s.Sample ? LabTheme.Accent : LabTheme.ControlColor;
             for (int i = 0; i < airImages.Length; i++)
@@ -111,6 +115,18 @@ namespace ChemLabSimV3.Views.Layout
             stage.text = s.Stage;
             readout.text = Readout(s);
             why.text = ChemText.Formula(s.Sample.Why + (s.Sample.Safety.Length > 0 ? " " + s.Sample.Safety : string.Empty));
+        }
+
+        /// <summary>Brings the top of this panel to the top of the list it stands in.</summary>
+        private void ScrollHere()
+        {
+            var scroll = GetComponentInParent<ScrollRect>();
+            if (scroll == null) return;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+            var panel = (RectTransform)transform;
+            float above = scroll.content.rect.yMax - scroll.content.InverseTransformPoint(panel.TransformPoint(new Vector3(0f, panel.rect.yMax))).y;
+            float hidden = scroll.content.rect.height - scroll.viewport.rect.height;
+            if (hidden > 0f) scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(above / hidden);
         }
 
         public static string Readout(ExposureState s)
@@ -148,14 +164,16 @@ namespace ChemLabSimV3.Views.Layout
         /// <summary>A time in the unit people would use for it.</summary>
         public static string Span(double seconds)
         {
-            if (seconds < 60) return N(seconds, 0) + " s";
-            if (seconds < 3600) return N(seconds / 60, 0) + " min";
-            if (seconds < 2 * 86400) return N(seconds / 3600, 1) + " h";
+            // Whole words: a unit symbol counts as notation and would stay as it is in Arabic.
+            if (seconds < 59.5) return Count(seconds, "second");
+            if (seconds < 3570) return Count(seconds / 60, "minute");
+            if (seconds < 2 * 86400) return N(seconds / 3600, 1) + " hours";
             if (seconds < 60 * 86400) return N(seconds / 86400, 0) + " days";
             if (seconds < 2 * AirExposureModel.Year) return N(seconds / AirExposureModel.Year * 12, 0) + " months";
             return N(seconds / AirExposureModel.Year, 1) + " years";
         }
 
+        private static string Count(double v, string unit) => N(v, 0) == "1" ? "1 " + unit : N(v, 0) + " " + unit + "s";
         private static string Length(double um) => um < 0.1 ? N(um * 1000, um < 0.01 ? 1 : 0) + " nm" : um < 1000 ? N(um, um < 10 ? 2 : 0) + " µm" : N(um / 1000, 1) + " mm";
         private static string Mass(double g) => g < 0.0995 ? N(g * 1000, g < 0.01 ? 2 : 0) + " mg" : N(g, 2) + " g";
         private static string Volume(double ml) => N(ml, ml < 1 ? 2 : 0) + " mL";

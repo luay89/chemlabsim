@@ -152,7 +152,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                       "Sea", 4, 0.74f, 0.77f, 0.81f),
                 Sheet("Al", "Aluminium", 2.70, "Al2O3", 2, "4Al + 3O2 → 2Al2O3", 0.0042, 0.73, 0.025, -0.043, 0.0018, 0.60, 0.020, 0.094, 0.728,
                       "An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so the attack almost stops.",
-                      "Sea", 5, 0.70f, 0.71f, 0.73f),
+                      "Sea", 5, 0.80f, 0.81f, 0.83f),
                 Cube("Na", "Sodium", 0.968, "NaOH", "Na2CO3", 0.05, 0.0824, 0.87, 1, "2Na + 2H2O → 2NaOH + H2\n2NaOH + CO2 → Na2CO3 + H2O",
                      "The hydroxide draws water from the air and dissolves in it, so nothing protects the metal. CO2 then turns it into a white crust of carbonate.",
                      2, 0.86f, 0.86f, 0.87f),
@@ -514,7 +514,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             if (s.HydroxideMol > 0)
             {
                 if (s.SolutionMl <= 0) return s.Sample.Kind == ExposureKind.AlkaliMetal ? "No metal is left, only dry hydroxide." : "The pellets stay dry: this air has too little water.";
-                if (s.Sample.Kind == ExposureKind.Hydroxide && s.SolutionMl < 0.6) return "The pellets are wet and begin to melt away.";
+                if (s.SolidHydroxideG > 0.02) return "The pellets are wet and begin to melt away.";
                 return s.CarbonateMol * 2 < s.HydroxideMol ? "A puddle of concentrated hydroxide solution." : "CO2 is turning the hydroxide into carbonate.";
             }
             return s.SolutionMl > 0 ? "All the hydroxide is now carbonate, still dissolved in water." : "Only a dry white crust of carbonate is left.";
