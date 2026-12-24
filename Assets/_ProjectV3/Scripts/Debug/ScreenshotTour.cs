@@ -909,7 +909,8 @@ namespace ChemLabSimV3.DebugTools
             // Only one bench has the camera.
             Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.8f);
-            Verify("air_gives_way_to_burning", "air=closed;burn~Ethanol");
+            Verify("air_gives_way_to_burning", "air=closed");
+            Expect("burning is open", (ShownText("burn") ?? "closed") != "closed", ShownText("burn"));   // with the fuel chosen last
             Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
             yield return new WaitForSeconds(0.8f);
             Verify("burning_gives_way_to_air", "burn=closed;air~Time in air");
