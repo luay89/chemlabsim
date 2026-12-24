@@ -661,6 +661,10 @@ switch the electric current off	أوقف التيار الكهربائي
 TITRATION  ·  ACID / BASE	المعايرة  ·  حمض / قاعدة
 Set up	تجهيز
 Indicator: none	الكاشف: بدون
+before mixing: {0}	قبل المزج: {0}
+The indicator's colour is not shown: the pH of this mixture is not modelled.	لا يظهر لون الكاشف لأن قيمة pH لهذا المزيج غير محسوبة.
+No visible change in reality: follow the thermometer and the pH meter, or add an indicator.	لا تغير مرئي في الواقع: راقب مقياسي الحرارة وpH، أو أضف كاشفاً.
+No visible change in reality: follow the thermometer.	لا تغير مرئي في الواقع: راقب مقياس الحرارة.
 Indicator: {0}	الكاشف: {0}
 none	بدون
 phenolphthalein	فينولفثالين
@@ -1870,3 +1874,55 @@ Now watch the flame.	والآن راقب اللهب.
 A green flame!	لهب أخضر!
 Boron gives it this colour. Try the other salts, or press the house to go home. Never try this outside a real lab.	البورون يعطيه هذا اللون. جرّب الأملاح الأخرى، أو اضغط على البيت للعودة. لا تجرّب هذا خارج مختبر حقيقي.
 Start exploring	ابدأ الاستكشاف
+
+# Mixtures of up to four substances (MixSequence, NoReaction)
+NO DATA FOR THIS MIXTURE	لا بيانات عن هذا الخليط
+Reaction between the dissolved ions	تفاعل بين الأيونات الذائبة
+Also happens: {0}, and {1} more	يحدث أيضاً: {0}، و{1} غيره
+Also happens: {0}	يحدث أيضاً: {0}
+Takes no part: {0}	لا يشارك: {0}
+{0}: The lab has no data for this mixture. That does not mean that nothing happens, or that mixing it is safe.	{0}: لا يملك المختبر بيانات عن هذا الخليط. هذا لا يعني أن شيئاً لا يحدث، ولا أن خلطه آمن.
+The lab has no data for this mixture.	لا يملك المختبر بيانات عن هذا الخليط.
+That does not mean that nothing happens, or that mixing it is safe.	هذا لا يعني أن شيئاً لا يحدث، ولا أن خلطه آمن.
+All the ions stay dissolved: no solid, gas or water can form from them.	تبقى كل الأيونات ذائبة: لا يمكن أن يتكوّن منها راسب أو غاز أو ماء.
+The liquids only mix.	السوائل تمتزج فقط.
+These substances react only when they are dissolved: add water (H₂O).	لا تتفاعل هذه المواد إلا وهي ذائبة: أضف الماء (H₂O).
+Dry solids hardly react at this temperature: their particles touch only at the surface.	المواد الصلبة الجافة لا تكاد تتفاعل عند هذه الحرارة: حبيباتها لا تتلامس إلا عند السطح.
+These gases only mix: they do not react with each other at this temperature.	هذه الغازات تمتزج فقط: لا يتفاعل بعضها مع بعض عند هذه الحرارة.
+{0} alone stays as it is: there is nothing in the beaker for it to react with.	تبقى المادة {0} وحدها كما هي: لا يوجد في الكأس ما تتفاعل معه.
+{0}: this reaction needs about {1} °C.	{0}: يحتاج هذا التفاعل إلى نحو {1} °C.
+{0}: this reaction needs a catalyst.	{0}: يحتاج هذا التفاعل إلى حفّاز.
+{0}: this reaction needs another medium.	{0}: يحتاج هذا التفاعل إلى وسط آخر.
+{0} does not come down: the mixture is too dilute to pass its solubility product.	لا يترسب {0}: الخليط مخفف فلا يبلغ ثابت حاصل الذوبان.
+The {0} solution is only diluted: no new substance forms.	يتخفف محلول {0} فقط: لا تتكوّن مادة جديدة.
+{0} mixes completely with water.	تمتزج المادة {0} بالماء امتزاجاً تاماً.
+No new substance forms.	لا تتكوّن مادة جديدة.
+{0} does not mix with water: it floats on top as a layer of its own.	لا تمتزج المادة {0} بالماء: تطفو فوقه طبقةً مستقلة.
+{0} neither dissolves nor reacts here: it stays a solid.	لا تذوب المادة {0} هنا ولا تتفاعل: تبقى صلبة.
+{0} hardly dissolves in water: it stays a solid.	لا تكاد المادة {0} تذوب في الماء: تبقى صلبة.
+{0} hardly dissolves in water and does not react at this temperature.	لا يكاد الغاز {0} يذوب في الماء، ولا يتفاعل عند هذه الحرارة.
+Milk only gets thinner: water does not make its protein clump together.	يتخفف الحليب فقط: الماء لا يجعل بروتينه يتكتل.
+N₂ is held together by a triple bond and hardly reacts at this temperature.	ترتبط ذرتا N₂ برابطة ثلاثية قوية، فلا يكاد يتفاعل عند هذه الحرارة.
+{0} is a noble gas: its outer electron shell is full, so it does not react.	الغاز {0} غاز نبيل: غلافه الإلكتروني الخارجي ممتلئ، لذلك لا يتفاعل.
+{0} is protected by its oxide layer, which nitric acid does not dissolve.	تحمي الفلز {0} طبقة أكسيد لا يذيبها حمض النيتريك.
+{0} is protected by its oxide layer, which this acid hardly dissolves in the cold.	تحمي الفلز {0} طبقة أكسيد لا يكاد هذا الحمض يذيبها وهو بارد.
+{0} is protected by its oxide layer, so the reaction does not start.	تحمي الفلز {0} طبقة أكسيد، فلا يبدأ التفاعل.
+{0} stands below hydrogen in the activity series: this acid cannot dissolve it.	يقع الفلز {0} تحت الهيدروجين في سلسلة النشاط: هذا الحمض لا يذيبه.
+{0} is covered at once by insoluble {1}, which stops the reaction.	يتغطى الفلز {0} فوراً بطبقة من {1} غير الذائب، فيتوقف التفاعل.
+{0} does not dissolve in a base; amphoteric metals such as Al and Zn do.	لا يذوب الفلز {0} في القاعدة؛ تذوب فيها الفلزات المترددة مثل Al وZn.
+{0} is less active than {1}, so it cannot push it out of its salt.	الفلز {0} أقل نشاطاً من {1}، فلا يستطيع أن يحل محله في ملحه.
+{0} in a solution of its own salt: as many atoms dissolve as come back, so nothing changes.	الفلز {0} في محلول ملحه: ما يذوب من ذراته يعود مثله، فلا يتغير شيء.
+{0} hardly reacts with cold water.	لا يكاد الفلز {0} يتفاعل مع الماء البارد.
+{0} hardly reacts with cold water and is less active than the metals of these salts.	لا يكاد الفلز {0} يتفاعل مع الماء البارد، وهو أقل نشاطاً من فلزات هذه الأملاح.
+{0} dissolved again	ذاب {0} مجدداً
+{0} came down first; the excess took it up again	ترسّب {0} أولاً، ثم أذابته الكمية الزائدة
+{0} in the mixture also takes or gives H+; its share is not modelled	{0} في الخليط يأخذ أيضاً H+ أو يعطيها، وحصته غير محسوبة
+some of the {0} stays dissolved and changes the pH; that is not modelled	يبقى جزء من {0} ذائباً ويغيّر pH، وهذا غير محسوب
+{0} is a layer of its own; the water with it is not modelled	{0} طبقة مستقلة، والماء الذي معها غير محسوب
+NO turns into toxic brown NO₂ in air.	يتحول NO في الهواء إلى غاز NO₂ البني السام.
+Work under a fume hood only.	اعمل داخل خزانة شفط الغازات فقط.
+Never store ammoniacal silver solutions: they can form explosive solids.	لا تخزّن أبداً محاليل الفضة الأمونياكية: قد تكوّن مواد صلبة متفجرة.
+Never mix bleach with an acid: toxic chlorine gas forms.	لا تخلط المبيّض بحمض أبداً: يتكوّن غاز الكلور السام.
+Never mix: toxic chlorine gas forms.	لا تخلطهما أبداً: يتكوّن غاز الكلور السام.
+He	He
+a mixture of a weak and a strong acid is not modelled	مزيج حمض ضعيف مع حمض قوي غير محسوب

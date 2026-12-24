@@ -55,6 +55,7 @@ H2O_L = -285.830  # CODATA, used for the derived hydrated-ion value below
 TEMPERATURE_SIGN_FIX = {
     "rxn_002", "rxn_029", "rxn_044", "rxn_053", "rxn_056",
     "rxn_072", "rxn_073", "rxn_211", "rxn_212", "rxn_213",
+    "rxn_637", "rxn_641", "rxn_645", "rxn_648",
 }
 
 

@@ -159,7 +159,8 @@ namespace ChemLabSimV3.Views.Bench3D
             currentReaction = null;
             basis = TemperatureBasis.SetPoint;
             simulatedC = float.NaN;
-            afterMix = PhResult.Unsupported("the substances did not react");
+            // Without a reaction the liquids still dilute each other.
+            afterMix = e.Mixture != null && e.Mixture.Explained ? PhModel.OfMixture(e.Mixture) : PhResult.Unsupported("the substances did not react");
             haveAfterMix = true;
             calculatedRiseK = double.NaN;
         }
@@ -183,6 +184,12 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             basis = TemperatureBasis.Calculated;
             if (!e.Complete) return double.NaN;
+            if (e.Mixture != null && e.Mixture.NeedsMixtureModel)
+            {
+                basis = TemperatureBasis.CalculatedFromEnthalpy;
+                return e.Mixture.RanToCompletion && Calorimetry.TryMixture(e.Mixture, e.Evaluation, out double total, out _)
+                       && Calorimetry.StaysLiquid(startC, total, out _) ? total : double.NaN;
+            }
             if (Calorimetry.TryNeutralisation(e.Reaction, e.Evaluation, out double rise, out _)) return rise;
             basis = TemperatureBasis.CalculatedFromEnthalpy;
             return Calorimetry.TryReaction(e.Reaction, e.Evaluation, out rise, out _) && Calorimetry.StaysLiquid(startC, rise, out _)
@@ -195,8 +202,13 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             if (!e.Proceeded) return PhResult.Unsupported("the reaction did not proceed, so the mixture is not modelled");
             if (!e.Complete) return PhResult.Unsupported("the reaction only partly proceeded, so the final mixture is not modelled");
-            return PhModel.AfterReaction(e.Reaction, e.Evaluation);
+            if (e.Mixture == null || !e.Mixture.NeedsMixtureModel) return PhModel.AfterReaction(e.Reaction, e.Evaluation);
+            return e.Mixture.RanToCompletion ? PhModel.OfMixture(e.Mixture)
+                : PhResult.Unsupported("the reaction only partly proceeded, so the final mixture is not modelled");
         }
+
+        /// <summary>First line of a reading's caption after a mix: what it was before.</summary>
+        public static string BeforeMixing(string reading) => $"before mixing: {reading}\n";
 
         /// <summary>Display text of the pH card for a result.</summary>
         public static void PhDisplay(PhResult ph, out string value, out string caption)
@@ -273,6 +285,8 @@ namespace ChemLabSimV3.Views.Bench3D
             var calcBasis = titrating ? TemperatureBasis.Calculated : calculatedBasis;
             tempCard.Caption.text = Thermometry.Label(showCalc ? calcBasis : showSim ? basis : TemperatureBasis.SetPoint);
             if (boils) tempCard.Caption.text = "boiling: the liquid stays at its boiling point";
+            else if (showCalc && !titrating && Math.Abs(rise) >= 0.05)
+                tempCard.Caption.text = BeforeMixing($"{setPointC.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} °C") + tempCard.Caption.text;
             UpdatePh();
         }
 
@@ -297,6 +311,11 @@ namespace ChemLabSimV3.Views.Bench3D
             phCard.Hidden = !ph.IsCalculated;   // no number, no card
             PhDisplay(ph, out string value, out string caption);
             if (titrating && ph.IsCalculated) caption += " · titration";
+            if (!titrating && !heatingActive && reactionVisible && haveAfterMix && ph.IsCalculated && beforeMix.IsCalculated)
+            {
+                PhDisplay(beforeMix, out string before, out _);
+                caption = BeforeMixing(before) + caption;
+            }
             phCard.Value.text = value;
             phCard.Caption.text = caption;
         }

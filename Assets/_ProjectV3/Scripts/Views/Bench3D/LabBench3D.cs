@@ -237,6 +237,7 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Subscribe<EnvironmentFxChangedEvent>(OnEnvironmentFx);
             EventBus.Subscribe<InputChangedEvent>(OnInputChanged);
             EventBus.Subscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Subscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Subscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Subscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
         }
@@ -251,6 +252,7 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Unsubscribe<EnvironmentFxChangedEvent>(OnEnvironmentFx);
             EventBus.Unsubscribe<InputChangedEvent>(OnInputChanged);
             EventBus.Unsubscribe<TitrationUpdatedEvent>(OnTitration);
+            EventBus.Unsubscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Unsubscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Unsubscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
         }
@@ -1315,6 +1317,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 return;
             }
 
+            AddMixtureFx(ref fx);
             reacting = true;
             reactionTime = 0f;
             passedCoulombs = passedSeconds = 0;
@@ -1449,6 +1452,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (heatingShown) boilLook.Boil = heatingBoiling ? 0.8 : 0;   // the heating model knows its own phase
             BoilAway(dt);
             RefreshLiquidColour(temperatureC);
+            TintWithIndicator(temperatureC);
             RefreshPrecipitate(temperatureC, dt);
             UpdateHeatedSolid(temperatureC, dt);
 
@@ -1512,6 +1516,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private float LeftOverSolidShare()
         {
             if (!mixAmounts.HasValue || !mixAmounts.Value.Complete) return 0f;
+            if (Mixture != null) return (float)Mixture.SolidShareLeft;
             var stoichiometry = mixAmounts.Value.Evaluation?.Stoichiometry;
             if (stoichiometry == null || !stoichiometry.Success || lastReaction == null) return 0f;
             double available = 0, left = 0;
@@ -1537,7 +1542,10 @@ namespace ChemLabSimV3.Views.Bench3D
         /// <summary>How cloudy the whole precipitate makes the liquid, 0..1 (light lost grows with g/mL).</summary>
         private float CloudStrength()
         {
-            if (!precipitateOn || precipitate == null || precipitate.NothingForms) return 0f;
+            if (!precipitateOn || precipitate == null) return 0f;
+            if (precipitate.DissolvedAgain)     // comes down where the liquids meet, and is gone once they are mixed
+                return beakerVolume.HasLiquid ? (1f - Mathf.Exp(-(float)(precipitate.FormedG / beakerVolume.Ml) / 0.0015f)) * Mathf.Exp(-Mathf.Max(0f, reactionTime - 1.5f) / 1.2f) : 0f;
+            if (precipitate.NothingForms) return 0f;
             if (!precipitate.Known || !beakerVolume.HasLiquid) return 0.85f;
             return 1f - Mathf.Exp(-(float)(precipitate.SolidG / beakerVolume.Ml) / 0.0015f);
         }
@@ -1610,13 +1618,19 @@ namespace ChemLabSimV3.Views.Bench3D
         public static void PrecipitateTagText(PrecipitateResult p, bool settled, out string value, out string caption)
         {
             string formula = ChemText.Formula(p.Formula);
+            if (p.DissolvedAgain)
+            {
+                value = $"{formula} dissolved again";
+                caption = $"{Mass(p.FormedG)} came down first; the excess took it up again";
+                return;
+            }
             if (p.NothingForms)
             {
                 value = $"no {formula} solid";
                 caption = $"too dilute: below its solubility product, all {Mass(p.DissolvedG)} stays dissolved";
                 return;
             }
-            value = $"{Mass(p.SolidG)} {formula}";
+            value = $"{Mass(p.SolidG)} {(p.Names == null ? formula : string.Join(" + ", System.Array.ConvertAll(p.Names.Split(new[] { " + " }, System.StringSplitOptions.None), ChemText.Formula)))}";
             caption = settled ? "precipitate, settled" : "precipitate, settling";
             if (p.DissolvedG > 0.01 * p.FormedG) caption += $"\n{Mass(p.DissolvedG)} stays dissolved (from Ksp)";
         }

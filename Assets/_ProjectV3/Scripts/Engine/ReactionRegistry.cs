@@ -77,6 +77,7 @@ namespace ChemLabSimV3.Engine
 
             for (int i = 0; i < _all.Count; i++)
             {
+                if (_all[i].in_beaker) continue;
                 var rFormulas = _all[i].GetReactantFormulas();
                 if (rFormulas.Count > reagentFormulas.Count &&
                     reagentFormulas.All(sel => rFormulas.Contains(sel)))
