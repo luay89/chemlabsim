@@ -102,6 +102,46 @@ namespace ChemLabSimV3.Engine.Chemistry
             return contents;
         }
 
+        /// <summary>Several reactions, or reagents that take no part: the reagents while it runs, then everything left in the beaker.</summary>
+        public static VesselContents AfterMixture(MixOutcome mixture, AmountEvaluation evaluation, bool complete, double fraction)
+        {
+            var amounts = evaluation != null ? evaluation.Lines.Select(l => l.Input).ToList() : new List<ReagentAmountInput>();
+            var contents = new VesselContents { Volume = VesselVolume.Total(amounts) };
+            if (!complete || !mixture.RanToCompletion || !mixture.AmountsKnown)
+            {
+                contents.Stage = complete && mixture.RanToCompletion ? ContentsStage.AmountsUnknown : ContentsStage.PartlyReacted;
+                foreach (var a in amounts) contents.Lines.Add(new ContentLine { Formula = a.Formula, State = Short(a.State), Role = ContentRole.InBeaker });
+                foreach (var p in mixture.Steps.SelectMany(s => s.Reaction.products))
+                    if (contents.Lines.All(l => l.Formula != p.formula))
+                        contents.Lines.Add(new ContentLine { Formula = p.formula, State = p.state, Role = ContentRole.Product });
+                return contents;
+            }
+            if (double.IsNaN(fraction) || fraction < 1)
+            {
+                contents.Stage = ContentsStage.Reacting;
+                foreach (var a in amounts) contents.Lines.Add(LineFor(a, ContentRole.InBeaker, contents.Volume));
+                return contents;
+            }
+            contents.Stage = ContentsStage.Finished;
+            foreach (var p in mixture.Pool.OrderBy(p => p.Key.EndsWith("|s", StringComparison.Ordinal) ? 0 : p.Key.IndexOf('|') > 0 ? 1 : 2))
+            {
+                int bar = p.Key.IndexOf('|');
+                if (bar < 0)
+                {
+                    var ion = new ContentLine { Formula = NetIonicEquation.Plain(p.Key), State = IonState, Role = ContentRole.InBeaker, Moles = p.Value };
+                    if (contents.Volume.HasLiquid) ion.Molar = p.Value / (contents.Volume.Ml / 1000.0);
+                    contents.Lines.Add(ion);
+                    continue;
+                }
+                string f = p.Key.Substring(0, bar);
+                contents.Lines.Add(contents.Line(f, p.Key.Substring(bar + 1), mixture.Reagents.Contains(f) ? ContentRole.InBeaker : ContentRole.Product, p.Value));
+            }
+            foreach (var gas in mixture.GasesFormed) contents.Lines.Add(contents.Line(gas.Key, "g", ContentRole.Product, gas.Value));
+            return contents;
+        }
+
+        public const string IonState = "ion";
+
         /// <summary>
         /// Reactions that stop well before completion: a weak acid ionising, a slightly soluble salt, an
         /// esterification, and ammonia synthesis. How far they go is not calculated here.

@@ -35,6 +35,11 @@ public class ReactionEntry
     // reagent (e.g. 2 NaOH + 2 Al + 2 H2O → 2 NaAlO2 + 3 H2 stores solvent_water = 2).
     // The solvent is always in large excess, so it is never the limiting reactant.
     public int solvent_water;
+
+    // Starts from a substance that only forms in the beaker (Zn(OH)2, AgCl …): never offered as a reagent.
+    public bool in_beaker;
+    // Needs concentrated acid; not a side reaction of the dilute bottles (MixSequence).
+    public bool concentrated;
     public bool catalystAllowed = false;
     public float catalystDeltaTempC = 10f;
 

@@ -4,8 +4,9 @@
 //   methyl orange      pH 3.1 – 4.4   red → yellow-orange
 //   bromothymol blue   pH 6.0 – 7.6   yellow → blue
 //   phenolphthalein    pH 8.2 – 10.0  colourless → pink
-// Inside the range the colour is blended linearly (an illustration: the real change follows the
-// indicator's own acid–base ratio, which looks gradual to the eye across the same range).
+// Inside the range both forms are present and each takes its share of the light (Beer–Lambert), so the
+// transmitted colours multiply: yellow and blue bromothymol blue together look green. The share changes
+// linearly with pH here, an illustration of the indicator's own acid–base ratio.
 
 using System;
 
@@ -57,7 +58,8 @@ namespace ChemLabSimV3.Engine.Chemistry
             double t = BaseFraction(ind, ph);
             if (double.IsNaN(t)) return null;
             var c = new float[4];
-            for (int i = 0; i < 4; i++) c[i] = (float)(ind.AcidRgba[i] + (ind.BaseRgba[i] - ind.AcidRgba[i]) * t);
+            for (int i = 0; i < 3; i++) c[i] = (float)(Math.Pow(ind.AcidRgba[i], 1 - t) * Math.Pow(ind.BaseRgba[i], t));
+            c[3] = (float)(ind.AcidRgba[3] + (ind.BaseRgba[3] - ind.AcidRgba[3]) * t);
             return c;
         }
 

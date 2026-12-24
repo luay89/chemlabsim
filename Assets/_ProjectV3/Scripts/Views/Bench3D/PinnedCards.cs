@@ -1,7 +1,8 @@
 // ChemLabSim v3 — small UI cards pinned to points of the 3D bench
 // One overlay canvas (drawn under the main UI) holding cards that follow world positions:
 // instrument readings next to the probes, reagent labels under the beaker and the flask.
-// Cards grow with their text, so long captions never spill out.
+// A card shows its number only; a tap unfolds how it was worked out (one card at a time). Cards grow
+// with their text, so long captions never spill out.
 
 using ChemLabSimV3.Views.Layout;
 using TMPro;
@@ -24,10 +25,17 @@ namespace ChemLabSimV3.Views.Bench3D
             public CanvasGroup Group;
             public string Beside;          // name of a card this one moves to the right of instead of covering it
             public string Under;           // name of a card this one moves below instead of covering it
+            public bool AlwaysOpen;        // its explanation is what it is for (electrolysis, flame height)
+            public bool TitleStays;        // the number needs its name (pH)
+            public float Width;            // when unfolded
+            internal bool Unfolded = true; // as laid out now
         }
 
         /// <summary>Off while another bench is in front; the cards keep their texts.</summary>
         public bool Shown { set => canvas.enabled = value; }
+
+        /// <summary>Name of the card that is unfolded, or null.</summary>
+        public static string OpenedCard { get; private set; }
 
         private Canvas canvas;
         private RectTransform canvasRect;
@@ -43,6 +51,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = -1;   // under the lab panels
+            go.AddComponent<GraphicRaycaster>();
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             var cards = go.AddComponent<PinnedCards>();
@@ -62,7 +71,11 @@ namespace ChemLabSimV3.Views.Bench3D
             rect.anchorMin = rect.anchorMax = Vector2.zero;
             rect.pivot = pivot;
             rect.sizeDelta = new Vector2(width, 40f);
-            LabTheme.Round(go.AddComponent<Image>(), tint, 1.5f);
+            var back = go.AddComponent<Image>();
+            LabTheme.Round(back, tint, 1.5f);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(() => OpenedCard = OpenedCard == name ? null : name);
             var layout = go.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 6, 7);
             layout.childControlWidth = layout.childControlHeight = true;
@@ -77,6 +90,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 Anchor = anchor,
                 LocalPoint = localPoint,
                 Offset = offset,
+                Width = width,
                 Title = Label(rect, title, 12f, new Color(0.55f, 0.85f, 0.7f), FontStyles.Bold),
                 Value = Label(rect, "--", valueSize, new Color(0.65f, 1f, 0.82f), FontStyles.Bold),
                 Caption = Label(rect, string.Empty, 13f, new Color(0.6f, 0.82f, 0.72f), FontStyles.Normal)
@@ -144,6 +158,25 @@ namespace ChemLabSimV3.Views.Bench3D
         public float ShareOfHeight(Card card)
             => card.Rect.gameObject.activeSelf ? card.Rect.rect.height / Mathf.Max(1f, canvasRect.rect.height) : 0f;
 
+        private void OnEnable() => OpenedCard = null;   // static: a new scene starts folded
+
+        /// <summary>Folded: as wide as the number. Unfolded: the full width with name and explanation.</summary>
+        private void Fold(Card card)
+        {
+            bool open = card.AlwaysOpen || OpenedCard == card.Rect.name;
+            if (open != card.Unfolded)
+            {
+                card.Unfolded = open;
+                card.Caption.gameObject.SetActive(open);
+                card.Title.gameObject.SetActive((open || card.TitleStays) && !string.IsNullOrEmpty(card.Title.text));
+            }
+            const float padding = 30f;   // 24 of the card and a little, or the line would just wrap
+            float width = open ? card.Width : Mathf.Min(card.Width, card.Value.preferredWidth + padding);
+            if (card.Value.enableWordWrapping && !open)   // its preferred width is that of the line it would like
+                width = Mathf.Min(card.Width, card.Value.GetPreferredValues(card.Value.text, 2000f, 100f).x + padding);
+            if (Mathf.Abs(card.Rect.sizeDelta.x - width) > 0.5f) card.Rect.sizeDelta = new Vector2(width, card.Rect.sizeDelta.y);
+        }
+
         private void LateUpdate()
         {
             var metrics = LabScreenLayout.Metrics;
@@ -158,6 +191,9 @@ namespace ChemLabSimV3.Views.Bench3D
                 show &= screen.z > 0f;
                 if (card.Rect.gameObject.activeSelf != show) card.Rect.gameObject.SetActive(show);
                 card.Group.alpha = card.Covered ? 0f : 1f;
+                card.Group.blocksRaycasts = !card.Covered;
+                if (show) Fold(card);
+                else if (OpenedCard == card.Rect.name) OpenedCard = null;
                 if (show && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
                     card.Rect.anchoredPosition = Inside(card, local + canvasRect.rect.size * 0.5f + card.Offset);
             }

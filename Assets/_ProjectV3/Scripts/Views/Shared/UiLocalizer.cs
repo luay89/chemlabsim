@@ -218,6 +218,14 @@ namespace ChemLabSimV3.Views
             return false;
         }
 
+        /// <summary>For panels that are always Arabic: an English text of the engine in Arabic, whatever the language button says.</summary>
+        public static string Arabic(string english)
+        {
+            if (Instance == null) return english;
+            if (!Instance.dataAdded) Instance.AddData();
+            return Instance.Translator().Translate(english);
+        }
+
         // ── Dictionary ──────────────────────────────────────────────────
 
         private ArabicUi Translator()

@@ -618,7 +618,16 @@ Start at the top.	ابدأ من الأعلى.
 GUIDED EXPERIMENT	تجربة موجّهة
 Start	ابدأ
 No guided experiments were found.	لم يُعثر على تجارب موجّهة.
-about {0} min	نحو {0} دقائق
+about 2 min	دقيقتان
+3 min	3 دقائق
+4 min	4 دقائق
+5 min	5 دقائق
+6 min	6 دقائق
+7 min	7 دقائق
+8 min	8 دقائق
+9 min	9 دقائق
+10 min	10 دقائق
+{0} min	نحو {0} دقائق
 ✓ done	✓ تمت
 best after “{0}”	الأفضل بعد «{0}»
 All experiments	كل التجارب
@@ -652,6 +661,10 @@ switch the electric current off	أوقف التيار الكهربائي
 TITRATION  ·  ACID / BASE	المعايرة  ·  حمض / قاعدة
 Set up	تجهيز
 Indicator: none	الكاشف: بدون
+before mixing: {0}	قبل المزج: {0}
+The indicator's colour is not shown: the pH of this mixture is not modelled.	لا يظهر لون الكاشف لأن قيمة pH لهذا المزيج غير محسوبة.
+No visible change in reality: follow the thermometer and the pH meter, or add an indicator.	لا تغير مرئي في الواقع: راقب مقياسي الحرارة وpH، أو أضف كاشفاً.
+No visible change in reality: follow the thermometer.	لا تغير مرئي في الواقع: راقب مقياس الحرارة.
 Indicator: {0}	الكاشف: {0}
 none	بدون
 phenolphthalein	فينولفثالين
@@ -794,14 +807,14 @@ no sample was chosen	لم تُختر عينة
 {0} are not in this flame-test table	{0} ليست في جدول اختبار اللهب هذا
 {0} contains {1}; their colours overlap (sodium's yellow masks the others)	{0} يحوي {1}، وألوانها تتداخل (أصفر الصوديوم يحجب غيره)
 {0} ions give no characteristic flame colour; the flame stays its normal colour.	أيونات {0} لا تعطي لوناً مميزاً، ويبقى اللهب بلونه العادي.
-Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
-Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
+Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
+Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
 K lines at 766.5/769.9 nm (deep red) and 404.4 nm (violet); seen through cobalt-blue glass	خطوط K عند 766.5/769.9 nm (أحمر داكن) و 404.4 nm (بنفسجي)، تُرى عبر زجاج الكوبالت الأزرق
-CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
-SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
-Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
-CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
-BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
+CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
+SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
+Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
+CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
+BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
 # ── Burn bench ───────────────────────────────────────────
 BURN BENCH	طاولة الاحتراق
 Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.	أحرق سائلاً أو عنصراً، وانظر كيف يتبع اللهب كمية الوقود، ولوّنه بالأملاح.
@@ -897,6 +910,179 @@ The colours of the salts are mixed by amount and by how strongly each one shows.
 The white light comes from solid MgO glowing at a very high temperature, not from a flame-test colour.	الضوء الأبيض من MgO الصلب المتوهج عند حرارة عالية جداً، وليس لون اختبار لهب.
 The blue light comes from excited S2 and SO2 molecules.	الضوء الأزرق من جزيئات S2 و SO2 المثارة.
 The sparks are glowing particles of iron and iron oxide.	الشرر جسيمات متوهجة من الحديد وأكسيده.
+# ── Air bench (substances left in air) ───────────────────
+Leave in air	التعرّض للهواء
+LEFT IN AIR	التعرّض للهواء
+TIME IN AIR	الزمن في الهواء
+Take a substance out of its jar and watch what air, water and salt do to it, with time sped up.	أخرج المادة من وعائها وشاهد ما يفعله بها الهواء والماء والملح مع تسريع الزمن.
+Open the air bench	افتح طاولة الهواء
+1. Substance	1. المادة
+2. Air	2. الهواء
+3. Speed: {0}	3. السرعة: {0}
+Expose to air	عرّضها للهواء
+Close the jar	أغلق الوعاء
+Fresh piece	قطعة جديدة
+Slower	أبطأ
+Faster	أسرع
+closed jar	وعاء مغلق
+Dry air	هواء جاف
+Room air	هواء الغرفة
+Humid air	هواء رطب
+Sea air	هواء البحر
+5 % humidity, as in a desiccator.	رطوبة 5 %، كما في مجفّف المختبر.
+50 % humidity, indoors.	رطوبة 50 %، داخل المبنى.
+90 % humidity, countryside with a trace of SO2.	رطوبة 90 %، هواء ريفي فيه أثر من SO2.
+85 % humidity with sea salt.	رطوبة 85 % مع ملح البحر.
+real time	الزمن الحقيقي
+1 s = 1 minute	الثانية = دقيقة
+1 s = 1 hour	الثانية = ساعة
+1 s = 1 day	الثانية = يوم
+1 s = 1 month	الثانية = شهر
+1 s = 1 year	الثانية = سنة
+2 seconds	ثانيتان
+3 seconds	3 ثوان
+4 seconds	4 ثوان
+5 seconds	5 ثوان
+6 seconds	6 ثوان
+7 seconds	7 ثوان
+8 seconds	8 ثوان
+9 seconds	9 ثوان
+10 seconds	10 ثوان
+1 second	ثانية واحدة
+{0} seconds	{0} ثانية
+2 minutes	دقيقتان
+3 minutes	3 دقائق
+4 minutes	4 دقائق
+5 minutes	5 دقائق
+6 minutes	6 دقائق
+7 minutes	7 دقائق
+8 minutes	8 دقائق
+9 minutes	9 دقائق
+10 minutes	10 دقائق
+1 minute	دقيقة واحدة
+{0} minutes	{0} دقيقة
+1 hour	ساعة واحدة
+2 hours	ساعتان
+3 hours	3 ساعات
+4 hours	4 ساعات
+5 hours	5 ساعات
+6 hours	6 ساعات
+7 hours	7 ساعات
+8 hours	8 ساعات
+9 hours	9 ساعات
+10 hours	10 ساعات
+{0} hours	{0} ساعة
+2 days	يومان
+3 days	3 أيام
+4 days	4 أيام
+5 days	5 أيام
+6 days	6 أيام
+7 days	7 أيام
+8 days	8 أيام
+9 days	9 أيام
+10 days	10 أيام
+{0} days	{0} يوم
+2 months	شهران
+3 months	3 أشهر
+4 months	4 أشهر
+5 months	5 أشهر
+6 months	6 أشهر
+7 months	7 أشهر
+8 months	8 أشهر
+9 months	9 أشهر
+10 months	10 أشهر
+{0} months	{0} شهر
+2 years	سنتان
+3 years	3 سنوات
+4 years	4 سنوات
+5 years	5 سنوات
+6 years	6 سنوات
+7 years	7 سنوات
+8 years	8 سنوات
+9 years	9 سنوات
+10 years	10 سنوات
+{0} years	{0} سنة
+Time in air: <b>{0}</b>	الزمن في الهواء: <b>{0}</b>
+Stopped after 50 years.	توقف بعد 50 سنة.
+Metal lost: about <b>{0}</b> deep	الفلز المفقود: بعمق نحو <b>{0}</b>
+Metal used up: about <b>{0}</b> deep	الفلز المستهلك: بعمق نحو <b>{0}</b>
+Metal left: about <b>{0}</b>	الفلز الباقي: نحو <b>{0}</b>
+No metal is left.	لم يبقَ فلز.
+{0} formed: about <b>{1}</b>	تكوّن {0}: نحو <b>{1}</b>
+Hydrogen given off: about {0}	الهيدروجين المنطلق: نحو {0}
+Water held: about {0}, CO<sub>2</sub> taken up: about {1}	الماء المحتجز: نحو {0}، و CO2 الممتص: نحو {1}
+Turned into carbonate: about <b>{0}</b>	تحوّل إلى كربونات: نحو <b>{0}</b>
+Water per CuSO<sub>4</sub>: <b>{0}</b> of 5	الماء لكل CuSO4: <b>{0}</b> من 5
+The balance shows <b>{0}</b>	يبيّن الميزان <b>{0}</b>
+Iron	حديد
+Copper	نحاس
+Zinc	خارصين
+Aluminium	ألومنيوم
+Sodium hydroxide	هيدروكسيد الصوديوم
+White copper sulfate	كبريتات النحاس البيضاء
+Sheets follow the ISO 9223 and ISO 9224 corrosion formulas, made for yearly averages outdoors.	تتبع الصفائح معادلات التآكل في ISO 9223 و ISO 9224، وهي موضوعة لمتوسطات سنوية في الهواء الطلق.
+Sodium, potassium, NaOH and CuSO4 are estimates from how fast water vapour and CO2 reach the surface through 1 cm of still air.	أرقام الصوديوم والبوتاسيوم و NaOH و CuSO4 تقديرات من سرعة وصول بخار الماء و CO2 إلى السطح عبر 1 cm من الهواء الساكن.
+Colours are illustrative.	الألوان توضيحية.
+Rust is porous and flakes off, so water and oxygen keep reaching the iron.	الصدأ مسامي ويتقشر، فيستمر وصول الماء والأكسجين إلى الحديد.
+Sea salt makes the water film conduct and speeds it up.	ملح البحر يجعل غشاء الماء موصلاً فيسرّع الصدأ.
+The brown oxide slows the attack.	الأكسيد البني يبطئ التآكل.
+After years outdoors, water, CO2, SO2 or salt turn it into a green patina.	بعد سنوات في الهواء الطلق يحوّله الماء و CO2 و SO2 أو الملح إلى طبقة خضراء (زنجار).
+A dense grey carbonate layer protects the zinc.	طبقة كربونات رمادية متماسكة تحمي الخارصين.
+This is why steel is galvanised.	لهذا يُجلفن الفولاذ.
+An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so the attack almost stops.	تتكون فوراً طبقة أكسيد سمكها بضعة نانومترات، تلتصق بقوة وتعزل الفلز فيكاد التآكل يتوقف.
+The hydroxide draws water from the air and dissolves in it, so nothing protects the metal.	يسحب الهيدروكسيد الماء من الهواء ويذوب فيه، فلا شيء يحمي الفلز.
+CO2 then turns it into a white crust of carbonate.	ثم يحوّله CO2 إلى قشرة بيضاء من الكربونات.
+It is kept under oil.	يُحفظ تحت الزيت.
+The hydrogen can catch fire and the hydroxide burns skin: only a teacher handles it.	قد يشتعل الهيدروجين، والهيدروكسيد يحرق الجلد: لا يتعامل معه إلا المعلم.
+Faster than sodium: its atoms are larger, so the same water uses up a thicker layer.	أسرع من الصوديوم: ذراته أكبر، فكمية الماء نفسها تستهلك طبقة أسمك.
+Potassium carbonate draws water too and stays wet in room air.	كربونات البوتاسيوم تسحب الماء أيضاً وتبقى رطبة في هواء الغرفة.
+The solid hydroxide layer slows the attack, because water has to get through it.	طبقة الهيدروكسيد الصلبة تبطئ التفاعل، لأن على الماء أن يعبرها.
+That is why lithium lasts longer in air than sodium.	لهذا يصمد الليثيوم في الهواء أكثر من الصوديوم.
+Lithium is kept under oil and away from water.	يُحفظ الليثيوم تحت الزيت وبعيداً عن الماء.
+Sodium hydroxide is deliquescent: it takes so much water from the air that it dissolves in it.	هيدروكسيد الصوديوم متميّع: يأخذ من الهواء ماءً كثيراً حتى يذوب فيه.
+That is why its bottle is kept tightly closed.	لهذا تُغلق عبوته بإحكام.
+The puddle is a concentrated base that burns skin and eyes.	البركة قاعدة مركّزة تحرق الجلد والعينين.
+The blue colour comes from copper ions surrounded by water molecules.	اللون الأزرق من أيونات النحاس المحاطة بجزيئات الماء.
+Without water the salt is white, so it is used to test for water.	الملح أبيض بلا ماء، ولذلك يُستعمل للكشف عن الماء.
+Harmful if swallowed and toxic to water life.	ضار عند البلع وسام للأحياء المائية.
+Fresh from the closed jar.	جديدة من الوعاء المغلق.
+No rust: below about 70 % humidity no water film forms on the iron.	لا صدأ: تحت رطوبة 70 % تقريباً لا يتكون غشاء ماء على الحديد.
+The first orange specks of rust appear.	تظهر أول بقع الصدأ البرتقالية.
+The rust spots grow and join.	تكبر بقع الصدأ وتتصل.
+Rust covers the sheet and goes on growing.	يغطي الصدأ الصفيحة ويستمر في النمو.
+A thick brown crust of rust that flakes off.	قشرة صدأ بنية سميكة تتقشر.
+Still bright: the oxide is too thin to see.	لا يزال لامعاً: الأكسيد أرق من أن يُرى.
+A thin oxide layer darkens the copper to reddish brown.	طبقة أكسيد رقيقة تجعل النحاس بنياً محمراً.
+The copper is brown to nearly black.	النحاس بني يكاد يسودّ.
+Green patina starts to grow over the brown.	يبدأ الزنجار الأخضر بالنمو فوق البني.
+A green patina covers and protects the copper.	يغطي الزنجار الأخضر النحاس ويحميه.
+No visible change: the air is too dry for a water film.	لا تغيّر ظاهر: الهواء أجفّ من أن يتكون غشاء ماء.
+The shine is fading.	يخفت اللمعان.
+A dull grey layer protects the zinc.	طبقة رمادية باهتة تحمي الخارصين.
+Still bright: a few nanometres of oxide protect it.	لا يزال لامعاً: تحميه بضعة نانومترات من الأكسيد.
+Slightly dull with small white spots; the metal below is sound.	باهت قليلاً مع بقع بيضاء صغيرة، والفلز تحتها سليم.
+Freshly cut and shiny.	مقطوع حديثاً ولامع.
+The shine is gone within moments: a grey layer covers the metal.	زال اللمعان في لحظات: طبقة رمادية تغطي الفلز.
+A white crust of dry hydroxide grows.	تنمو قشرة بيضاء من الهيدروكسيد الجاف.
+The crust is wet: the hydroxide dissolves in water from the air.	القشرة رطبة: يذوب الهيدروكسيد في ماء من الهواء.
+No metal is left, only dry hydroxide.	لم يبقَ فلز، بل هيدروكسيد جاف فقط.
+A puddle of concentrated hydroxide solution.	بركة من محلول هيدروكسيد مركّز.
+White solid carbonate settles in the puddle of hydroxide solution.	تترسب كربونات بيضاء صلبة في بركة محلول الهيدروكسيد.
+No metal is lost.	لا يُفقد شيء من الفلز.
+Its natural oxide layer stays a few nanometres thick.	تبقى طبقة أكسيده الطبيعية بسمك بضعة نانومترات.
+The balance shows no change.	لا يُظهر الميزان أي تغيّر.
+CO2 is turning the hydroxide into carbonate.	يحوّل CO2 الهيدروكسيد إلى كربونات.
+Only a dry white crust of carbonate is left.	لم تبقَ إلا قشرة كربونات بيضاء جافة.
+All the hydroxide is now carbonate, still dissolved in water.	صار الهيدروكسيد كله كربونات لا تزال ذائبة في الماء.
+Still shiny.	لا يزال لامعاً.
+The surface turns grey: a layer of hydroxide is growing.	يرمادّ السطح: تنمو طبقة من الهيدروكسيد.
+A pale crust covers the metal and slows the attack.	قشرة فاتحة تغطي الفلز وتبطئ التفاعل.
+The pellets stay dry: this air has too little water.	تبقى الحبيبات جافة: ماء هذا الهواء قليل.
+The pellets are wet and begin to melt away.	الحبيبات رطبة وتبدأ بالذوبان.
+Still white: almost no water yet.	لا يزال أبيض: لا ماء تقريباً بعد.
+Only the pale monohydrate forms: this air is too dry for the blue salt.	يتكون أحادي الهيدرات الباهت فقط: هذا الهواء أجفّ من أن يعطي الملح الأزرق.
+The powder is turning blue as it takes up water.	يزرقّ المسحوق وهو يمتص الماء.
+Fully blue: every copper ion has its water.	أزرق بالكامل: نال كل أيون نحاس ماءه.
 # ── Bench: boiling, contents ─────────────────────────────
 {0} is not a liquid	{0} ليس سائلاً
 water-based solution (boiling-point elevation not modelled)	محلول مائي (ارتفاع درجة الغليان غير محسوب)
@@ -1639,3 +1825,104 @@ Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
 Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
 Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
 Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.
+{0}: {1} ({2}).	{0}: {1} ({2}).
+# ── Home screen ──────────────────────────────────────────
+Chemistry lab	مختبر الكيمياء
+Show me how	علّمني الاستخدام
+Light: lab	الإضاءة: مختبر
+Light: classroom	الإضاءة: صف
+Mix substances	مزج المواد
+Mix two substances and watch them react	امزج مادتين وشاهد تفاعلهما
+Burn substances	حرق المواد
+Light a fuel and colour its flame	أشعل وقوداً ولوّن لهبه
+Titration	المعايرة
+Heating	التسخين
+Flame test	كشف اللهب
+Guided experiments	تجارب موجّهة
+How is this worked out?	كيف حُسب هذا؟
+Hide the details	إخفاء التفاصيل
+# ── First-run guide ──────────────────────────────────────
+Skip the guide	تخطي الدليل
+Mixing  ·  {0} / {1}	المزج  ·  {0} / {1}
+Burning  ·  {0} / {1}	الحرق  ·  {0} / {1}
+Welcome to the chemistry lab	أهلاً بك في مختبر الكيمياء
+Learn the lab in two minutes: you will make a golden solid, then a green flame.	تعلّم المختبر في دقيقتين: ستصنع راسباً ذهبياً، ثم لهباً أخضر.
+Open the salts	افتح الأملاح
+Substances are sorted by kind, one colour for each.	المواد مرتبة حسب النوع، ولكل نوع لون.
+Choose potassium iodide	اختر يوديد البوتاسيوم
+The first substance goes into the beaker.	المادة الأولى توضع في الكأس.
+Choose lead nitrate	اختر نترات الرصاص
+The second one is poured onto the first.	المادة الثانية تُصب على الأولى.
+Press Mix	اضغط اخلط
+Both liquids are clear. Watch the colour!	السائلان شفافان. راقب اللون!
+A golden solid!	راسب ذهبي!
+Two clear liquids made solid lead iodide. It hardly dissolves, so it sinks.	سائلان شفافان كوّنا يوديد الرصاص الصلب. لا يكاد يذوب، فيترسب في القاع.
+Tap a reading	اضغط على القراءة
+It shows how the number was worked out.	يظهر لك كيف حُسب الرقم.
+Go to the home screen	انتقل إلى الشاشة الرئيسية
+Everything in the lab starts there.	منها يبدأ كل شيء في المختبر.
+Choose burning	اختر الحرق
+It has a bench of its own.	له طاولة خاصة به.
+Choose methanol	اختر الميثانول
+Its own flame is almost invisible, so a colour shows well.	لهبه يكاد لا يُرى، فيظهر اللون بوضوح.
+Add 5 mL of fuel	أضف 5 mL من الوقود
+More fuel makes a wider and taller flame.	كلما زاد الوقود اتسع اللهب وارتفع.
+Add boric acid	أضف حمض البوريك
+A pinch is enough to colour the flame.	رشة واحدة تكفي لتلوين اللهب.
+Light it	أشعله
+Now watch the flame.	والآن راقب اللهب.
+A green flame!	لهب أخضر!
+Boron gives it this colour. Try the other salts, or press the house to go home. Never try this outside a real lab.	البورون يعطيه هذا اللون. جرّب الأملاح الأخرى، أو اضغط على البيت للعودة. لا تجرّب هذا خارج مختبر حقيقي.
+Start exploring	ابدأ الاستكشاف
+
+# Mixtures of up to four substances (MixSequence, NoReaction)
+NO DATA FOR THIS MIXTURE	لا بيانات عن هذا الخليط
+Reaction between the dissolved ions	تفاعل بين الأيونات الذائبة
+Also happens: {0}, and {1} more	يحدث أيضاً: {0}، و{1} غيره
+Also happens: {0}	يحدث أيضاً: {0}
+Takes no part: {0}	لا يشارك: {0}
+{0}: The lab has no data for this mixture. That does not mean that nothing happens, or that mixing it is safe.	{0}: لا يملك المختبر بيانات عن هذا الخليط. هذا لا يعني أن شيئاً لا يحدث، ولا أن خلطه آمن.
+The lab has no data for this mixture.	لا يملك المختبر بيانات عن هذا الخليط.
+That does not mean that nothing happens, or that mixing it is safe.	هذا لا يعني أن شيئاً لا يحدث، ولا أن خلطه آمن.
+All the ions stay dissolved: no solid, gas or water can form from them.	تبقى كل الأيونات ذائبة: لا يمكن أن يتكوّن منها راسب أو غاز أو ماء.
+The liquids only mix.	السوائل تمتزج فقط.
+These substances react only when they are dissolved: add water (H₂O).	لا تتفاعل هذه المواد إلا وهي ذائبة: أضف الماء (H₂O).
+Dry solids hardly react at this temperature: their particles touch only at the surface.	المواد الصلبة الجافة لا تكاد تتفاعل عند هذه الحرارة: حبيباتها لا تتلامس إلا عند السطح.
+These gases only mix: they do not react with each other at this temperature.	هذه الغازات تمتزج فقط: لا يتفاعل بعضها مع بعض عند هذه الحرارة.
+{0} alone stays as it is: there is nothing in the beaker for it to react with.	تبقى المادة {0} وحدها كما هي: لا يوجد في الكأس ما تتفاعل معه.
+{0}: this reaction needs about {1} °C.	{0}: يحتاج هذا التفاعل إلى نحو {1} °C.
+{0}: this reaction needs a catalyst.	{0}: يحتاج هذا التفاعل إلى حفّاز.
+{0}: this reaction needs another medium.	{0}: يحتاج هذا التفاعل إلى وسط آخر.
+{0} does not come down: the mixture is too dilute to pass its solubility product.	لا يترسب {0}: الخليط مخفف فلا يبلغ ثابت حاصل الذوبان.
+The {0} solution is only diluted: no new substance forms.	يتخفف محلول {0} فقط: لا تتكوّن مادة جديدة.
+{0} mixes completely with water.	تمتزج المادة {0} بالماء امتزاجاً تاماً.
+No new substance forms.	لا تتكوّن مادة جديدة.
+{0} does not mix with water: it floats on top as a layer of its own.	لا تمتزج المادة {0} بالماء: تطفو فوقه طبقةً مستقلة.
+{0} neither dissolves nor reacts here: it stays a solid.	لا تذوب المادة {0} هنا ولا تتفاعل: تبقى صلبة.
+{0} hardly dissolves in water: it stays a solid.	لا تكاد المادة {0} تذوب في الماء: تبقى صلبة.
+{0} hardly dissolves in water and does not react at this temperature.	لا يكاد الغاز {0} يذوب في الماء، ولا يتفاعل عند هذه الحرارة.
+Milk only gets thinner: water does not make its protein clump together.	يتخفف الحليب فقط: الماء لا يجعل بروتينه يتكتل.
+N₂ is held together by a triple bond and hardly reacts at this temperature.	ترتبط ذرتا N₂ برابطة ثلاثية قوية، فلا يكاد يتفاعل عند هذه الحرارة.
+{0} is a noble gas: its outer electron shell is full, so it does not react.	الغاز {0} غاز نبيل: غلافه الإلكتروني الخارجي ممتلئ، لذلك لا يتفاعل.
+{0} is protected by its oxide layer, which nitric acid does not dissolve.	تحمي الفلز {0} طبقة أكسيد لا يذيبها حمض النيتريك.
+{0} is protected by its oxide layer, which this acid hardly dissolves in the cold.	تحمي الفلز {0} طبقة أكسيد لا يكاد هذا الحمض يذيبها وهو بارد.
+{0} is protected by its oxide layer, so the reaction does not start.	تحمي الفلز {0} طبقة أكسيد، فلا يبدأ التفاعل.
+{0} stands below hydrogen in the activity series: this acid cannot dissolve it.	يقع الفلز {0} تحت الهيدروجين في سلسلة النشاط: هذا الحمض لا يذيبه.
+{0} is covered at once by insoluble {1}, which stops the reaction.	يتغطى الفلز {0} فوراً بطبقة من {1} غير الذائب، فيتوقف التفاعل.
+{0} does not dissolve in a base; amphoteric metals such as Al and Zn do.	لا يذوب الفلز {0} في القاعدة؛ تذوب فيها الفلزات المترددة مثل Al وZn.
+{0} is less active than {1}, so it cannot push it out of its salt.	الفلز {0} أقل نشاطاً من {1}، فلا يستطيع أن يحل محله في ملحه.
+{0} in a solution of its own salt: as many atoms dissolve as come back, so nothing changes.	الفلز {0} في محلول ملحه: ما يذوب من ذراته يعود مثله، فلا يتغير شيء.
+{0} hardly reacts with cold water.	لا يكاد الفلز {0} يتفاعل مع الماء البارد.
+{0} hardly reacts with cold water and is less active than the metals of these salts.	لا يكاد الفلز {0} يتفاعل مع الماء البارد، وهو أقل نشاطاً من فلزات هذه الأملاح.
+{0} dissolved again	ذاب {0} مجدداً
+{0} came down first; the excess took it up again	ترسّب {0} أولاً، ثم أذابته الكمية الزائدة
+{0} in the mixture also takes or gives H+; its share is not modelled	{0} في الخليط يأخذ أيضاً H+ أو يعطيها، وحصته غير محسوبة
+some of the {0} stays dissolved and changes the pH; that is not modelled	يبقى جزء من {0} ذائباً ويغيّر pH، وهذا غير محسوب
+{0} is a layer of its own; the water with it is not modelled	{0} طبقة مستقلة، والماء الذي معها غير محسوب
+NO turns into toxic brown NO₂ in air.	يتحول NO في الهواء إلى غاز NO₂ البني السام.
+Work under a fume hood only.	اعمل داخل خزانة شفط الغازات فقط.
+Never store ammoniacal silver solutions: they can form explosive solids.	لا تخزّن أبداً محاليل الفضة الأمونياكية: قد تكوّن مواد صلبة متفجرة.
+Never mix bleach with an acid: toxic chlorine gas forms.	لا تخلط المبيّض بحمض أبداً: يتكوّن غاز الكلور السام.
+Never mix: toxic chlorine gas forms.	لا تخلطهما أبداً: يتكوّن غاز الكلور السام.
+He	He
+a mixture of a weak and a strong acid is not modelled	مزيج حمض ضعيف مع حمض قوي غير محسوب
