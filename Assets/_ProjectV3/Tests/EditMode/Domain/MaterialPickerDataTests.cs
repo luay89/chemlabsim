@@ -50,6 +50,28 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             }
         }
 
+        private static bool HasArabic(string text) => text.Any(ch => ch >= '\u0600' && ch <= '\u06FF');
+
+        [Test]
+        public void ThePicker_HasNoArabicInEnglish()
+        {
+            foreach (MaterialShelf shelf in Enum.GetValues(typeof(MaterialShelf)))
+                Assert.That(HasArabic(MaterialCatalog.NameEn(shelf)), Is.False, shelf.ToString());
+            foreach (var m in materials)
+            {
+                string text = m.GetDisplayName(0) + MaterialCatalog.StateEn(m.GetState()) + MaterialCatalog.HazardEn(m.hazardLevel) + m.stockLabel;
+                Assert.That(m.GetDisplayName(0), Is.Not.Empty, m.formula);
+                Assert.That(MaterialCatalog.StateEn(m.GetState()), Is.Not.Empty, m.formula);
+                Assert.That(HasArabic(text), Is.False, text);
+            }
+            foreach (var item in household.items)
+            {
+                Assert.That(item.noteEn.Length > 0, Is.EqualTo(item.noteAr.Length > 0), item.id);
+                Assert.That(item.warningEn.Length > 0, Is.EqualTo(item.warningAr.Length > 0), item.id);
+                Assert.That(HasArabic(item.nameEn + item.noteEn + item.warningEn), Is.False, item.id);
+            }
+        }
+
         [Test]
         public void EveryReactant_HasAMaterialRecord()
         {

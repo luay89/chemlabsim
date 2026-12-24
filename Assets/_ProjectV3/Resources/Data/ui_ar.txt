@@ -431,7 +431,7 @@ the state of {0} is not known	حالة {0} غير معروفة
 the reagent	المادة
 level not to scale: {0}	المستوى ليس بالمقياس: {0}
 more than the beaker holds (≈ {0} mL)	أكثر مما تسع الكأس (≈ {0} mL)
-{0} · above the 100 mL mark	{0} · فوق علامة 100 mL
+{0} · above the {1} mL mark	{0} · فوق علامة {1} mL
 no density	لا كثافة
 no liquid	لا سائل
 no reagent A	لا مادة A
@@ -441,7 +441,7 @@ all boiled away	تبخر كله
 liquid left (heating model)	السائل الباقي (نموذج التسخين)
 liquid left while boiling (time ×20)	السائل الباقي أثناء الغليان (الزمن ×20)
 {0} mL + {1} mL added (additive)	{0} mL + {1} mL مضافة (تُجمع)
-more than the 50 mL cylinder holds	أكثر مما يسع المخبار 50 mL
+more than the {0} mL cylinder holds	أكثر مما يسع المخبار {0} mL
 no amount	لا كمية
 no {0} solid	لا يوجد {0} صلب
 too dilute: below its solubility product, all {0} stays dissolved	مخفف جداً: دون حاصل الذوبان، يبقى {0} كله ذائباً

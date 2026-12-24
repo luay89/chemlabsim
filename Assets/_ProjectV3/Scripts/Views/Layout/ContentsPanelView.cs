@@ -1,4 +1,4 @@
-// ChemLabSim v3 — live contents of the beaker (first panel of the Result tab), in Arabic
+// ChemLabSim v3 — live contents of the beaker (first panel of the Result tab), in both languages
 // Every substance with its amount, mass, state and concentration; the liquid volume; pH and
 // temperature as the probes on the bench show them (K, °C and °F); the indicators' colours at that
 // pH; then the balanced equation, the net ionic equation and why the reaction happens.
@@ -62,10 +62,9 @@ namespace ChemLabSimV3.Views.Layout
 
         private void Build(RectTransform panel)
         {
-            UiKit.SetArabic(panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>(), "محتويات الكأس الآن");
-            panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>().alignment = TextAlignmentOptions.Right;
+            BilingualText.Set(panel.Find("PanelTitle").GetComponent<TextMeshProUGUI>(), "IN THE BEAKER NOW", "محتويات الكأس الآن");
 
-            stageText = Arabic(panel, "Stage", 14f, LabTheme.MutedText);
+            stageText = Sided(panel, "Stage", 14f, LabTheme.MutedText);
             rows = Column(panel, "Rows", 4f);
             readingText = UiKit.Text(panel, "Readings", 15f, LabTheme.TextColor);
 
@@ -84,30 +83,31 @@ namespace ChemLabSimV3.Views.Layout
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 9f;
                 label.fontSizeMax = 12f;
-                UiKit.SetArabic(label, IndicatorNameAr(Indicators.All[i].Name));
+                BilingualText.Set(label, IndicatorNameEn(Indicators.All[i].Name), IndicatorNameAr(Indicators.All[i].Name));
                 indicators.Insert(0, (dot, label));
             }
 
-            equationTitle = Heading(panel, "EquationTitle", "المعادلة الموزونة");
+            equationTitle = Heading(panel, "EquationTitle", "Balanced equation", "المعادلة الموزونة");
             equationText = UiKit.Text(panel, "Equation", 16f, LabTheme.TextColor);
-            ionicTitle = Heading(panel, "IonicTitle", "المعادلة الأيونية الصافية");
+            ionicTitle = Heading(panel, "IonicTitle", "Net ionic equation", "المعادلة الأيونية الصافية");
             ionicText = UiKit.Text(panel, "Ionic", 16f, LabTheme.TextColor);
-            whyTitle = Heading(panel, "WhyTitle", "لماذا يحدث هذا؟");
-            whyText = Arabic(panel, "Why", 16f, LabTheme.TextColor);
+            whyTitle = Heading(panel, "WhyTitle", "Why does this happen?", "لماذا يحدث هذا؟");
+            whyText = Sided(panel, "Why", 16f, LabTheme.TextColor);
         }
 
-        private static TextMeshProUGUI Arabic(RectTransform parent, string name, float size, Color colour)
+        /// <summary>At the left; BilingualText moves it to the right in Arabic.</summary>
+        private static TextMeshProUGUI Sided(RectTransform parent, string name, float size, Color colour)
         {
             var t = UiKit.Text(parent, name, size, colour);
-            t.alignment = TextAlignmentOptions.TopRight;
+            t.alignment = TextAlignmentOptions.TopLeft;
             return t;
         }
 
-        private static TextMeshProUGUI Heading(RectTransform parent, string name, string text)
+        private static TextMeshProUGUI Heading(RectTransform parent, string name, string english, string arabic)
         {
-            var t = Arabic(parent, name, 13f, LabTheme.TitleColor);
+            var t = Sided(parent, name, 13f, LabTheme.TitleColor);
             t.fontStyle = FontStyles.Bold;
-            UiKit.SetArabic(t, text);
+            BilingualText.Set(t, english, arabic);
             return t;
         }
 
@@ -248,20 +248,25 @@ namespace ChemLabSimV3.Views.Layout
                 : mixed ? VesselContents.After(null, new AmountEvaluation { Lines = Lines(input.CurrentAmounts()) }, false, false, 0)
                         : VesselContents.Before(input.CurrentAmounts());
 
-            StageText = titrating ? "معايرة جارية. الحجم والتركيز في لوحة المعايرة (تبويب «تجارب» (Tests))."
-                      : heating ? "تجربة تسخين. كمية السائل والبخار في لوحة التسخين (تبويب «تجارب» (Tests))."
-                      : Stage(contents, mixed && outcome.Reaction == null);
-            UiKit.SetArabic(stageText, StageText);
+            bool notFound = mixed && outcome.Reaction == null;
+            string stageEn = titrating ? "Titration running. Volume and concentration are in the titration panel (Tests tab)."
+                           : heating ? "Heating experiment. The amounts of liquid and vapour are in the heating panel (Tests tab)."
+                           : StageEn(contents, notFound);
+            string stageAr = titrating ? "معايرة جارية. الحجم والتركيز في لوحة المعايرة (تبويب «تجارب» (Tests))."
+                           : heating ? "تجربة تسخين. كمية السائل والبخار في لوحة التسخين (تبويب «تجارب» (Tests))."
+                           : StageAr(contents, notFound);
+            StageText = BilingualText.InArabic ? stageAr : stageEn;
+            BilingualText.Set(stageText, stageEn, stageAr);
 
             var text = new StringBuilder();
             int shown = elsewhere ? 0 : contents.Lines.Count;
             for (int i = 0; i < shown; i++)
             {
                 if (i == lines.Count) lines.Add(NewLine());
-                string name = Name(contents.Lines[i]), amount = Amount(contents.Lines[i]);
+                string amount = Amount(contents.Lines[i]);
                 lines[i].Row.SetActive(true);
-                UiKit.SetArabic(lines[i].Name, name);
-                lines[i].Amount.text = amount;
+                BilingualText.Set(lines[i].Name, Name(contents.Lines[i], false), Name(contents.Lines[i], true));
+                BilingualText.Set(lines[i].Amount, amount, amount);
                 text.Append(contents.Lines[i].Formula).Append(' ').Append(amount).Append('\n');
             }
             for (int i = shown; i < lines.Count; i++) lines[i].Row.SetActive(false);
@@ -313,20 +318,35 @@ namespace ChemLabSimV3.Views.Layout
             Toggle(equationTitle, equationText, equation);
             Toggle(ionicTitle, ionicText, reaction != null && outcome.Proceeded ? NetIonicEquation.Of(reaction).Text() : string.Empty);
 
-            WhyText = notFound ? ReactionWhyAr.NoReaction(input.CurrentAmounts().ConvertAll(a => a.Formula)) : Why(reaction);
+            string whyEn = string.Empty, whyAr = string.Empty;
+            if (notFound)
+            {
+                var reagents = input.CurrentAmounts().ConvertAll(a => a.Formula);
+                whyEn = ReactionWhyEn.NoReaction(reagents);
+                whyAr = ReactionWhyAr.NoReaction(reagents);
+            }
+            else if (reaction != null)
+            {
+                whyEn = Why(reaction.explanation_en ?? string.Empty, WhyNot(reaction, false), "\nUnder the right conditions: ");
+                whyAr = Why(ReactionWhyAr.Explain(reaction), WhyNot(reaction, true), "\nعند توفر الظروف: ");
+            }
+            WhyText = BilingualText.InArabic ? whyAr : whyEn;
             whyTitle.gameObject.SetActive(WhyText.Length > 0);
             whyText.gameObject.SetActive(WhyText.Length > 0);
-            UiKit.SetArabic(whyText, WhyText);
+            BilingualText.Set(whyText, whyEn, whyAr);
         }
 
-        private string Why(ReactionEntry reaction)
+        private string Why(string explain, string whyNot, string otherwise)
         {
-            if (reaction == null) return string.Empty;
-            string explain = ReactionWhyAr.Explain(reaction);
             if (outcome.Proceeded && outcome.Complete) return explain;
-            var conditions = input.CurrentInput;
-            string whyNot = ReactionWhyAr.WhyNot(reaction, result, conditions.Temperature, conditions.HasElectricCurrent, conditions.HasCatalyst);
-            return outcome.Proceeded ? whyNot + "\n" + explain : whyNot + "\nعند توفر الظروف: " + explain;
+            return outcome.Proceeded ? whyNot + "\n" + explain : whyNot + otherwise + explain;
+        }
+
+        private string WhyNot(ReactionEntry reaction, bool arabic)
+        {
+            var c = input.CurrentInput;
+            return arabic ? ReactionWhyAr.WhyNot(reaction, result, c.Temperature, c.HasElectricCurrent, c.HasCatalyst)
+                          : ReactionWhyEn.WhyNot(reaction, result, c.Temperature, c.HasElectricCurrent, c.HasCatalyst);
         }
 
         private static void Toggle(TextMeshProUGUI title, TextMeshProUGUI body, string text)
@@ -341,31 +361,44 @@ namespace ChemLabSimV3.Views.Layout
         private (GameObject, TextMeshProUGUI, TextMeshProUGUI) NewLine()
         {
             var row = Column(rows, "Substance", 0f);
-            var name = Arabic(row, "Name", 15f, LabTheme.TextColor);
+            var name = Sided(row, "Name", 15f, LabTheme.TextColor);
             var amount = UiKit.Text(row, "Amount", 14f, LabTheme.TextColor);
-            amount.alignment = TextAlignmentOptions.TopRight;
+            amount.alignment = TextAlignmentOptions.TopLeft;
             return (row.gameObject, name, amount);
         }
 
-        private string Name(ContentLine line)
+        private string Name(ContentLine line, bool arabic)
         {
-            string name = input.TryGetMaterial(line.Formula, out var material) ? material.GetDisplayName(1) : string.Empty;
-            string formula = ReactionWhyAr.Unicode(line.Formula);
+            string name = input.TryGetMaterial(line.Formula, out var material) ? material.GetDisplayName(arabic ? 1 : 0) : string.Empty;
+            string formula = ReactionWhyAr.Unicode(line.Formula), mixture = Mixture(line.Formula, arabic);
             // Names of mixtures (milk, casein, whey) are not formulas.
-            string head = name.Length == 0 ? MixtureAr(line.Formula) ?? $"<b>{formula}</b>"
-                        : MixtureAr(line.Formula) != null || name == line.Formula ? $"<b>{name}</b>" : $"<b>{name}</b>  {formula}";
-            string state = StateAr(line);
+            string head = name.Length == 0 ? mixture ?? $"<b>{formula}</b>"
+                        : mixture != null || name == line.Formula ? $"<b>{name}</b>" : $"<b>{name}</b>  {formula}";
+            string state = arabic ? StateAr(line) : StateEn(line);
             return state.Length > 0 ? $"{head}  <color={Muted}>{state}</color>" : head;
         }
 
-        private static string MixtureAr(string formula)
+        private static string Mixture(string formula, bool arabic)
         {
             switch (formula)
             {
-                case "Milk":   return "حليب";
-                case "Casein": return "كازين متخثر";
-                case "Whey":   return "مصل الحليب";
+                case "Milk":   return arabic ? "حليب" : "Milk";
+                case "Casein": return arabic ? "كازين متخثر" : "Curdled casein";
+                case "Whey":   return arabic ? "مصل الحليب" : "Whey";
                 default:       return null;
+            }
+        }
+
+        private static string StateEn(ContentLine line)
+        {
+            if (line.Role == ContentRole.Waiting) return MaterialCatalog.StateEn(line.State) + ", waiting to be poured";
+            if (line.Role != ContentRole.Product) return MaterialCatalog.StateEn(line.State);
+            switch (line.State)
+            {
+                case "s":  return "solid product";
+                case "g":  return "gas formed, leaving the beaker";
+                case "aq": return "dissolved product";
+                default:   return MaterialCatalog.StateEn(line.State) + " product";
             }
         }
 
@@ -392,7 +425,24 @@ namespace ChemLabSimV3.Views.Layout
             return sb.ToString();
         }
 
-        private static string Stage(VesselContents contents, bool notFound)
+        private static string StageEn(VesselContents contents, bool notFound)
+        {
+            if (contents.Lines.Count == 0) return "The beaker is empty. Choose a substance from the coloured bar.";
+            switch (contents.Stage)
+            {
+                case ContentsStage.BeforeMixing:
+                    return contents.Lines.Count > 1 ? "Before mixing. Press Mix to pour in the second substance." : "One substance in the beaker.";
+                case ContentsStage.NotReacted:
+                    return notFound ? "The substances are mixed; no reaction between them is on record." : $"<color={Amber}>The reaction has not started.</color>";
+                case ContentsStage.Reacting:       return $"<color={Amber}>The reaction is running.</color>";
+                case ContentsStage.Finished:       return $"<color={Green}>The reaction is complete.</color> The water of the solutions is not listed.";
+                case ContentsStage.PartlyReacted:  return $"<color={Amber}>Partial reaction.</color> No amounts are given, because how far it went is not known.";
+                case ContentsStage.Equilibrium:    return $"<color={Amber}>Reversible reaction.</color> It stops at equilibrium, for which the lab calculates no amounts.";
+                default:                           return $"<color={Amber}>Amounts not calculated</color>: data of one of the substances is missing.";
+            }
+        }
+
+        private static string StageAr(VesselContents contents, bool notFound)
         {
             if (contents.Lines.Count == 0) return "الكأس فارغة. اختر مادة من الشريط الملوّن.";
             switch (contents.Stage)
@@ -413,6 +463,9 @@ namespace ChemLabSimV3.Views.Layout
         public static string Temperatures(double celsius)
             => string.Format(CultureInfo.InvariantCulture, "{0:0.0} K  |  {1:0.0} °C  |  {2:0.0} °F",
                              celsius + 273.15, celsius, celsius * 9.0 / 5.0 + 32.0);
+
+        public static string IndicatorNameEn(string name)
+            => string.IsNullOrEmpty(name) ? string.Empty : char.ToUpperInvariant(name[0]) + name.Substring(1);
 
         public static string IndicatorNameAr(string name)
         {

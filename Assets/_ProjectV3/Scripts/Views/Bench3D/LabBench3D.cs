@@ -17,7 +17,7 @@
 //   solution (aq / liquid present) → liquid column, precipitate, bubbles
 //   dry (solids + gases only)      → solid layer that turns into the solid product, no liquid
 //   molten (liquid product, ≥ 300 °C) → thin glowing melt (thermite)
-// Volume: the beaker is a 100 mL beaker with a printed scale (GraduatedScale, GlasswareScale);
+// Volume: the beaker is a 100 mL beaker, or a larger one that holds the whole mix, with a printed scale (GraduatedScale, GlasswareScale);
 // the liquid surface stands at the mark of the volume worked out from the student's amounts
 // (VesselVolume) — reagent A before mixing, all reagents after — and a small tag reads it out.
 // When the volume cannot be worked out the level is illustrative and the tag says why.
@@ -52,7 +52,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private const float InnerRadius = OuterRadius - Wall;
         private const float LiquidBottom = BaseThick + 0.003f;
         private const float MaxFill     = Height - BaseThick - 0.08f;   // world height available for contents
-        private const float BeakerMarkHeight = 0.80f;                   // height of the 100 mL mark above the inside bottom
+        private const float BeakerMarkHeight = 0.80f;                   // height of the capacity mark above the inside bottom
 
         // ── Look ────────────────────────────────────────────────────────
         private static readonly Color Background   = new Color(0.018f, 0.022f, 0.032f);
@@ -377,15 +377,7 @@ namespace ChemLabSimV3.Views.Bench3D
             glassFrontMat = Bench3DMeshes.Glass(GlassTint, 3010, CullMode.Back);
             AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat).layer = HotPlate.NoPlateLightLayer;
 
-            // Printed volume scale on the side facing the camera: a 100 mL beaker, marks every
-            // 10 mL, numbers every 20 mL. Beaker marks are approximate.
-            beakerScale = GraduatedScale.Beaker100(BeakerMarkHeight);
-            GlasswareScale.Build(beaker, beakerScale, new GlasswareScale.Style
-            {
-                Radius = OuterRadius, ZeroY = LiquidBottom, CentreDegrees = -22f,
-                MinorLength = 0.07f, MajorLength = 0.12f, MinorThickness = 0.006f, MajorThickness = 0.009f,
-                FontSize = 0.6f, UnitText = "mL (approx.)"
-            });
+            UseBeaker(GraduatedScale.Beaker100(BeakerMarkHeight));
 
             // Liquid column (height 1, scaled on Y to the current fill).
             var liquidShader = Shader.Find("ChemLabSim/Liquid");
@@ -790,7 +782,7 @@ namespace ChemLabSimV3.Views.Bench3D
             bool hasAmount = labInput.TryGetAmount(slot, out double v, out string unit);
             card.Caption.text = LabelCaption(mat, hasAmount, v, unit);
             if (slot == 1 && pourFlask != null && pourFlask.Overfull)
-                card.Caption.text += "\n<color=#FFBD47>more than the 50 mL cylinder holds</color>";
+                card.Caption.text += $"\n<color=#FFBD47>more than the {pourFlask.Scale.CapacityMl:0} mL cylinder holds</color>";
         }
 
         /// <summary>Second line of a reagent label: the amount and, for a solution, the bottle's concentration.</summary>
@@ -997,6 +989,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             RefreshBoilingPoint();
             SetPlating(0f);
+            FitBeakerToMix();
             beakerVolume = VolumeOfReagentA();
             SetIdle(previewState, previewHex);
             // The mix's results have already arrived; they are shown when the pour reaches the beaker.
@@ -1084,6 +1077,44 @@ namespace ChemLabSimV3.Views.Bench3D
             return true;
         }
 
+        private GameObject printedScale;
+        /// <summary>Capacity of the beaker in use (screenshot checks).</summary>
+        public double BeakerMl => beakerScale != null ? beakerScale.CapacityMl : 0;
+
+        // The printed volume scale, on the side facing the camera. Beaker marks are approximate.
+        // Every size is drawn equally tall, so the bench around it stays the same.
+        private void UseBeaker(GraduatedScale scale)
+        {
+            beakerScale = scale;
+            if (printedScale != null)
+            {
+                printedScale.SetActive(false);   // Destroy waits for the end of the frame
+                Destroy(printedScale);
+            }
+            printedScale = GlasswareScale.Build(beakerRoot, scale, new GlasswareScale.Style
+            {
+                Radius = OuterRadius, ZeroY = LiquidBottom, CentreDegrees = -22f,
+                MinorLength = 0.07f, MajorLength = 0.12f, MinorThickness = 0.006f, MajorThickness = 0.009f,
+                FontSize = 0.6f, UnitText = "mL (approx.)"
+            });
+        }
+
+        /// <summary>Takes the smallest beaker for this volume, or only a larger one while an experiment runs.</summary>
+        private void FitBeaker(double ml, bool onlyLarger = false)
+        {
+            var fitting = GraduatedScale.BeakerFor(ml, BeakerMarkHeight);
+            if (beakerScale != null && (fitting.CapacityMl == beakerScale.CapacityMl || onlyLarger && fitting.CapacityMl < beakerScale.CapacityMl)) return;
+            UseBeaker(fitting);
+        }
+
+        /// <summary>The beaker is chosen before mixing, so that everything the student has set out fits into it.</summary>
+        private void FitBeakerToMix()
+        {
+            var all = VolumeOfMix();
+            var first = VolumeOfReagentA();
+            FitBeaker(all.Known ? all.Ml : first.Known ? first.Ml : 0);
+        }
+
         /// <summary>Volume of reagent A alone (the beaker before mixing).</summary>
         private VolumeReading VolumeOfReagentA()
         {
@@ -1124,7 +1155,7 @@ namespace ChemLabSimV3.Views.Bench3D
             string ml = beakerVolume.Ml.ToString(beakerVolume.Ml >= 10 ? "0" : "0.#", System.Globalization.CultureInfo.InvariantCulture);
             string caption = beakerVolume.Basis;
             if (beakerVolume.Ml > BrimMl) caption = $"more than the beaker holds (≈ {BrimMl:0} mL)";
-            else if (beakerScale.Exceeds(beakerVolume.Ml)) caption += " · above the 100 mL mark";
+            else if (beakerScale.Exceeds(beakerVolume.Ml)) caption += $" · above the {beakerScale.CapacityMl:0} mL mark";
             return new[] { $"{ml} mL", caption };
         }
 
@@ -1147,6 +1178,7 @@ namespace ChemLabSimV3.Views.Bench3D
             calculatedDeltaC = float.NaN;   // StoichiometryEvaluatedEvent follows with this mix's value
             mixAmounts = null;
             mixVolume = VolumeOfMix();
+            if (mixVolume.Known) FitBeaker(mixVolume.Ml, onlyLarger: true);
             experimentSignature = ExperimentSignature();
         }
 
@@ -1164,6 +1196,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 if (hotPlate != null) hotPlate.TargetC = benchTemperatureC;
                 if (!reacting && (pourFlask == null || !pourFlask.Busy))
                 {
+                    FitBeakerToMix();
                     beakerVolume = VolumeOfReagentA();
                     foamTarget = 0f;
                     SetIdle(previewState, previewHex);
@@ -1178,6 +1211,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // The plate's ring shows only that the heater is on (its surface temperature is not modelled).
             if (hotPlate != null) hotPlate.TargetC = e.HeaterOn ? 150f : benchTemperatureC;
 
+            if (!double.IsNaN(e.LiquidMl)) FitBeaker(e.LiquidMl + System.Math.Max(0, e.SolidMl), onlyLarger: true);
             beakerVolume = double.IsNaN(e.LiquidMl)
                 ? VolumeReading.Unknown("no density")
                 : VolumeReading.Of(e.LiquidMl, e.Phase == SamplePhase.Empty ? "all boiled away" : "liquid left (heating model)");
@@ -1201,6 +1235,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 titrationShown = false;
                 if (!reacting && (pourFlask == null || !pourFlask.Busy))
                 {
+                    FitBeakerToMix();
                     beakerVolume = VolumeOfReagentA();
                     SetIdle(previewState, previewHex);
                 }
@@ -1208,6 +1243,9 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             titrationShown = true;
             SetIdle(previewState, previewHex);
+            // Room for twice the volume at the equivalence point, as in the glass a chemist would take.
+            double room = e.EquivalenceMl > 0 && e.EquivalenceMl < 2500 ? 2 * e.EquivalenceMl : 0;
+            FitBeaker(e.AnalyteMl + System.Math.Max(room, e.Point.AddedMl), onlyLarger: true);
             beakerVolume = VolumeReading.Of(e.AnalyteMl + e.Point.AddedMl,
                 $"{e.AnalyteMl:0.##} mL + {e.Point.AddedMl:0.##} mL added (additive)");
             liquidTarget = LevelFor(beakerVolume, 0.55f);
@@ -1226,7 +1264,8 @@ namespace ChemLabSimV3.Views.Bench3D
             lastReaction = null;
             calculatedDeltaC = float.NaN;
             mixAmounts = null;
-            mixVolume = VolumeOfMix();   // the liquids still mix; without this the last experiment's volume stayed
+            mixVolume = VolumeOfMix();
+            if (mixVolume.Known) FitBeaker(mixVolume.Ml, onlyLarger: true);   // the liquids still mix; without this the last experiment's volume stayed
         }
 
         private void OnStoichiometry(StoichiometryEvaluatedEvent e)

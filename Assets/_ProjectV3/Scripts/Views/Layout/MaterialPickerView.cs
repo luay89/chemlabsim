@@ -1,4 +1,4 @@
-// ChemLabSim v3 — material picker: a coloured category bar in Arabic above the hint line
+// ChemLabSim v3 — material picker: a coloured category bar above the hint line, in both languages
 // A category opens a sheet of cards. A card's stripe has the colour from MaterialCatalog (strong
 // acid red, weak acid orange, base purple, otherwise the substance's own colour); below the name
 // are its formula, state and hazard level. Tapping a card puts the substance in reagent A or B
@@ -92,7 +92,8 @@ namespace ChemLabSimV3.Views.Layout
         {
             barScroll = Scroll(root, "CategoryBar", horizontal: true, out bar);
             Fill((RectTransform)barScroll.transform);
-            var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            barLayout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var layout = barLayout;
             layout.spacing = Gap;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -100,9 +101,8 @@ namespace ChemLabSimV3.Views.Layout
             foreach (var s in MaterialCatalog.Shelves)
             {
                 var chosen = s;
-                var button = Button(bar, "Shelf_" + s, MaterialCatalog.NameAr(s), Hex(MaterialCatalog.ColourOf(s)), 15f, () => Toggle(chosen));
+                var button = Button(bar, "Shelf_" + s, MaterialCatalog.NameEn(s), MaterialCatalog.NameAr(s), Hex(MaterialCatalog.ColourOf(s)), 15f, () => Toggle(chosen));
                 button.gameObject.AddComponent<LayoutElement>().minWidth = ChipWidth;
-                button.transform.SetAsFirstSibling();   // the first category stands at the right
                 chips[s] = (Image)button.targetGraphic;
             }
 
@@ -113,35 +113,36 @@ namespace ChemLabSimV3.Views.Layout
             sheet.anchoredPosition = new Vector2(0f, Gap);
             LabTheme.Round(sheet.gameObject.AddComponent<Image>(), new Color(0.05f, 0.075f, 0.12f, 0.97f));
 
-            // Header, right to left: where the substance goes, how strong, close.
+            // Header: where the substance goes, how strong, close (from the right in Arabic).
             var header = Rect("Header", sheet);
             header.anchorMin = new Vector2(0f, 1f);
             header.anchorMax = Vector2.one;
             header.offsetMin = new Vector2(10f, -50f);
             header.offsetMax = new Vector2(-10f, -8f);
-            var hl = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            headerLayout = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var hl = headerLayout;
             hl.spacing = Gap;
             hl.childControlWidth = hl.childControlHeight = true;
             hl.childForceExpandWidth = false;
             hl.childForceExpandHeight = true;
-            Sized(Button(header, "ClosePicker", "إغلاق", LabTheme.ControlColor, 14f, Close), 64f, 0f);
+            Sized(Button(header, "ClosePicker", "Close", "إغلاق", LabTheme.ControlColor, 14f, Close), 64f, 0f);
             for (int i = BottleChoice.Dilutions.Length - 1; i >= 0; i--)
             {
                 int d = BottleChoice.Dilutions[i];
-                var b = Button(header, "Dilution_" + d, d == 1 ? "مركّز" : "1/" + d, LabTheme.ControlColor, 14f, () => SetDilution(d));
+                var b = Button(header, "Dilution_" + d, d == 1 ? "Stock" : "1/" + d, d == 1 ? "مركّز" : "1/" + d, LabTheme.ControlColor, 14f, () => SetDilution(d));
                 Sized(b, 52f, 0f);
                 dilutionImages.Add((d, (Image)b.targetGraphic));
             }
             for (int i = 1; i >= 0; i--)
             {
                 int target = i;
-                var b = Button(header, i == 0 ? "ToReagentA" : "ToReagentB", i == 0 ? "A: في الكأس" : "B: تُصب عليه", LabTheme.ControlColor, 14f, () => SetSlot(target));
+                var b = Button(header, i == 0 ? "ToReagentA" : "ToReagentB", i == 0 ? "A: in the beaker" : "B: poured in", i == 0 ? "A: في الكأس" : "B: تُصب عليه", LabTheme.ControlColor, 14f, () => SetSlot(target));
                 Sized(b, 90f, 1f);
                 slotImages[i] = (Image)b.targetGraphic;
             }
 
             info = UiKit.Text(sheet, "Info", 14f, LabTheme.TextColor);
-            info.alignment = TextAlignmentOptions.MidlineRight;
+            info.alignment = TextAlignmentOptions.MidlineLeft;   // BilingualText turns it round
             info.enableAutoSizing = true;
             info.fontSizeMin = 10f;
             info.fontSizeMax = 14f;
@@ -155,35 +156,52 @@ namespace ChemLabSimV3.Views.Layout
             Fill(area);
             area.offsetMin = new Vector2(10f, 58f);
             area.offsetMax = new Vector2(-10f, -56f);
-            var grid = cards.gameObject.AddComponent<GridLayoutGroup>();
+            grid = cards.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = CardSize;
             grid.spacing = new Vector2(Gap, Gap);
-            grid.startCorner = GridLayoutGroup.Corner.UpperRight;
             grid.childAlignment = TextAnchor.UpperCenter;
 
             sheet.gameObject.SetActive(false);
+            SetDirection();
             Highlight();
         }
+
+        private HorizontalLayoutGroup barLayout, headerLayout;
+        private GridLayoutGroup grid;
+
+        /// <summary>The first category, slot A and the first card stand where reading starts.</summary>
+        private void SetDirection()
+        {
+            bool arabic = BilingualText.InArabic;
+            barLayout.reverseArrangement = arabic;
+            headerLayout.reverseArrangement = !arabic;   // built from the left end of the Arabic order
+            grid.startCorner = arabic ? GridLayoutGroup.Corner.UpperRight : GridLayoutGroup.Corner.UpperLeft;
+            toFirst = 2;
+        }
+
+        private void OnLanguageChanged(LanguageChangedEvent e) => SetDirection();
 
         private float barWidth;
         private int toFirst = 2;   // frames until the new width is laid out
 
-        // The first categories (water, acids) are at the right end; a new width starts there again.
+        // The first categories (water, acids) are at the end where reading starts; a new width starts there again.
         private void LateUpdate()
         {
-            if (toFirst > 0 && --toFirst == 0) barScroll.horizontalNormalizedPosition = 1f;
+            if (toFirst > 0 && --toFirst == 0) barScroll.horizontalNormalizedPosition = BilingualText.InArabic ? 1f : 0f;
         }
 
         private void OnEnable()
         {
             EventBus.Subscribe<ReactionEvaluatedEvent>(OnMixed);
             EventBus.Subscribe<ReactionNotFoundEvent>(OnNotFound);
+            EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<ReactionEvaluatedEvent>(OnMixed);
             EventBus.Unsubscribe<ReactionNotFoundEvent>(OnNotFound);
+            EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         // The sheet covers part of the bench, so it leaves when the student mixes.
@@ -206,7 +224,8 @@ namespace ChemLabSimV3.Views.Layout
                 slot = 0;
                 dilution = 1;
                 lastPick = null;
-                SetInfo("اختر المادة التي في الكأس (A)، ثم المادة التي تُصب عليها (B)، ثم اضغط «اخلط» (Mix).");
+                SetInfo("Choose the substance in the beaker (A), then the one poured into it (B), then press Mix.",
+                        "اختر المادة التي في الكأس (A)، ثم المادة التي تُصب عليها (B)، ثم اضغط «اخلط» (Mix).");
             }
             shelf = chosen;
             sheet.gameObject.SetActive(true);
@@ -252,7 +271,8 @@ namespace ChemLabSimV3.Views.Layout
             for (int i = 0; i < slots.Length; i++)
                 if (i != target && slots[i] == bottle.Formula)
                 {
-                    SetInfo($"هذه المادة موجودة في الخانة {"ABCD"[i]}. اختر مادة مختلفة.");
+                    SetInfo($"This substance is already in slot {"ABCD"[i]}. Choose another one.",
+                            $"هذه المادة موجودة في الخانة {"ABCD"[i]}. اختر مادة مختلفة.");
                     return false;
                 }
 
@@ -261,23 +281,26 @@ namespace ChemLabSimV3.Views.Layout
             if (!input.SelectBottle(target, bottle)) return false;
             lastPick = bottle;
             lastSlot = target;
-            SetInfo(Describe(bottle, bottle.AsMaterial(lab), target));
+            var chosen = bottle.AsMaterial(lab);
+            SetInfo(Describe(bottle, chosen, target, false), Describe(bottle, chosen, target, true));
             return true;
         }
 
-        private static string Describe(BottleChoice bottle, ChemicalMaterial m, int target)
+        private static string Describe(BottleChoice bottle, ChemicalMaterial m, int target, bool arabic)
         {
-            string text = $"<b>{(target == 0 ? "A" : "B")}: {m.GetDisplayName(1)}</b>";
-            if (m.stockConcentrationM > 0f) text += "، التركيز " + BottleChoice.Molar(m.stockConcentrationM);
-            if (bottle.Product != null && bottle.Product.noteAr.Length > 0) text += ". " + bottle.Product.noteAr;
-            if (bottle.Product != null && bottle.Product.warningAr.Length > 0) text += $" <color=#FF8A7A>{bottle.Product.warningAr}</color>";
+            string text = $"<b>{(target == 0 ? "A" : "B")}: {m.GetDisplayName(arabic ? 1 : 0)}</b>";
+            if (m.stockConcentrationM > 0f) text += (arabic ? "، التركيز " : ", concentration ") + BottleChoice.Molar(m.stockConcentrationM);
+            if (bottle.Product == null) return text;
+            string note = arabic ? bottle.Product.noteAr : bottle.Product.noteEn, warning = arabic ? bottle.Product.warningAr : bottle.Product.warningEn;
+            if (note.Length > 0) text += ". " + note;
+            if (warning.Length > 0) text += $" <color=#FF8A7A>{warning}</color>";
             return text;
         }
 
-        private void SetInfo(string text)
+        private void SetInfo(string english, string arabic)
         {
-            InfoText = text;
-            UiKit.SetArabic(info, text);
+            InfoText = BilingualText.InArabic ? arabic : english;
+            BilingualText.Set(info, english, arabic);
         }
 
         private void Highlight()
@@ -319,7 +342,7 @@ namespace ChemLabSimV3.Views.Layout
         private void MaterialCard(string id, BottleChoice bottle, ChemicalMaterial lab)
         {
             var m = bottle.AsMaterial(lab);
-            var card = Card("Card_" + id, Hex(MaterialCatalog.CardColour(m)), m.GetDisplayName(1));
+            var card = Card("Card_" + id, Hex(MaterialCatalog.CardColour(m)), m.GetDisplayName(0), m.GetDisplayName(1));
             card.gameObject.AddComponent<Button>().onClick.AddListener(
                 () => PickNew(new BottleChoice { Formula = bottle.Formula, Product = bottle.Product }));
 
@@ -327,14 +350,17 @@ namespace ChemLabSimV3.Views.Layout
             formula.text = bottle.Formula == "Milk" ? string.Empty : Data.ChemText.Formula(bottle.Formula);
             var foot = Line(card, "State", 0.03f, 0.26f, 12f, LabTheme.MutedText);
             string strength = m.stockConcentrationM > 0f ? " " + BottleChoice.Molar(m.stockConcentrationM) : string.Empty;
-            string hazard = MaterialCatalog.HazardAr(m.hazardLevel);
-            UiKit.SetArabic(foot, MaterialCatalog.StateAr(m.GetState()) + strength + (hazard.Length > 0 ? $"، <color={HazardColour(m.hazardLevel)}>{hazard}</color>" : string.Empty));
+            BilingualText.Set(foot, MaterialCatalog.StateEn(m.GetState()) + strength + Hazard(", ", MaterialCatalog.HazardEn(m.hazardLevel), m.hazardLevel),
+                                    MaterialCatalog.StateAr(m.GetState()) + strength + Hazard("، ", MaterialCatalog.HazardAr(m.hazardLevel), m.hazardLevel));
         }
+
+        private static string Hazard(string comma, string text, string level)
+            => text.Length > 0 ? $"{comma}<color={HazardColour(level)}>{text}</color>" : string.Empty;
 
         private void IndicatorCard(IndicatorEntry indicator)
         {
             var card = Card("Card_" + indicator.Name, Hex(MaterialCatalog.ColourOf(MaterialShelf.Indicators)),
-                            ContentsPanelView.IndicatorNameAr(indicator.Name));
+                            ContentsPanelView.IndicatorNameEn(indicator.Name), ContentsPanelView.IndicatorNameAr(indicator.Name));
             const int steps = 15;   // pH 0, 1 … 14
             for (int ph = 0; ph < steps; ph++)
             {
@@ -348,12 +374,13 @@ namespace ChemLabSimV3.Views.Layout
                 image.raycastTarget = false;
             }
             var foot = Line(card, "Range", 0.03f, 0.24f, 11f, LabTheme.MutedText);
-            UiKit.SetArabic(foot, $"يتغير بين pH {indicator.LowPh:0.0} و {indicator.HighPh:0.0}");
+            BilingualText.Set(foot, $"changes from pH {indicator.LowPh:0.0} to {indicator.HighPh:0.0}", $"يتغير بين pH {indicator.LowPh:0.0} و {indicator.HighPh:0.0}");
             card.gameObject.AddComponent<Button>().onClick.AddListener(
-                () => SetInfo("الشريط من pH 0 في اليسار إلى pH 14 في اليمين. اختر الكاشف للمعايرة من تبويب «تجارب» (Tests)."));
+                () => SetInfo("The strip runs from pH 0 on the left to pH 14 on the right. Choose the indicator for a titration in the Tests tab.",
+                              "الشريط من pH 0 في اليسار إلى pH 14 في اليمين. اختر الكاشف للمعايرة من تبويب «تجارب» (Tests)."));
         }
 
-        private RectTransform Card(string name, Color stripe, string title)
+        private RectTransform Card(string name, Color stripe, string english, string arabic)
         {
             var card = Rect(name, cards);
             LabTheme.Round(card.gameObject.AddComponent<Image>(), LabTheme.ControlColor, 2f);
@@ -367,7 +394,7 @@ namespace ChemLabSimV3.Views.Layout
             image.raycastTarget = false;
             var label = Line(card, "Name", 0.46f, 0.88f, 15f, LabTheme.TextColor);
             label.fontStyle = FontStyles.Bold;
-            UiKit.SetArabic(label, title);
+            BilingualText.Set(label, english, arabic);
             CardCount++;
             return card;
         }
@@ -398,12 +425,12 @@ namespace ChemLabSimV3.Views.Layout
             return t;
         }
 
-        private static Button Button(RectTransform row, string name, string label, Color colour, float size, UnityEngine.Events.UnityAction onClick)
+        private static Button Button(RectTransform row, string name, string english, string arabic, Color colour, float size, UnityEngine.Events.UnityAction onClick)
         {
             var button = UiKit.AddButton(row, name, string.Empty, colour, onClick);
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             text.fontSizeMax = size;
-            UiKit.SetArabic(text, label);
+            BilingualText.Set(text, english, arabic);
             return button;
         }
 

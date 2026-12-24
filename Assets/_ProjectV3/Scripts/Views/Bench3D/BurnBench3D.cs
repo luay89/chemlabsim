@@ -215,7 +215,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 label.transform.localPosition = new Vector3(0.11f, y, 0f);
                 var tmp = label.AddComponent<TextMeshPro>();
                 tmp.text = cm == 0 ? "0 cm" : cm.ToString();
-                tmp.fontSize = 0.9f;
+                tmp.fontSize = TextSize.Fixed(0.9f);
                 tmp.alignment = TextAlignmentOptions.MidlineLeft;
                 tmp.enableWordWrapping = false;
                 tmp.color = new Color(0.80f, 0.85f, 0.92f, 0.9f);

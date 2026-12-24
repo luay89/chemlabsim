@@ -1,5 +1,5 @@
 // ChemLabSim v3 — the second reagent, poured into the beaker
-// A 50 mL graduated cylinder next to the beaker holds reagent B in its real state and colour
+// A graduated cylinder (50 mL, or a larger one for a larger amount) next to the beaker holds reagent B in its real state and colour
 // (solution, liquid or gas); a solid, which is weighed and not measured by volume, lies as a heap in a
 // weighing boat instead (the size of the heap is illustrative). A liquid stands at the mark of its measured volume
 // (GraduatedScale; illustrative level when the volume cannot be worked out). On Mix it lifts,
@@ -18,12 +18,12 @@ namespace ChemLabSimV3.Views.Bench3D
     {
         public enum Content { Empty, Liquid, Powder, Gas }
 
-        // 50 mL graduated cylinder: tall and narrow, on a wider foot.
+        // Graduated cylinder: tall and narrow, on a wider foot.
         private const float Radius = 0.075f;
         private const float InnerRadius = 0.068f;
         private const float FlaskHeight = 0.74f;
         private const float InnerBottom = 0.03f;          // glass base: zero volume is here
-        private const float CapacityHeight = 0.58f;       // the 50 mL mark above the inner bottom
+        private const float CapacityHeight = 0.58f;       // the capacity mark above the inner bottom
         private const float FootRadius = 0.14f;
         private const int Segments = 40;
 
@@ -39,7 +39,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private Vector3 Lip => content == Content.Powder ? new Vector3(BoatRadius, BoatHeight, 0f) : new Vector3(Radius, FlaskHeight, 0f);
         private float Tilt => content == Content.Powder ? BoatTiltDegrees : TiltDegrees;
 
-        public static readonly GraduatedScale Scale = GraduatedScale.Cylinder50(CapacityHeight);
+        /// <summary>The scale of the cylinder in use: the smallest one that measures the volume.</summary>
+        public GraduatedScale Scale { get; private set; } = GraduatedScale.Cylinder50(CapacityHeight);
+        private GameObject printedScale;
 
         private Transform body, fill, boat, heap;
         private Material fillMat, heapMat;
@@ -103,13 +105,7 @@ namespace ChemLabSimV3.Views.Bench3D
             r.sharedMaterial = Bench3DMeshes.Glass(new Color(0.12f, 0.14f, 0.17f, 0.16f), 3012, CullMode.Back);
             r.shadowCastingMode = ShadowCastingMode.Off;
 
-            // Printed scale: marks every 1 mL, longer every 5 mL, numbers every 10 mL.
-            GlasswareScale.Build(body, Scale, new GlasswareScale.Style
-            {
-                Radius = Radius, ZeroY = InnerBottom, CentreDegrees = 0f,
-                MinorLength = 0.035f, MajorLength = 0.06f, MinorThickness = 0.0028f, MajorThickness = 0.0045f,
-                FontSize = 0.42f, UnitText = "mL"
-            });
+            PrintScale();
 
             var f = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             f.name = "Contents";
@@ -156,6 +152,22 @@ namespace ChemLabSimV3.Views.Bench3D
             stream.Play();
         }
 
+        // The marks and numbers of the cylinder in use; all sizes are drawn equally tall.
+        private void PrintScale()
+        {
+            if (printedScale != null)
+            {
+                printedScale.SetActive(false);   // Destroy waits for the end of the frame
+                Destroy(printedScale);
+            }
+            printedScale = GlasswareScale.Build(body, Scale, new GlasswareScale.Style
+            {
+                Radius = Radius, ZeroY = InnerBottom, CentreDegrees = 0f,
+                MinorLength = 0.035f, MajorLength = 0.06f, MinorThickness = 0.0028f, MajorThickness = 0.0045f,
+                FontSize = 0.42f, UnitText = "mL"
+            });
+        }
+
         private static Transform AddSolid(Transform parent, string name, Mesh mesh, Material mat)
         {
             var go = new GameObject(name);
@@ -197,7 +209,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private Material gasMaterial, beadMaterial;
 
         /// <summary>The liquid stands at the mark of its volume; illustrative level when it is not known.</summary>
-        public static float LiquidHeight(VolumeReading v, float inside)
+        private float LiquidHeight(VolumeReading v, float inside)
         {
             if (!v.Known) return inside * 0.6f;
             return Mathf.Clamp((float)Scale.HeightOf(v.Ml), 0.0005f, inside - 0.005f);
@@ -209,6 +221,12 @@ namespace ChemLabSimV3.Views.Bench3D
         public void Set(Content what, Color c, VolumeReading measured)
         {
             volume = measured;
+            var fitting = GraduatedScale.CylinderFor(measured.Known ? measured.Ml : 0, CapacityHeight);
+            if (fitting.CapacityMl != Scale.CapacityMl)
+            {
+                Scale = fitting;
+                PrintScale();
+            }
             Set(what, c);
         }
 

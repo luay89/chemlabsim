@@ -104,7 +104,7 @@ namespace ChemLabSimV3.Views.Bench3D
             var tmp = go.AddComponent<TextMeshPro>();
             tmp.fontSharedMaterial = LabelMaterial(tmp.fontSharedMaterial);   // before any style change
             tmp.text = text;
-            tmp.fontSize = size;
+            tmp.fontSize = TextSize.Fixed(size);   // the printed numbers belong to the glass
             tmp.alignment = align;
             tmp.enableWordWrapping = false;
             tmp.color = new Color(0.95f, 0.97f, 1f, 0.95f);

@@ -50,6 +50,9 @@ namespace ChemLabSimV3.DebugTools
                 "vol=50 mL;volc~volumes taken as additive|" +
                 // Before mixing (right after the previous experiment's 25 + 25 mL): only reagent A, 20 mL.
                 "vol=20 mL;labelA~20 mL",
+            // Larger amounts take a larger beaker and cylinder.
+            "volume_300|HCl|NaOH|Neutral|25|0.6|0.5|0|0|100|200|vol=300 mL;beakerml=500;cylinderml=250",
+            "volume_1000|H2O|HCl|Neutral|25|0.6|0.5|0|0|500|500|vol=1000 mL;beakerml=1000;cylinderml=500",
             "magnesium_acid_amounts|Mg|HCl|Neutral|25|0.6|0.6|0|0|0.5|10|" +
                 "panel~Limiting reactant: <b>HCl</b>;panel~10.08 mg;phv=--;phc~not supported;labelA~0.5 g;labelB~10 mL;vol=10 mL;" +
                 // ΔH° = −467.0 kJ/mol; ξ = 5 mmol in 10 mL → 0.005 × 467 000 / (10 × 4.184) = 55.8 K.
@@ -385,6 +388,20 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             yield return Capture("screen_controls");
             Verify("screen_controls", "drawers=controls");
+            for (int i = 0; i < TextSize.Steps.Length; i++) Click(GameObject.Find("TextLarger")?.GetComponent<Button>());
+            screen.SetOpen(true, true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_largest");
+            Expect("text largest", !TextSize.CanGrow, TextSize.Scale.ToString());
+            SetArabic(true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_largest_arabic");
+            for (int i = 0; i < TextSize.Steps.Length; i++) Click(GameObject.Find("TextSmaller")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_smallest_arabic");
+            Expect("text smallest", !TextSize.CanShrink, TextSize.Scale.ToString());
+            SetArabic(false);
+            TextSize.Change(TextSize.DefaultStep - TextSize.Step);
             screen.SetOpen(false, true);
             yield return new WaitForSeconds(0.8f);
             yield return Capture("screen_results");
@@ -435,6 +452,10 @@ namespace ChemLabSimV3.DebugTools
             Select("ReagentB", "NaCl");
             yield return new WaitForSeconds(1f);
             yield return Capture("ar_controls");
+            Click(GameObject.Find("Shelf_Household")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("ar_picker");
+            Click(GameObject.Find("ClosePicker")?.GetComponent<Button>());
             Verify("ar_controls", "arabic=yes");
 
             Click(GameObject.Find("PredictButton")?.GetComponent<Button>());
@@ -823,7 +844,7 @@ namespace ChemLabSimV3.DebugTools
             view.SetSearch("26");
             yield return new WaitForSeconds(0.6f);
             yield return Capture("periodic_b_iron");
-            Verify("periodic_iron_card", "eca~حديد;eca~فلز انتقالي;eca~1811 K | 1538 °C | 2800 °F;eco=3dz²;ecl=yes");
+            Verify("periodic_iron_card", "eca~Iron;eca~transition metal;eca~1811 K | 1538 °C | 2800 °F;eco=3dz²;ecl=yes");
             Verify("periodic_iron", "ptn=1;ptd~Iron;ptd~55.845;ptd~1811 K;ptd~IN THIS LAB;ptd~Reactions in the lab");
 
             view.SetSearch("118");
@@ -863,14 +884,14 @@ namespace ChemLabSimV3.DebugTools
                 yield return new WaitForSeconds(0.6f);
                 yield return Capture("element_card_" + view.Selected.symbol);
             }
-            Verify("card_francium", "eca~لم تُحضّر منه عيّنة مرئية قط");
+            Verify("card_francium", "eca~no visible sample has ever been made");
 
             view.SetSearch("10");
             yield return new WaitForSeconds(0.4f);
             Click(GameObject.Find("DischargeLamp")?.GetComponent<Button>());
             yield return new WaitForSeconds(1f);
             yield return Capture("element_card_Ne_lamp");
-            Verify("card_neon", "eca~نيون;eca~غاز نبيل;ecg=yes;ecl=yes");
+            Verify("card_neon", "eca~Neon;eca~noble gas;ecg=yes;ecl=yes");
 
             view.SetSearch("29");
             yield return new WaitForSeconds(0.4f);
@@ -937,6 +958,8 @@ namespace ChemLabSimV3.DebugTools
                 case "cont":   return FindObjectOfType<ContentsPanelView>(true)?.ContentsText;
                 case "why":    return FindObjectOfType<ContentsPanelView>(true)?.WhyText;
                 case "ionic":  return FindObjectOfType<ContentsPanelView>(true)?.IonicText;
+                case "beakerml":   return FindObjectOfType<LabBench3D>()?.BeakerMl.ToString("0");
+                case "cylinderml": return FindObjectOfType<PourFlask>()?.Scale.CapacityMl.ToString("0");
                 case "pick":   return FindObjectOfType<MaterialPickerView>(true)?.InfoText;
                 case "cards":  return FindObjectOfType<MaterialPickerView>(true)?.CardCount.ToString();
                 case "learnlist": return FindObjectOfType<LearnView>(true)?.ListText;

@@ -2,8 +2,8 @@
 // Views and controllers write their texts in English, as before. While the language is Arabic this
 // component replaces the text of every label with its translation (ArabicUi) right before it is
 // drawn: shaped, right to left, in one font and right-aligned where it was left-aligned. Switching
-// back to English restores each label. Labels that are Arabic already (element card, material
-// picker) and what the student types stay as they are.
+// back to English restores each label. Labels with both languages (BilingualText: element card,
+// material picker, beaker contents) and what the student types stay as they are.
 //
 // A label counts as changed when its text is not the text put there last, so a view only has to
 // set label.text and never needs to know about languages.
@@ -77,12 +77,14 @@ namespace ChemLabSimV3.Views
         {
             Instance = this;
             EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
+            TextSize.Changed += OnTextSize;
             TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextDrawn);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguageChanged);
+            TextSize.Changed -= OnTextSize;
             TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextDrawn);
             if (Instance == this) Instance = null;
         }
@@ -99,6 +101,13 @@ namespace ChemLabSimV3.Views
             arabic = e.LanguageIndex == 1;
             foreach (var entry in entries)
                 if (entry.Label != null) Show(entry, entry.Shown && entry.Label.text == entry.Last ? entry.Source : entry.Label.text);
+        }
+
+        // Long equations are broken for the width of a line, which now holds more or fewer letters.
+        private void OnTextSize()
+        {
+            foreach (var entry in entries)
+                if (entry.Label != null && entry.Shown && entry.Label.text == entry.Last) Show(entry, entry.Source);
         }
 
         // Labels made later (lists, bubbles, cards) are met when they are first drawn. That is inside
@@ -134,7 +143,7 @@ namespace ChemLabSimV3.Views
 
         private void Track(TMP_Text label)
         {
-            if (!known.Add(label) || label.GetComponentInParent<UntranslatedText>(true) != null) return;
+            if (!known.Add(label) || label.GetComponentInParent<UntranslatedText>(true) != null || label.GetComponent<BilingualText>() != null) return;
             var input = label.GetComponentInParent<TMP_InputField>(true);
             if (input != null && input.textComponent == label)
             {
@@ -143,6 +152,19 @@ namespace ChemLabSimV3.Views
             }
             if (label.GetComponent<ArabicInputEcho>() != null) return;
             entries.Add(new Entry { Label = label });
+        }
+
+        /// <summary>For a label that takes over its own two languages (BilingualText), also when it was met before.</summary>
+        public void Forget(TMP_Text label)
+        {
+            int i = entries.FindIndex(e => e.Label == label);
+            if (i < 0) return;
+            if (entries[i].Shown)
+            {
+                label.horizontalAlignment = entries[i].Alignment;
+                label.characterSpacing = entries[i].Spacing;
+            }
+            entries.RemoveAt(i);   // it stays in "known", so it is not met again
         }
 
         // ── One label ───────────────────────────────────────────────────
@@ -168,7 +190,7 @@ namespace ChemLabSimV3.Views
                 entry.Source = text;
                 float size = label.enableAutoSizing ? label.fontSizeMax : label.fontSize;
                 if (label.enableWordWrapping && size > 0f)
-                    result = ArabicUi.BreakLeftToRight(result, Mathf.FloorToInt(label.rectTransform.rect.width / (size * CharacterWidth)));
+                    result = ArabicUi.BreakLeftToRight(result, Mathf.FloorToInt(label.rectTransform.rect.width / (size * CharacterWidth * TextSize.Scale * TextSize.ArabicShare)));
                 ArabicText.Set(label, result);
             }
             else

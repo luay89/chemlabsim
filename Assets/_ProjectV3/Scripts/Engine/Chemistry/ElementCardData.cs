@@ -12,11 +12,11 @@ namespace ChemLabSimV3.Engine.Chemistry
     public class ElementCardRecord
     {
         public int z;
-        public string symbol, nameAr, originAr, lookAr;
+        public string symbol, nameAr, originAr, lookAr, originEn, lookEn;
         public string finish;       // metal, rough, crystal, liquid_metal, liquid, gas, none
         public string colour;       // sRGB hex, illustrative; empty when finish is none
         public string lampColour;   // sRGB hex of a discharge lamp of this element as described, or empty
-        public string lampAr;
+        public string lampAr, lampEn;
         public List<SpectralLine> lines = new List<SpectralLine>();   // visible, strongest first
 
         public bool HasLamp => !string.IsNullOrEmpty(lampColour);
