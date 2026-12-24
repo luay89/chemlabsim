@@ -24,7 +24,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private BurnLabController burn;
         private GameObject body;
-        private TextMeshProUGUI openLabel, readout, colour, message;
+        private TextMeshProUGUI intro, openLabel, readout, colour, message;
         private readonly TextMeshProUGUI[] amountLabels = new TextMeshProUGUI[3];
         private TextMeshProUGUI speedLabel, cobaltLabel, lightLabel;
         private Image[] fuelImages;
@@ -42,10 +42,14 @@ namespace ChemLabSimV3.Views.Layout
             return view;
         }
 
+        /// <summary>Opens or closes the burn bench (home screen).</summary>
+        public void SetOpen(bool open) => burn.SetOpen(open);
+
         private void Build(RectTransform panel)
         {
             burn = gameObject.AddComponent<BurnLabController>();
-            Text(panel, "Intro", 13f, LabTheme.MutedText).text =
+            intro = Text(panel, "Intro", 13f, LabTheme.MutedText);
+            intro.text =
                 "Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.";
             openLabel = Label(AddButton(Row(panel, "OpenRow"), "BurnOpen", "Open the burn bench", LabTheme.Accent, () => burn.SetOpen(!burn.IsOpen)));
 
@@ -98,7 +102,7 @@ namespace ChemLabSimV3.Views.Layout
             message = Text(b, "Message", 14f, LabTheme.Partial);
             readout = Text(b, "Readout", 15f, LabTheme.TextColor);
             colour = Text(b, "Colour", 14f, LabTheme.TextColor);
-            Text(b, "Note", 11.5f, LabTheme.MutedText).text =
+            UiKit.Note(b, "Note").text =
                 BurnModel.Fidelity + " Flame colours are illustrative; heats are for complete combustion. Data: " + BurnModel.Source +
                 ". Real burning is done by a teacher, with eye protection, in a fume hood.";
 
@@ -115,6 +119,7 @@ namespace ChemLabSimV3.Views.Layout
             var fuel = e.State.Fuel;
             openLabel.text = e.Open ? "Back to the beaker" : "Open the burn bench";
             if (body.activeSelf != e.Open) body.SetActive(e.Open);
+            intro.gameObject.SetActive(!e.Open);   // leaves its room to the buttons
             for (int i = 0; i < fuelImages.Length; i++)
                 fuelImages[i].color = BurnModel.Fuels[i] == fuel ? LabTheme.Accent : LabTheme.ControlColor;
             for (int i = 0; i < amountLabels.Length; i++)

@@ -98,8 +98,8 @@ namespace ChemLabSimV3.Engine.Chemistry
 
         public const double CopperKp = 6.85e-19;               // cm²/s
         public const double LithiumD50 = 5.1e-12;              // cm²/s at 50 % humidity
-        internal const double LithiumPerHydroxide = (1.46 / 23.95) * (6.94 / 0.534);   // depth of metal per depth of LiOH
-        internal const double CopperPerOxide = 2 * 7.11 / 23.85;                        // depth of metal per depth of Cu2O
+        public const double LithiumPerHydroxide = (1.46 / 23.95) * (6.94 / 0.534);   // depth of metal per depth of LiOH
+        public const double CopperPerOxide = 2 * 7.11 / 23.85;                        // depth of metal per depth of Cu2O
 
         /// <summary>Humidity over a pair of CuSO4 hydrates at 25 °C, from ΔfG°: ·H2O/·3H2O and ·3H2O/·5H2O.</summary>
         public const double TrihydrateHumidity = 0.217, PentahydrateHumidity = 0.328;
@@ -151,8 +151,8 @@ namespace ChemLabSimV3.Engine.Chemistry
                       "A dense grey carbonate layer protects the zinc. This is why steel is galvanised.",
                       "Sea", 4, 0.74f, 0.77f, 0.81f),
                 Sheet("Al", "Aluminium", 2.70, "Al2O3", 2, "4Al + 3O2 → 2Al2O3", 0.0042, 0.73, 0.025, -0.043, 0.0018, 0.60, 0.020, 0.094, 0.728,
-                      "An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so it stays bright.",
-                      "Sea", 5, 0.84f, 0.85f, 0.87f),
+                      "An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so the attack almost stops.",
+                      "Sea", 5, 0.70f, 0.71f, 0.73f),
                 Cube("Na", "Sodium", 0.968, "NaOH", "Na2CO3", 0.05, 0.0824, 0.87, 1, "2Na + 2H2O → 2NaOH + H2\n2NaOH + CO2 → Na2CO3 + H2O",
                      "The hydroxide draws water from the air and dissolves in it, so nothing protects the metal. CO2 then turns it into a white crust of carbonate.",
                      2, 0.86f, 0.86f, 0.87f),
@@ -294,7 +294,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 double dissolving = wet ? WaterFor(1, 0, Sample.HydroxideDrh) : 0;
                 double used = arriving * (rh - (wet ? Sample.HydroxideDrh : 0)) / (1 + dissolving)
                             * Math.Pow(metal / Sample.StartMoles, 2.0 / 3.0);
-                if (metal < Sample.StartMoles * 1e-6) used = metal;
+                if (metal < Sample.StartMoles * 1e-3) used = metal;   // the last crumb
                 used = Math.Min(used, metal);
                 metal -= used;
                 hydroxide += used;
@@ -443,14 +443,14 @@ namespace ChemLabSimV3.Engine.Chemistry
                     l.Crust = 0.35f * Ramp(d, 1, 25);
                     break;
                 case "Al":
-                    Film(ref l, 0.35 * (1 - Math.Exp(-d / 4)), 0.72f, 0.73f, 0.74f);
+                    Film(ref l, 0.6 * (1 - Math.Exp(-d / 4)), 0.52f, 0.53f, 0.54f);
                     Spot(ref l, 0.16 * Ramp(d, 2, 20), 0.90f, 0.90f, 0.90f);
                     l.Crust = 0.1f * Ramp(d, 2, 20);
                     break;
                 case "Li":
-                    Film(ref l, 1 - Math.Exp(-d / 0.25), 0.42f, 0.42f, 0.44f);
-                    Spot(ref l, Ramp(d, 1.5, 15), 0.86f, 0.86f, 0.85f);
-                    l.Crust = Ramp(d, 1.5, 60);
+                    Film(ref l, 1 - Math.Exp(-d / 0.25), 0.52f, 0.52f, 0.54f);
+                    Spot(ref l, Ramp(d, 0.8, 5), 0.86f, 0.86f, 0.85f);
+                    l.Crust = Ramp(d, 0.8, 60);
                     break;
                 case "Na":
                 case "K":
@@ -498,7 +498,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                     return d < 2 ? "Still bright: a few nanometres of oxide protect it." : "Slightly dull with small white spots; the metal below is sound.";
                 case "Li":
                     if (d < 0.05) return "Still shiny.";
-                    return d < 1.5 ? "The surface turns grey: a layer of hydroxide is growing." : "A pale crust covers the metal and slows the attack.";
+                    return d < 2.5 ? "The surface turns grey: a layer of hydroxide is growing." : "A pale crust covers the metal and slows the attack.";
                 case "Na":
                 case "K":
                     if (d < 0.05) return "Freshly cut and shiny.";

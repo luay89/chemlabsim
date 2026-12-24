@@ -106,9 +106,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
             Box(root, "Bench", new Vector3(0f, -0.05f, 1f), new Vector3(16f, 0.1f, 9f), Bench3DMeshes.Lit(new Color(0.34f, 0.37f, 0.41f), 0.45f));
             Box(root, "BackWall", new Vector3(0f, 4f, 5f), new Vector3(24f, 10f, 0.1f), Bench3DMeshes.Lit(new Color(0.50f, 0.57f, 0.64f), 0.1f));
-            PointLight(root, "Key", new Vector3(-2.6f, 4.2f, -3.4f), new Color(1f, 0.97f, 0.92f), 26f, 14f).shadows = LightShadows.Soft;
-            PointLight(root, "Fill", new Vector3(3.4f, 2.6f, -3.2f), new Color(0.82f, 0.90f, 1f), 10f, 12f).shadows = LightShadows.None;
-            PointLight(root, "WallLight", new Vector3(0f, 3.4f, 2.6f), Color.white, 7f, 9f).shadows = LightShadows.None;
+            // The room light does the rest (RoomLights).
+            PointLight(root, "Key", new Vector3(-2.6f, 4.2f, -3.4f), new Color(1f, 0.97f, 0.92f), 5f, 14f).shadows = LightShadows.None;
 
             MakeNoise();
             texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true) { name = "ExposedSurface", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
@@ -132,7 +131,8 @@ namespace ChemLabSimV3.Views.Bench3D
 
             var cards = PinnedCards.Create(root);
             timeCard = cards.Add("ExposureTimeCard", "TIME IN AIR", new Color(0.03f, 0.07f, 0.12f, 0.88f), root,
-                                 Vector3.zero, new Vector2(1f, 0.5f), new Vector2(-10f, 0f), 170f, 20f);
+                                 Vector3.zero, new Vector2(0.5f, 0f), new Vector2(0f, 8f), 170f, 20f);   // above the sample
+            timeCard.AlwaysOpen = true;
             station.SetActive(false);
         }
 
@@ -141,7 +141,8 @@ namespace ChemLabSimV3.Views.Bench3D
             dish = new GameObject("Dish");
             dish.transform.SetParent(root, false);
             Shadow(dish.transform, 1.75f, 0.003f);
-            Cylinder(dish.transform, "Tile", new Vector3(0f, 0.012f, 0f), DishRadius + 0.22f, 0.024f, Bench3DMeshes.Lit(new Color(0.12f, 0.14f, 0.17f), 0.5f));
+            var tile = Renderer(dish.transform, "Tile", Bench3DMeshes.LiquidColumn(DishRadius + 0.22f, 96), Bench3DMeshes.Lit(new Color(0.12f, 0.14f, 0.17f), 0.25f)).transform;
+            tile.localScale = new Vector3(1f, 0.024f, 1f);
 
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             Bench3DMeshes.AddWall(v, n, uv, t, DishRadius, 0.025f, DishHeight, 72, false);
@@ -167,7 +168,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             // One film of liquid under everything: a disc as wide as the volume makes it.
             puddle = Renderer(dish.transform, "Puddle", Bench3DMeshes.LiquidColumn(1f, 64),
-                              Bench3DMeshes.Glass(new Color(0.40f, 0.52f, 0.60f, 0.34f), 3000, CullMode.Back)).transform;
+                              Bench3DMeshes.Glass(new Color(0.62f, 0.72f, 0.78f, 0.55f), 3000, CullMode.Back)).transform;
         }
 
         private void BuildJar(Transform root)
@@ -299,7 +300,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 puddle.localPosition = Vector3.up * (DishFloor + 0.002f);
             }
 
-            timeCard.LocalPoint = new Vector3(isSheet ? -1.35f : -1.3f, isSheet ? 1.6f : 0.75f, 0f);
+            timeCard.LocalPoint = isSheet ? new Vector3(0f, 2.45f, 0.45f) : new Vector3(0f, 0.25f, 1.45f);
             timeCard.Value.text = ExposureLabView.Span(s.TimeS);
             timeCard.Caption.text = s.Exposed || s.TimeS > 0 ? s.Air.Name : "closed jar";
         }
@@ -379,7 +380,7 @@ namespace ChemLabSimV3.Views.Bench3D
         // ── Camera and jar ─────────────────────────────────────────────
 
         private bool IsSheet => shown.State.Sample.Kind == ExposureKind.Sheet;
-        private float WantedHeight() => IsSheet ? 3.7f : 2.4f;
+        private float WantedHeight() => IsSheet ? 4.5f : 3.4f;
 
         private void LateUpdate()
         {
@@ -392,7 +393,7 @@ namespace ChemLabSimV3.Views.Bench3D
             float wanted = Mathf.Max(WantedHeight(), (IsSheet ? 3.1f : 3.0f) / (cam.aspect * free));
             viewHeight = Mathf.Lerp(viewHeight, wanted, 1f - Mathf.Exp(-dt * 4f));
             float distance = viewHeight * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            var target = station.transform.position + Vector3.up * (IsSheet ? 1.25f : 0.35f);
+            var target = station.transform.position + Vector3.up * (IsSheet ? 1.55f : 0.45f);
             float rise = IsSheet ? 0.16f : 0.62f;   // the dish is seen from above
             view.Place(target + new Vector3(0f, rise, -1f).normalized * distance, target);
 

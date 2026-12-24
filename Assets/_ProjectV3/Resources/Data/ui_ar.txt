@@ -618,7 +618,16 @@ Start at the top.	ابدأ من الأعلى.
 GUIDED EXPERIMENT	تجربة موجّهة
 Start	ابدأ
 No guided experiments were found.	لم يُعثر على تجارب موجّهة.
-about {0} min	نحو {0} دقائق
+about 2 min	دقيقتان
+3 min	3 دقائق
+4 min	4 دقائق
+5 min	5 دقائق
+6 min	6 دقائق
+7 min	7 دقائق
+8 min	8 دقائق
+9 min	9 دقائق
+10 min	10 دقائق
+{0} min	نحو {0} دقائق
 ✓ done	✓ تمت
 best after “{0}”	الأفضل بعد «{0}»
 All experiments	كل التجارب
@@ -898,6 +907,7 @@ The white light comes from solid MgO glowing at a very high temperature, not fro
 The blue light comes from excited S2 and SO2 molecules.	الضوء الأزرق من جزيئات S2 و SO2 المثارة.
 The sparks are glowing particles of iron and iron oxide.	الشرر جسيمات متوهجة من الحديد وأكسيده.
 # ── Air bench (substances left in air) ───────────────────
+Leave in air	التعرّض للهواء
 LEFT IN AIR	التعرّض للهواء
 TIME IN AIR	الزمن في الهواء
 Take a substance out of its jar and watch what air, water and salt do to it, with time sped up.	أخرج المادة من وعائها وشاهد ما يفعله بها الهواء والماء والملح مع تسريع الزمن.
@@ -925,10 +935,46 @@ real time	الزمن الحقيقي
 1 s = 1 day	الثانية = يوم
 1 s = 1 month	الثانية = شهر
 1 s = 1 year	الثانية = سنة
+2 s	ثانيتان
+3 s	3 ثوان
+4 s	4 ثوان
+5 s	5 ثوان
+6 s	6 ثوان
+7 s	7 ثوان
+8 s	8 ثوان
+9 s	9 ثوان
+10 s	10 ثوان
 {0} s	{0} ثانية
+2 min	دقيقتان
+3 min	3 دقائق
+4 min	4 دقائق
+5 min	5 دقائق
+6 min	6 دقائق
+7 min	7 دقائق
+8 min	8 دقائق
+9 min	9 دقائق
+10 min	10 دقائق
 {0} min	{0} دقيقة
 {0} h	{0} ساعة
+2 days	يومان
+3 days	3 أيام
+4 days	4 أيام
+5 days	5 أيام
+6 days	6 أيام
+7 days	7 أيام
+8 days	8 أيام
+9 days	9 أيام
+10 days	10 أيام
 {0} days	{0} يوم
+2 months	شهران
+3 months	3 أشهر
+4 months	4 أشهر
+5 months	5 أشهر
+6 months	6 أشهر
+7 months	7 أشهر
+8 months	8 أشهر
+9 months	9 أشهر
+10 months	10 أشهر
 {0} months	{0} شهر
 {0} years	{0} سنة
 Time in air: <b>{0}</b>	الزمن في الهواء: <b>{0}</b>
@@ -958,7 +1004,7 @@ The brown oxide slows the attack.	الأكسيد البني يبطئ التآك�
 After years outdoors, water, CO2, SO2 or salt turn it into a green patina.	بعد سنوات في الهواء الطلق يحوّله الماء و CO2 و SO2 أو الملح إلى طبقة خضراء (زنجار).
 A dense grey carbonate layer protects the zinc.	طبقة كربونات رمادية متماسكة تحمي الخارصين.
 This is why steel is galvanised.	لهذا يُجلفن الفولاذ.
-An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so it stays bright.	تتكون فوراً طبقة أكسيد سمكها بضعة نانومترات، تلتصق بقوة وتعزل الفلز فيبقى لامعاً.
+An oxide layer a few nanometres thick forms at once, sticks tightly and seals the metal, so the attack almost stops.	تتكون فوراً طبقة أكسيد سمكها بضعة نانومترات، تلتصق بقوة وتعزل الفلز فيكاد التآكل يتوقف.
 The hydroxide draws water from the air and dissolves in it, so nothing protects the metal.	يسحب الهيدروكسيد الماء من الهواء ويذوب فيه، فلا شيء يحمي الفلز.
 CO2 then turns it into a white crust of carbonate.	ثم يحوّله CO2 إلى قشرة بيضاء من الكربونات.
 It is kept under oil.	يُحفظ تحت الزيت.
@@ -1750,3 +1796,52 @@ Hot fat can cause burns.	قد يسبب الدهن الساخن حروقاً.
 Do NOT use aluminum containers (reacts with NaOH).	لا تستعمل أوعية الألومنيوم (تتفاعل مع NaOH).
 Bright white light - use welding goggles or do not look directly.	ضوء أبيض ساطع: استعمل نظارات لحام أو لا تنظر إليه مباشرة.
 Add NaOH to water slowly; the solution gets hot and can spatter.	أضف NaOH إلى الماء ببطء: يسخن المحلول وقد يتناثر.
+{0}: {1} ({2}).	{0}: {1} ({2}).
+# ── Home screen ──────────────────────────────────────────
+Chemistry lab	مختبر الكيمياء
+Show me how	علّمني الاستخدام
+Light: lab	الإضاءة: مختبر
+Light: classroom	الإضاءة: صف
+Mix substances	مزج المواد
+Mix two substances and watch them react	امزج مادتين وشاهد تفاعلهما
+Burn substances	حرق المواد
+Light a fuel and colour its flame	أشعل وقوداً ولوّن لهبه
+Titration	المعايرة
+Heating	التسخين
+Flame test	كشف اللهب
+Guided experiments	تجارب موجّهة
+How is this worked out?	كيف حُسب هذا؟
+Hide the details	إخفاء التفاصيل
+# ── First-run guide ──────────────────────────────────────
+Skip the guide	تخطي الدليل
+Mixing  ·  {0} / {1}	المزج  ·  {0} / {1}
+Burning  ·  {0} / {1}	الحرق  ·  {0} / {1}
+Welcome to the chemistry lab	أهلاً بك في مختبر الكيمياء
+Learn the lab in two minutes: you will make a golden solid, then a green flame.	تعلّم المختبر في دقيقتين: ستصنع راسباً ذهبياً، ثم لهباً أخضر.
+Open the salts	افتح الأملاح
+Substances are sorted by kind, one colour for each.	المواد مرتبة حسب النوع، ولكل نوع لون.
+Choose potassium iodide	اختر يوديد البوتاسيوم
+The first substance goes into the beaker.	المادة الأولى توضع في الكأس.
+Choose lead nitrate	اختر نترات الرصاص
+The second one is poured onto the first.	المادة الثانية تُصب على الأولى.
+Press Mix	اضغط اخلط
+Both liquids are clear. Watch the colour!	السائلان شفافان. راقب اللون!
+A golden solid!	راسب ذهبي!
+Two clear liquids made solid lead iodide. It hardly dissolves, so it sinks.	سائلان شفافان كوّنا يوديد الرصاص الصلب. لا يكاد يذوب، فيترسب في القاع.
+Tap a reading	اضغط على القراءة
+It shows how the number was worked out.	يظهر لك كيف حُسب الرقم.
+Go to the home screen	انتقل إلى الشاشة الرئيسية
+Everything in the lab starts there.	منها يبدأ كل شيء في المختبر.
+Choose burning	اختر الحرق
+It has a bench of its own.	له طاولة خاصة به.
+Choose methanol	اختر الميثانول
+Its own flame is almost invisible, so a colour shows well.	لهبه يكاد لا يُرى، فيظهر اللون بوضوح.
+Add 5 mL of fuel	أضف 5 mL من الوقود
+More fuel makes a wider and taller flame.	كلما زاد الوقود اتسع اللهب وارتفع.
+Add boric acid	أضف حمض البوريك
+A pinch is enough to colour the flame.	رشة واحدة تكفي لتلوين اللهب.
+Light it	أشعله
+Now watch the flame.	والآن راقب اللهب.
+A green flame!	لهب أخضر!
+Boron gives it this colour. Try the other salts, or press the house to go home. Never try this outside a real lab.	البورون يعطيه هذا اللون. جرّب الأملاح الأخرى، أو اضغط على البيت للعودة. لا تجرّب هذا خارج مختبر حقيقي.
+Start exploring	ابدأ الاستكشاف

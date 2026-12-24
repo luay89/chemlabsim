@@ -23,7 +23,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private ExposureController air;
         private GameObject body;
-        private TextMeshProUGUI openLabel, exposeLabel, speed, stage, readout, why;
+        private TextMeshProUGUI intro, openLabel, exposeLabel, speed, stage, readout, why;
         private readonly Image[] sampleImages = new Image[AirExposureModel.Samples.Length];
         private readonly Image[] airImages = new Image[AirExposureModel.Airs.Length];
 
@@ -38,10 +38,14 @@ namespace ChemLabSimV3.Views.Layout
             return view;
         }
 
+        /// <summary>Opens or closes the air bench (home screen).</summary>
+        public void SetOpen(bool open) => air.SetOpen(open);
+
         private void Build(RectTransform panel)
         {
             air = gameObject.AddComponent<ExposureController>();
-            Text(panel, "Intro", 13f, LabTheme.MutedText).text = "Take a substance out of its jar and watch what air, water and salt do to it, with time sped up.";
+            intro = Text(panel, "Intro", 13f, LabTheme.MutedText);
+            intro.text = "Take a substance out of its jar and watch what air, water and salt do to it, with time sped up.";
             openLabel = Label(AddButton(Row(panel, "ExposureOpenRow"), "ExposureOpen", "Open the air bench", LabTheme.Accent, () => air.SetOpen(!air.IsOpen)));
 
             body = new GameObject("ExposureBody", typeof(RectTransform));
@@ -53,6 +57,12 @@ namespace ChemLabSimV3.Views.Layout
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             var b = (RectTransform)body.transform;
+
+            stage = Text(b, "Stage", 15f, LabTheme.Partial);
+            // The main action comes first: on a phone only the top of the panel is in view.
+            var actions = Row(b, "ExposureActions");
+            exposeLabel = Label(AddButton(actions, "ExposureStart", string.Empty, new Color(0.10f, 0.52f, 0.36f), () => air.ToggleExposed()));
+            AddButton(actions, "ExposureRenew", "Fresh piece", LabTheme.ControlColor, () => air.Renew());
 
             Text(b, "Heading", 13f, LabTheme.TitleColor).text = "1. Substance";
             var rows = new[] { Row(b, "ExposureSheets"), Row(b, "ExposureOthers") };
@@ -71,19 +81,14 @@ namespace ChemLabSimV3.Views.Layout
                 airImages[i] = (Image)AddButton(airs, "Air_" + kind.Id, kind.Name, LabTheme.ControlColor, () => air.ChooseAir(kind)).targetGraphic;
             }
 
-            var actions = Row(b, "ExposureActions");
-            exposeLabel = Label(AddButton(actions, "ExposureStart", string.Empty, new Color(0.10f, 0.52f, 0.36f), () => air.ToggleExposed()));
-            AddButton(actions, "ExposureRenew", "Fresh piece", LabTheme.ControlColor, () => air.Renew());
-
             speed = Text(b, "Speed", 13f, LabTheme.TitleColor);
             var speeds = Row(b, "ExposureSpeeds");
             AddButton(speeds, "ExposureSlower", "Slower", LabTheme.ControlColor, () => air.ChangeSpeed(-1));
             AddButton(speeds, "ExposureFaster", "Faster", LabTheme.ControlColor, () => air.ChangeSpeed(1));
 
-            stage = Text(b, "Stage", 15f, LabTheme.Partial);
             readout = Text(b, "Readout", 15f, LabTheme.TextColor);
             why = Text(b, "Why", 14f, LabTheme.TextColor);
-            Text(b, "Note", 11.5f, LabTheme.MutedText).text = ChemText.Formula(AirExposureModel.Fidelity) + " Data: " + AirExposureModel.Source + ".";
+            UiKit.Note(b, "Note").text = ChemText.Formula(AirExposureModel.Fidelity) + " Data: " + AirExposureModel.Source + ".";
 
             EventBus.Subscribe<ExposureUpdatedEvent>(Show);   // here, not in OnEnable: the tab is often hidden
             Show(new ExposureUpdatedEvent { State = air.Session.State });
@@ -96,6 +101,7 @@ namespace ChemLabSimV3.Views.Layout
             var s = e.State;
             openLabel.text = e.Open ? "Back to the beaker" : "Open the air bench";
             if (body.activeSelf != e.Open) body.SetActive(e.Open);
+            intro.gameObject.SetActive(!e.Open);   // leaves its room to the buttons
             for (int i = 0; i < sampleImages.Length; i++)
                 sampleImages[i].color = AirExposureModel.Samples[i] == s.Sample ? LabTheme.Accent : LabTheme.ControlColor;
             for (int i = 0; i < airImages.Length; i++)

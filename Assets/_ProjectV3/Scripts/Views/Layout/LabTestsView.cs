@@ -28,8 +28,67 @@ using static ChemLabSimV3.Views.Layout.UiKit;
 
 namespace ChemLabSimV3.Views.Layout
 {
+    public enum LabTest { Burning, Air, Titration, Heating, Flame }
+
     public class LabTestsView : MonoBehaviour
     {
+        private BurnLabView burning;
+        private ExposureLabView air;
+        private readonly Dictionary<LabTest, GameObject> panels = new Dictionary<LabTest, GameObject>();
+
+        /// <summary>Shows one test, or all of them below each other (null).</summary>
+        public void ShowOnly(LabTest? test)
+        {
+            foreach (var pair in panels) pair.Value.SetActive(test == null || pair.Key == test);
+        }
+
+        /// <summary>Back to the beaker from the burn bench or the air bench.</summary>
+        public void CloseBenches()
+        {
+            burning.SetOpen(false);
+            air.SetOpen(false);
+        }
+
+        /// <summary>
+        /// Makes a test ready when it is chosen on the home screen: its bench is in front, and when the
+        /// reagents do not suit it, well-known ones take their place.
+        /// </summary>
+        public void Prepare(LabTest test)
+        {
+            burning.SetOpen(test == LabTest.Burning);
+            air.SetOpen(test == LabTest.Air);
+            if (input == null) input = FindObjectOfType<LabInputController>();
+            if (test == LabTest.Burning || test == LabTest.Air || input == null) return;
+            string a = input.CurrentInput.ReagentA;
+            switch (test)
+            {
+                case LabTest.Titration:
+                    SetUp();
+                    if (model == null)
+                    {
+                        Take(0, "HCl", 20.0);
+                        Take(1, "NaOH", double.NaN);
+                        SetUp();
+                    }
+                    if (indicator < 0) NextIndicator();   // or a clear liquid stays clear
+                    break;
+                case LabTest.Heating:
+                    if (a != "H2O" && a != "C2H5OH") Take(0, "H2O", 50.0);
+                    break;
+                case LabTest.Flame:
+                    if (FlameTest.Test(a).Status != FlameTestStatus.Characteristic) Take(0, "CuSO4", double.NaN);
+                    RunFlameTest();   // the burner stands on the bench while a sample is in its flame
+                    break;
+            }
+        }
+
+        private void Take(int slot, string formula, double amount)
+        {
+            if (slot == 0) for (int i = 1; i < 4; i++) input.ClearReagent(i);
+            input.SelectBottle(slot, new Engine.Materials.BottleChoice { Formula = formula });
+            if (!double.IsNaN(amount)) input.SetAmount(slot, amount);
+        }
+
         private static readonly double[] Steps = { 0.1, 1.0, 5.0 };
 
         private TextMeshProUGUI titrationSetup, titrationReadout, flameResult, flameNote;
@@ -67,8 +126,10 @@ namespace ChemLabSimV3.Views.Layout
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             var view = go.AddComponent<LabTestsView>();
-            BurnLabView.Create((RectTransform)go.transform);
-            ExposureLabView.Create((RectTransform)go.transform);
+            view.burning = BurnLabView.Create((RectTransform)go.transform);
+            view.panels[LabTest.Burning] = view.burning.gameObject;
+            view.air = ExposureLabView.Create((RectTransform)go.transform);
+            view.panels[LabTest.Air] = view.air.gameObject;
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);
@@ -119,6 +180,7 @@ namespace ChemLabSimV3.Views.Layout
         private void BuildTitration(RectTransform parent)
         {
             var panel = Panel(parent, "TitrationPanel", "TITRATION  ·  ACID / BASE");
+            panels[LabTest.Titration] = panel.gameObject;
             titrationSetup = Text(panel, "Setup", 14f, LabTheme.TextColor);
 
             var row = Row(panel, "TitrationButtons");
@@ -144,7 +206,7 @@ namespace ChemLabSimV3.Views.Layout
             graph = graphGo.AddComponent<TitrationGraph>();
             graph.raycastTarget = false;
 
-            var note = Text(panel, "Scope", 11.5f, LabTheme.MutedText);
+            var note = UiKit.Note(panel, "Scope");
             note.text = "Model: complete reaction at 25 °C, ideal solution, volumes additive, Kw = 1.0 × 10⁻¹⁴. " +
                         "y axis pH 0–14, dashed line = equivalence volume. Weak acid (CH3COOH, Ka = 1.75 × 10⁻⁵, CRC) solved exactly from the charge balance. " +
                         "Weak bases (NH3) and H2SO4 are not modelled. An indicator is marked suitable when the middle of its range lies on the steep part of the curve (±0.5 % of the equivalence volume). " +
@@ -307,6 +369,7 @@ namespace ChemLabSimV3.Views.Layout
         {
             heating = gameObject.AddComponent<HeatingLabController>();
             var panel = Panel(parent, "HeatingPanel", "HEATING  ·  PHYSICAL CHANGE");
+            panels[LabTest.Heating] = panel.gameObject;
             var intro = Text(panel, "Setup", 13f, LabTheme.MutedText);
             intro.text = "Reagent A (its amount) in the beaker on the hot plate, starting at the Temperature slider's value. " +
                          "Works for substances with sourced heat data: water and ethanol.";
@@ -347,7 +410,7 @@ namespace ChemLabSimV3.Views.Layout
             heatingGraph = graphGo.AddComponent<TitrationGraph>();
             heatingGraph.raycastTarget = false;
             heatingExplain = Text(panel, "HeatingExplain", 13f, LabTheme.TextColor);
-            var note = Text(panel, "HeatingAssumptions", 11.5f, LabTheme.MutedText);
+            var note = UiKit.Note(panel, "HeatingAssumptions");
             note.text = PhaseHeatingModel.Assumptions + $" Simulated time runs {HeatingLabController.Acceleration:0}× faster than real time.";
         }
 
@@ -406,6 +469,7 @@ namespace ChemLabSimV3.Views.Layout
         private void BuildFlameTest(RectTransform parent)
         {
             var panel = Panel(parent, "FlameTestPanel", "FLAME TEST");
+            panels[LabTest.Flame] = panel.gameObject;
             var row = Row(panel, "FlameRow");
             AddButton(row, "FlameButton", "Hold reagent A in the flame", LabTheme.Accent, RunFlameTest);
             var swatch = new GameObject("Swatch", typeof(RectTransform), typeof(Image));
@@ -416,7 +480,7 @@ namespace ChemLabSimV3.Views.Layout
             LabTheme.Round(flameSwatch, new Color(0f, 0f, 0f, 0f), 2f);
 
             flameResult = Text(panel, "Result", 15f, LabTheme.TextColor);
-            flameNote = Text(panel, "Note", 11.5f, LabTheme.MutedText);
+            flameNote = UiKit.Note(panel, "Note");
             flameNote.text = "A salt on a clean wire loop in a hot burner flame. Colours: " + FlameTest.Source +
                              ". On screen: " + FlameTest.Fidelity + ". Done by a teacher with eye protection.";
         }

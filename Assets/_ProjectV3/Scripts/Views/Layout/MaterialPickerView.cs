@@ -45,6 +45,7 @@ namespace ChemLabSimV3.Views.Layout
 
         public event System.Action Opening;
         public bool IsOpen => sheet != null && sheet.gameObject.activeSelf;
+        public MaterialShelf Shelf => shelf;
         public int CardCount { get; private set; }
         public string InfoText { get; private set; } = string.Empty;
 
