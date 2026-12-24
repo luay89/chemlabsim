@@ -57,7 +57,7 @@ namespace ChemLabSimV3.Views.Bench3D
             {
                 // Above the top mark (the capacity mark, or a burette's 0 mark).
                 float aUnit = s.CentreDegrees - s.MajorLength / r * Mathf.Rad2Deg * 0.5f;
-                float unitY = s.ZeroY + (float)scale.CapacityHeight + s.FontSize * 0.12f;
+                float unitY = s.ZeroY + (float)scale.CapacityHeight + s.FontSize * 0.17f;
                 AddLabel(root.transform, s.UnitText, r, unitY, aUnit, s.FontSize * 0.9f, TextAlignmentOptions.BottomLeft);
             }
 
@@ -136,8 +136,8 @@ namespace ChemLabSimV3.Views.Bench3D
                 // The pale outline keeps the numbers readable before a dark liquid.
                 labelMaterial = new Material(fontMaterial) { name = "GlasswareLabel", renderQueue = RenderQueue };
                 labelMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                labelMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.2f);
-                labelMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.25f);   // the outline takes from the letter
+                labelMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.1f);
+                labelMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.3f);   // the outline takes from the letter
                 labelMaterial.SetColor(ShaderUtilities.ID_FaceColor, Ink);
                 labelMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 1f, 1f, 0.8f));
             }

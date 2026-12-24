@@ -403,6 +403,12 @@ namespace ChemLabSimV3.Views.Bench3D
                 Debug.LogWarning("[LabBench3D] ChemLabSim/Liquid shader not found; using a plain transparent material.");
                 liquidMat = Bench3DMeshes.Glass(WaterColor, 3000, CullMode.Back);
             }
+            // The sides of a glass are dark, because there one looks along its wall: this outlines the empty part.
+            v.Clear(); n.Clear(); uv.Clear(); t.Clear();
+            Bench3DMeshes.AddWall(v, n, uv, t, OuterRadius + 0.001f, 0f, Height, Segments, inward: false);
+            var sides = Bench3DMeshes.Build("GlassSides", v, n, uv, t);
+            sides.SetColors(v.ConvertAll(p => new Color(0.08f, 0.16f, 0.20f, 0.6f * Mathf.Pow(Mathf.Abs(p.x) / OuterRadius, 10f))));
+            AddRenderer(beaker, "GlassSides", sides, Bench3DMeshes.Particle(Texture2D.whiteTexture, false, 3011));
             // Lip highlight: a thin unlit ring on the rim keeps the glass silhouette readable.
             v.Clear(); n.Clear(); uv.Clear(); t.Clear();
             Bench3DMeshes.AddRing(v, n, uv, t, InnerRadius - 0.002f, OuterRadius + 0.002f, Height + 0.001f, Segments, up: true);
@@ -759,9 +765,9 @@ namespace ChemLabSimV3.Views.Bench3D
             // Labels of the selected reagents: A in the beaker, B in the pouring flask.
             var labelTint = new Color(0.07f, 0.1f, 0.16f, 0.9f);
             labelB = cards.Add("ReagentBLabel", string.Empty, labelTint, pourFlask.transform, new Vector3(0f, 0f, -0.17f),
-                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 190f, 16f);
+                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 280f, 16f);
             labelA = cards.Add("ReagentALabel", string.Empty, labelTint, beakerRoot, new Vector3(0f, 0f, -OuterRadius),
-                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 230f, 16f);
+                               new Vector2(0.5f, 1f), new Vector2(0f, -8f), 280f, 16f);
             labelA.Value.enableWordWrapping = labelB.Value.enableWordWrapping = true;   // long names stay inside
             labelA.Beside = "ReagentBLabel";   // the cylinder stands at the left, so its tag stays there
             volumeTag.Under = "TemperatureCard";
@@ -834,7 +840,11 @@ namespace ChemLabSimV3.Views.Bench3D
 
         /// <summary>A liquid's colour from the data file; an almost white one stands for a colourless liquid.</summary>
         private static Color Authored(Color c, float alpha)
-            => Mathf.Min(c.r, Mathf.Min(c.g, c.b)) > 0.8f ? WaterColor : new Color(c.r, c.g, c.b, alpha);
+        {
+            float least = Mathf.Min(c.r, Mathf.Min(c.g, c.b)), most = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+            float seen = Mathf.Max((most - least) / 0.15f, Mathf.InverseLerp(0.8f, 0.6f, least));
+            return Color.Lerp(WaterColor, new Color(c.r, c.g, c.b, alpha), seen);
+        }
 
         /// <summary>What the pour adds to the beaker before the reaction itself takes over.</summary>
         private void AddPouredReagent()
@@ -1226,7 +1236,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 if (c != null)
                 {
                     SetContents(null);   // the indicator's colour, not that of the ions
-                    liquidTargetColor = new Color(c[0], c[1], c[2], c[3]);
+                    liquidTargetColor = Authored(new Color(c[0], c[1], c[2]), c[3]);
                 }
             }
         }
@@ -1632,6 +1642,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Band heights are fractions of the column; foam gets a small margin above the top
             // so the cap is never cut by the shader's soft top edge.
             float inv = total > 0f ? 1f / total : 0f;
+            liquidMat.SetFloat("_RoomLight", Mathf.Lerp(0.3f, 1f, room.Level));
             liquidMat.SetFloat("_ContainerBottomY", liquid.position.y);
             liquidMat.SetFloat("_ContainerHeight", meshHeight * transform.lossyScale.y);
             liquidMat.SetFloat("_SolidHeight", solidLevel * inv);

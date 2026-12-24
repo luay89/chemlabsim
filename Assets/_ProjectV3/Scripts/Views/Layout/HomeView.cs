@@ -29,6 +29,8 @@ namespace ChemLabSimV3.Views.Layout
         private TextMeshProUGUI roomLabel;
 
         public bool IsOpen => gameObject.activeSelf;
+        /// <summary>The home screen covers the lab: what was going on there comes to its end.</summary>
+        public static bool Shown { get; private set; }
 
         public static HomeView Create(RectTransform parent, LabScreenLayout lab)
         {
@@ -159,8 +161,18 @@ namespace ChemLabSimV3.Views.Layout
 
         // ── Direction, opening ─────────────────────────────────────────
 
-        private void OnEnable() => EventBus.Subscribe<LanguageChangedEvent>(OnLanguage);
-        private void OnDisable() => EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguage);
+        private void OnEnable()
+        {
+            Shown = true;
+            EventBus.Subscribe<LanguageChangedEvent>(OnLanguage);
+        }
+
+        private void OnDisable()
+        {
+            Shown = false;
+            EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguage);
+        }
+
         private void OnLanguage(LanguageChangedEvent e) => Arrange();
 
         /// <summary>Arabic reads from the right: the first card and the title stand there.</summary>

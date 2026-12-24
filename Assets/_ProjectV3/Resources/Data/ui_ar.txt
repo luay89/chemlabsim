@@ -794,14 +794,14 @@ no sample was chosen	لم تُختر عينة
 {0} are not in this flame-test table	{0} ليست في جدول اختبار اللهب هذا
 {0} contains {1}; their colours overlap (sodium's yellow masks the others)	{0} يحوي {1}، وألوانها تتداخل (أصفر الصوديوم يحجب غيره)
 {0} ions give no characteristic flame colour; the flame stays its normal colour.	أيونات {0} لا تعطي لوناً مميزاً، ويبقى اللهب بلونه العادي.
-Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
-Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
+Li atomic line at 670.8 nm	خط ذرة Li عند 670.8 nm
+Na D lines at 589.0 and 589.6 nm	خطا الصوديوم D عند 589.0 و 589.6 nm
 K lines at 766.5/769.9 nm (deep red) and 404.4 nm (violet); seen through cobalt-blue glass	خطوط K عند 766.5/769.9 nm (أحمر داكن) و 404.4 nm (بنفسجي)، تُرى عبر زجاج الكوبالت الأزرق
-CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
-SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
-Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
-CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
-BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
+CaOH bands near 554 and 622 nm	حزم CaOH قرب 554 و 622 nm
+SrOH bands near 606 and 682 nm, Sr line at 460.7 nm	حزم SrOH قرب 606 و 682 nm وخط Sr عند 460.7 nm
+Ba line at 553.5 nm and BaOH/BaCl bands 487–524 nm	خط Ba عند 553.5 nm وحزم BaOH/BaCl بين 487 و 524 nm
+CuCl and CuOH bands (blue 420–450 nm, green 510–555 nm)	حزم CuCl و CuOH (زرقاء 420–450 nm، خضراء 510–555 nm)
+BO2 bands, strongest near 518 and 546 nm	حزم BO2 وأقواها قرب 518 و 546 nm
 # ── Burn bench ───────────────────────────────────────────
 BURN BENCH	طاولة الاحتراق
 Burn a liquid or an element, see how the flame follows the amount of fuel, and colour it with salts.	أحرق سائلاً أو عنصراً، وانظر كيف يتبع اللهب كمية الوقود، ولوّنه بالأملاح.

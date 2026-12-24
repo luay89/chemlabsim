@@ -44,7 +44,7 @@ namespace ChemLabSimV3.Views.Layout
         private const float Gap       = 8f;
         private const float BarRow    = 44f;    // speed bar
         private const float MixHeight = 52f;
-        private const float HandleWidth = 96f, HandleHeight = 44f, HomeWidth = 48f;
+        private const float HandleWidth = 96f, HandleHeight = 44f, HomeWidth = 48f, MoreHeight = 16f;
         private const float SlideSeconds = 0.18f;
         private const float OverlayMinHeight = 560f;   // the full-screen panels are designed for at least this
 
@@ -702,8 +702,8 @@ namespace ChemLabSimV3.Views.Layout
         {
             var badge = NewRect("MoreBelow", column);
             badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(0.5f, 0f);
-            badge.anchoredPosition = new Vector2(0f, 6f);
-            badge.sizeDelta = new Vector2(44f, 24f);
+            badge.anchoredPosition = Vector2.zero;
+            badge.sizeDelta = new Vector2(56f, MoreHeight - 2f);
             var back = badge.gameObject.AddComponent<Image>();
             LabTheme.Round(back, LabTheme.Accent, 1f);
             back.raycastTarget = false;
@@ -713,8 +713,8 @@ namespace ChemLabSimV3.Views.Layout
                 var stroke = NewRect("Stroke", badge);
                 stroke.anchorMin = stroke.anchorMax = stroke.pivot = new Vector2(0.5f, 0.5f);
                 stroke.anchoredPosition = new Vector2(side * 4.2f, 0f);
-                stroke.sizeDelta = new Vector2(13f, 3f);
-                stroke.localRotation = Quaternion.Euler(0f, 0f, side * 40f);
+                stroke.sizeDelta = new Vector2(12f, 2.5f);
+                stroke.localRotation = Quaternion.Euler(0f, 0f, side * 32f);
                 var line = stroke.gameObject.AddComponent<Image>();
                 line.color = Color.white;
                 line.raycastTarget = false;
@@ -769,7 +769,7 @@ namespace ChemLabSimV3.Views.Layout
             var root = NewRect(name, column);
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
-            root.offsetMin = Vector2.zero;
+            root.offsetMin = new Vector2(0f, MoreHeight);   // the arrow of a longer list has its own strip
             root.offsetMax = new Vector2(0f, -(TabHeight + Gap));
             var hit = root.gameObject.AddComponent<Image>();
             hit.color = new Color(0f, 0f, 0f, 0f);    // invisible, but catches drags between panels
