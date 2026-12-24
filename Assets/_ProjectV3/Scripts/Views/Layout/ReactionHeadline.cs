@@ -17,7 +17,7 @@ namespace ChemLabSimV3.Views.Layout
         private RectTransform plate;
         private float targetAlpha;
 
-        public bool Visible => targetAlpha > 0f && !Covered;
+        public bool Visible => targetAlpha > 0f && !Covered && !LabScreenLayout.HintOff;
         /// <summary>Something else is open where the headline stands.</summary>
         public bool Covered { get; set; }
         /// <summary>Height of the lines shown, before the headline is scaled.</summary>

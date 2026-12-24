@@ -290,14 +290,14 @@ namespace ChemLabSimV3.Views.Layout
 
         public void OpenLearn()
         {
-            tests.CloseBurnBench();
+            tests.CloseBenches();
             OpenTab(LearnTab);
         }
 
         /// <summary>The beaker, with as little over it as the screen allows.</summary>
         public void OpenBench()
         {
-            tests.CloseBurnBench();
+            tests.CloseBenches();
             materialPicker.Close();
             SetOpen(!Metrics.Compact, false);
         }

@@ -446,6 +446,15 @@ Every effect reads one engine model; the bench only draws it.
 - `UiKit.Note`: long notes behind a button. Never use it for safety texts.
 - Tests: `GuideScriptTests`. Tour: `HomeTour`, alone with `-chemlab-tour-home`.
 
+## Air bench (2026-12-24, branch `claude/project-thread-5re0t0`)
+
+- Home card "Leave in air" and the Tests tab: a sample stands in air without being lit, with sped-up time (real time to 1 year per second). `AirExposureModel` -> `ExposureController` -> `ExposureUpdatedEvent` -> `ExposureLabView` + `ExposureBench3D`.
+- Samples: Fe, Cu, Zn, Al, Na, K, Li, NaOH, CuSO4 hydrate. Air: dry 5 %, room 50 %, humid 90 %, sea 85 % with salt. Magnesium and calcium are left out.
+- Only one bench is open at a time (`StationOpeningEvent`). Camera and part helpers shared with the burn bench are in `StationKit`.
+- Rates are estimates; colours are chosen by eye.
+- Tests: `AirExposureModelTests`. Tour: `ExposureTour`, alone with `-chemlab-tour-air`.
+- Verified in Unity 2022.3.62f3 at 7c92dd63: EditMode 717/717, Linux build OK, air tour 23/23 at 1920x1080 and at 2400x1080, home tour 44/44. Android device: not tested.
+
 ## Factual Constraints For Future Tasks
 
 - the worktree may be dirty; unrelated edits already exist

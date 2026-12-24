@@ -35,6 +35,13 @@ ART = {
         '<g fill="#fff7c4"><circle cx="100" cy="184" r="6"/><circle cx="150" cy="198" r="5"/><circle cx="124" cy="206" r="7"/><circle cx="168" cy="178" r="4"/></g>',
  'burn': SHADOW + flame(128, 200, 92, 172, 'url(#grn)', '#f3ffd9') +
         '<path d="M52 194 Q128 232 204 194 L196 206 Q128 244 60 206 Z" fill="#cfe2ee" stroke="#5b7a92" stroke-width="5" stroke-linejoin="round"/>',
+ # An iron sheet going rusty from one corner, in moving moist air.
+ 'air': SHADOW + '<g transform="rotate(-7 128 140)"><rect x="66" y="78" width="124" height="142" rx="8" fill="#b9c6cf" stroke="#5b7a92" stroke-width="5"/>'
+        '<path d="M80 94 V160" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>'
+        '<path d="M187 112 C164 116 172 142 148 146 C126 150 134 176 108 180 C92 184 92 204 84 217 H182 Q187 217 187 212 Z" fill="#d9772f"/>'
+        '<path d="M187 160 C172 166 172 188 152 194 C140 198 142 210 138 217 H182 Q187 217 187 212 Z" fill="#a84f1d"/>'
+        '<g fill="#d9772f"><circle cx="146" cy="116" r="7"/><circle cx="112" cy="150" r="5"/><circle cx="92" cy="186" r="5"/></g></g>'
+        '<g stroke="#5fb0e6" stroke-width="9" fill="none" stroke-linecap="round"><path d="M20 54 H122 q20 0 20 -18 q0 -16 -16 -16 q-12 0 -14 11"/><path d="M104 60 H206 q22 0 22 -20 q0 -17 -17 -17"/></g>',
  'titration': SHADOW + f'<rect x="112" y="6" width="30" height="104" rx="5" {GLASS}/><rect x="116" y="40" width="22" height="66" fill="url(#blu)" opacity=".7"/>'
         '<path d="M127 110 V132" stroke="#5b7a92" stroke-width="8"/><path d="M106 120 H148" stroke="#e8693a" stroke-width="10" stroke-linecap="round"/>'
         '<path d="M127 138 q9 14 0 20 q-9 -6 0 -20" fill="#ee5fa3"/>'

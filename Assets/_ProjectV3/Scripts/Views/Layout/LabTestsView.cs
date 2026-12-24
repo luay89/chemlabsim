@@ -9,6 +9,7 @@
 // Heating    reagent A in the beaker on the hot plate (HeatingLabController + PhaseHeatingModel):
 //             temperature, phase, liquid left, a temperature–time plot and what is happening.
 // Burning    a fuel on a watch glass, with its own bench: BurnLabView (added at the top).
+// Left in air a substance out of its jar, with its own bench and fast time: ExposureLabView.
 // Changing reagent A/B or A's amount ends the titration, so no stale curve is ever shown.
 // Display/presenter only — the chemistry lives in Engine/Chemistry.
 
@@ -27,11 +28,12 @@ using static ChemLabSimV3.Views.Layout.UiKit;
 
 namespace ChemLabSimV3.Views.Layout
 {
-    public enum LabTest { Burning, Titration, Heating, Flame }
+    public enum LabTest { Burning, Air, Titration, Heating, Flame }
 
     public class LabTestsView : MonoBehaviour
     {
         private BurnLabView burning;
+        private ExposureLabView air;
         private readonly Dictionary<LabTest, GameObject> panels = new Dictionary<LabTest, GameObject>();
 
         /// <summary>Shows one test, or all of them below each other (null).</summary>
@@ -40,7 +42,12 @@ namespace ChemLabSimV3.Views.Layout
             foreach (var pair in panels) pair.Value.SetActive(test == null || pair.Key == test);
         }
 
-        public void CloseBurnBench() => burning.SetOpen(false);
+        /// <summary>Back to the beaker from the burn bench or the air bench.</summary>
+        public void CloseBenches()
+        {
+            burning.SetOpen(false);
+            air.SetOpen(false);
+        }
 
         /// <summary>
         /// Makes a test ready when it is chosen on the home screen: its bench is in front, and when the
@@ -49,8 +56,9 @@ namespace ChemLabSimV3.Views.Layout
         public void Prepare(LabTest test)
         {
             burning.SetOpen(test == LabTest.Burning);
+            air.SetOpen(test == LabTest.Air);
             if (input == null) input = FindObjectOfType<LabInputController>();
-            if (test == LabTest.Burning || input == null) return;
+            if (test == LabTest.Burning || test == LabTest.Air || input == null) return;
             string a = input.CurrentInput.ReagentA;
             switch (test)
             {
@@ -120,6 +128,8 @@ namespace ChemLabSimV3.Views.Layout
             var view = go.AddComponent<LabTestsView>();
             view.burning = BurnLabView.Create((RectTransform)go.transform);
             view.panels[LabTest.Burning] = view.burning.gameObject;
+            view.air = ExposureLabView.Create((RectTransform)go.transform);
+            view.panels[LabTest.Air] = view.air.gameObject;
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);

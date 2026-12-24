@@ -125,6 +125,14 @@ namespace ChemLabSimV3.Tests.EditMode
         [TestCase("For your amounts (ξ = 2.5 mmol): 0.164 kJ given out")]
         [TestCase("▸ Hint: This selection may need an extra reactant in slot 3 or 4.")]
         [TestCase("<color=#FFBD47>The reaction did not proceed under these conditions. The numbers below are what it would give if it did.</color>")]
+        [TestCase("0 seconds")]
+        [TestCase("1 hour")]
+        [TestCase("Time in air: <b>5.1 hours</b>")]
+        [TestCase("3. Speed: 1 s = 1 day")]
+        [TestCase("FeO(OH) formed: about <b>60 mg</b>")]
+        [TestCase("Time in air: <b>12 days</b>\n90 % humidity, countryside with a trace of SO<sub>2</sub>.")]
+        [TestCase("Water held: about 1.61 g, CO<sub>2</sub> taken up: about 86 mg\nTurned into carbonate: about <b>9 %</b>")]
+        [TestCase("Water per CuSO<sub>4</sub>: <b>3.2</b> of 5\nThe balance shows <b>+0.35 g</b>")]
         [TestCase("Equation: HCl(aq) + NaOH(aq) → NaCl(aq) + H2O(l)")]
         public void EveryPartOfAComposedTextIsTranslated(string text)
         {
@@ -132,6 +140,15 @@ namespace ChemLabSimV3.Tests.EditMode
             string arabic = ui.Translate(text);
             Assert.IsEmpty(ui.Missing, arabic + "\n" + string.Join("\n", ui.Missing));
             Assert.AreNotEqual(text, arabic);
+        }
+
+        [Test]
+        public void ATemplateDoesNotSwallowTheLinesAroundIt()
+        {
+            var ui = Shipped();
+            Assert.AreEqual("<b>حديد</b>\nالفلز المفقود: بعمق نحو <b>2 µm</b>\nتكوّن FeO(OH): نحو <b>49 mg</b>\nيبيّن الميزان <b>+18 mg</b>",
+                ui.Translate("<b>Iron</b>\nMetal lost: about <b>2 µm</b> deep\nFeO(OH) formed: about <b>49 mg</b>\nThe balance shows <b>+18 mg</b>"));
+            Assert.IsEmpty(ui.Missing);
         }
 
         [Test]
