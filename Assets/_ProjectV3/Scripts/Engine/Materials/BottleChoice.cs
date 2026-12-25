@@ -23,8 +23,8 @@ namespace ChemLabSimV3.Engine.Materials
         public string stockLabel = string.Empty;
         public string typicalPh = string.Empty;       // literature range of the real product, "" = none
         public string color = string.Empty;
-        public string noteAr = string.Empty;
-        public string warningAr = string.Empty;
+        public string noteAr = string.Empty, noteEn = string.Empty;
+        public string warningAr = string.Empty, warningEn = string.Empty;
         public string source = string.Empty;
     }
 

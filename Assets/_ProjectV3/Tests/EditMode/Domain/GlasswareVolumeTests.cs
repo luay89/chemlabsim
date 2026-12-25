@@ -25,6 +25,36 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(marks.Last().Height, Is.EqualTo(0.80).Within(1e-12));
         }
 
+        [TestCase(0, 100)]
+        [TestCase(double.NaN, 100)]
+        [TestCase(100, 100)]
+        [TestCase(100.5, 250)]
+        [TestCase(300, 500)]
+        [TestCase(500, 500)]
+        [TestCase(1500, 2000)]
+        [TestCase(9000, 5000)]
+        public void BeakerFor_IsTheSmallestThatHoldsTheVolume(double ml, double capacity)
+        {
+            var s = GraduatedScale.BeakerFor(ml, 0.80);
+            Assert.That(s.CapacityMl, Is.EqualTo(capacity));
+            Assert.That(s.Vessel, Is.EqualTo($"{capacity} mL beaker"));
+            Assert.That(s.Marks().Count, Is.EqualTo(10));
+            Assert.That(s.Marks().Last().Labelled, Is.True);
+            if (ml <= 5000) Assert.That(s.HeightOf(ml), Is.LessThanOrEqualTo(0.80));
+        }
+
+        [TestCase(50, 50)]
+        [TestCase(51, 100)]
+        [TestCase(500, 500)]
+        [TestCase(3000, 2000)]
+        public void CylinderFor_IsTheSmallestThatMeasuresTheVolume(double ml, double capacity)
+        {
+            var s = GraduatedScale.CylinderFor(ml, 0.58);
+            Assert.That(s.CapacityMl, Is.EqualTo(capacity));
+            Assert.That(s.Marks().Count, Is.EqualTo(50));
+            Assert.That(s.Marks().Last().Labelled, Is.True);
+        }
+
         [Test]
         public void Cylinder50_MarksEvery1_Major5_NumbersEvery10()
         {

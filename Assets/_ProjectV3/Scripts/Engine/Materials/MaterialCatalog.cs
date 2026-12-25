@@ -75,6 +75,23 @@ namespace ChemLabSimV3.Engine.Materials
             }
         }
 
+        public static string NameEn(MaterialShelf shelf)
+        {
+            switch (shelf)
+            {
+                case MaterialShelf.Water:      return "Water";
+                case MaterialShelf.Acids:      return "Acids";
+                case MaterialShelf.Bases:      return "Bases";
+                case MaterialShelf.Salts:      return "Salts";
+                case MaterialShelf.Household:  return "Household";
+                case MaterialShelf.Elements:   return "Elements";
+                case MaterialShelf.Oxides:     return "Oxides";
+                case MaterialShelf.Gases:      return "Gases";
+                case MaterialShelf.Organic:    return "Organic";
+                default:                       return "Indicators";
+            }
+        }
+
         public static string ColourOf(MaterialShelf shelf)
         {
             switch (shelf)
@@ -119,6 +136,29 @@ namespace ChemLabSimV3.Engine.Materials
                 case "g": case "gas":      return "غاز";
                 case "aq": case "aqueous": return "محلول";
                 default:                   return string.Empty;
+            }
+        }
+
+        public static string StateEn(string state)
+        {
+            switch ((state ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "s": case "solid":    return "solid";
+                case "l": case "liquid":   return "liquid";
+                case "g": case "gas":      return "gas";
+                case "aq": case "aqueous": return "solution";
+                default:                   return string.Empty;
+            }
+        }
+
+        public static string HazardEn(string level)
+        {
+            switch (level)
+            {
+                case "low":    return "low hazard";
+                case "medium": return "medium hazard";
+                case "high":   return "high hazard";
+                default:       return string.Empty;
             }
         }
 

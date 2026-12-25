@@ -50,11 +50,33 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             }
         }
 
+        private static bool HasArabic(string text) => text.Any(ch => ch >= '\u0600' && ch <= '\u06FF');
+
+        [Test]
+        public void ThePicker_HasNoArabicInEnglish()
+        {
+            foreach (MaterialShelf shelf in Enum.GetValues(typeof(MaterialShelf)))
+                Assert.That(HasArabic(MaterialCatalog.NameEn(shelf)), Is.False, shelf.ToString());
+            foreach (var m in materials)
+            {
+                string text = m.GetDisplayName(0) + MaterialCatalog.StateEn(m.GetState()) + MaterialCatalog.HazardEn(m.hazardLevel) + m.stockLabel;
+                Assert.That(m.GetDisplayName(0), Is.Not.Empty, m.formula);
+                Assert.That(MaterialCatalog.StateEn(m.GetState()), Is.Not.Empty, m.formula);
+                Assert.That(HasArabic(text), Is.False, text);
+            }
+            foreach (var item in household.items)
+            {
+                Assert.That(item.noteEn.Length > 0, Is.EqualTo(item.noteAr.Length > 0), item.id);
+                Assert.That(item.warningEn.Length > 0, Is.EqualTo(item.warningAr.Length > 0), item.id);
+                Assert.That(HasArabic(item.nameEn + item.noteEn + item.warningEn), Is.False, item.id);
+            }
+        }
+
         [Test]
         public void EveryReactant_HasAMaterialRecord()
         {
             var known = new HashSet<string>(materials.Select(m => m.formula));
-            foreach (var r in db.reactions)
+            foreach (var r in db.reactions.Where(r => !r.in_beaker))   // those start from a solid that only forms in the beaker
                 foreach (string f in r.GetReactantFormulas())
                     if (f != "C20H14O4")   // phenolphthalein: on the indicator shelf, not a bottle
                         Assert.That(known, Does.Contain(f), r.id);
@@ -120,7 +142,8 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
                 Assert.That(why, Does.Not.Contain(" ،"), r.id);
             }
             // Only a few unusual reactions may fall back to the general sentence.
-            Assert.That(db.reactions.Count(r => ReactionWhyAr.ForceOf(r) == DrivingForce.Other), Is.LessThanOrEqualTo(4));
+            var other = db.reactions.Where(r => ReactionWhyAr.ForceOf(r) == DrivingForce.Other).Select(r => $"{r.id} {r.name_en}").ToList();
+            Assert.That(other.Count, Is.LessThanOrEqualTo(4), string.Join("\n", other));
         }
 
         [TestCase("rxn_001", DrivingForce.AcidBase)]
