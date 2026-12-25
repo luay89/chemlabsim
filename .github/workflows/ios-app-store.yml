@@ -5,11 +5,12 @@ name: iOS App Store build
 #   UNITY_LICENSE (text of Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (text of the .p8 file; the key needs the Admin role)
 # Without the Apple secrets the app is still compiled, but there is no .ipa to upload.
-# Nothing is sent to Apple's store: the signed .ipa is an artifact of the run.
+# Nothing is sent to Apple here: the signed .ipa is an artifact of the run, and ios-upload.yml uploads it.
 on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-5lzrgk]
+    paths-ignore: [.github/ios-upload-run, .github/workflows/ios-upload.yml]
 
 permissions:
   contents: read
