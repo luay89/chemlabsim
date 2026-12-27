@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ChemLabSimV3.Controllers;
+using ChemLabSimV3.Core;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Events;
@@ -28,7 +29,7 @@ using static ChemLabSimV3.Views.Layout.UiKit;
 
 namespace ChemLabSimV3.Views.Layout
 {
-    public enum LabTest { Burning, Air, Titration, Heating, Flame }
+    public enum LabTest { Burning, Air, Titration, Heating, Flame, Safety }
 
     public class LabTestsView : MonoBehaviour
     {
@@ -133,6 +134,8 @@ namespace ChemLabSimV3.Views.Layout
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);
+            var safety = SafetyEmergencyView.Create((RectTransform)go.transform);
+            view.panels[LabTest.Safety] = safety.gameObject;
             view.ClearTitration("Choose an acid as reagent A (with its volume in mL) and a base as reagent B, or the other way round, then press Set up. " +
                                 "Try HCl or vinegar (CH3COOH) with NaOH and compare the curves.");
             view.flameResult.text = "Choose a salt as reagent A, then hold it in the flame.";

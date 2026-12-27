@@ -141,6 +141,17 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleReactionEvaluated(ReactionEvaluatedEvent evt)
         {
+            var audio = ServiceLocator.Get<AudioService>();
+            if (audio != null)
+            {
+                string soundId = evt.Result.Status == ReactionStatus.Success
+                    ? AudioLibrary.ReactionSuccess
+                    : evt.Result.Status == ReactionStatus.Partial
+                        ? AudioLibrary.ReactionPartial
+                        : AudioLibrary.ReactionFail;
+                audio.PlaySFX(soundId);
+            }
+
             lastReactionResult = BuildReactionResultViewModel(evt.Input, evt.Result);
             lastIdentity = BuildReactionIdentityViewModel(evt.Input);
             lastDetails = BuildReactionDetailsViewModel(evt.Input, evt.Result);
@@ -159,6 +170,7 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleReactionNotFound(ReactionNotFoundEvent evt)
         {
+            ServiceLocator.Get<AudioService>()?.PlayUI(AudioLibrary.UiError);
             lastReactionResult = new ReactionResultViewModel
             {
                 Headline = V3Labels.Get("notFound"),
@@ -223,6 +235,7 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleLevelUp(LevelUpEvent evt)
         {
+            ServiceLocator.Get<AudioService>()?.PlayUI(AudioLibrary.UiLevelUp);
             // Merge level-up flag into the existing progress VM.
             lastProgress.JustLeveledUp = true;
             lastProgress.NewLevelTitle = evt.LessonTitle;
@@ -300,6 +313,7 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleChallengeCompleted(ChallengeCompletedEvent evt)
         {
+            ServiceLocator.Get<AudioService>()?.PlayUI(AudioLibrary.UiSuccess);
             lastChallengeReward = evt.RewardPoints;
             challengeCompleted = true;
             if (challengeView != null) challengeView.RenderCompleted(evt.RewardPoints);
@@ -317,6 +331,7 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleObjectiveCompleted(ObjectiveCompletedEvent evt)
         {
+            ServiceLocator.Get<AudioService>()?.PlayUI(AudioLibrary.UiSuccess);
             objectiveCompleted = true;
             if (objectiveView != null) objectiveView.RenderCompleted();
             Debug.Log($"[UIController] Objective completed: {evt.ObjectiveId}");
@@ -324,6 +339,7 @@ namespace ChemLabSimV3.Controllers
 
         private void HandleAchievementUnlocked(AchievementUnlockedEvent evt)
         {
+            ServiceLocator.Get<AudioService>()?.PlayUI(AudioLibrary.UiAchievement);
             if (achievementToastView != null)
                 achievementToastView.ShowToast(evt.DisplayName);
             Debug.Log($"[UIController] Achievement unlocked: {evt.DisplayName}");
@@ -616,17 +632,17 @@ namespace ChemLabSimV3.Controllers
             ReactionEvaluationInput input)
         {
             var rxn = input.reaction;
-            if (rxn == null || rxn.safety == null)
+            if (rxn == null || (rxn.safety == null && string.IsNullOrEmpty(rxn.safety_notes)))
                 return new SafetyNoteViewModel { IsVisible = false };
 
             // GHS codes
-            string ghsCodes = rxn.safety.ghs_icons != null && rxn.safety.ghs_icons.Count > 0
+            string ghsCodes = rxn.safety != null && rxn.safety.ghs_icons != null && rxn.safety.ghs_icons.Count > 0
                 ? string.Join("  ", rxn.safety.ghs_icons)
                 : string.Empty;
 
             // English warnings only
             string warningsText = string.Empty;
-            var warnings = rxn.safety.warnings_en;
+            var warnings = rxn.safety != null ? rxn.safety.warnings_en : null;
 
             if (warnings != null && warnings.Count > 0)
             {

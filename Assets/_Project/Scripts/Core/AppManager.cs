@@ -118,7 +118,6 @@ public class AppManager : MonoBehaviour
 
         // Scan every entry (do not stop at the first problem) so all issues are reported.
         int invalidCount = 0;
-        var singleReactantIds = new System.Collections.Generic.List<string>();
 
         for (int i = 0; i < db.reactions.Count; i++)
         {
@@ -142,18 +141,6 @@ public class AppManager : MonoBehaviour
                 continue;
             }
 
-            // Single-reactant entries (decompositions, electrolysis, dissociation) are valid data,
-            // but the mix flow currently requires at least two reactants, so they cannot be triggered yet.
-            if (reactantCount == 1)
-                singleReactantIds.Add($"{rx.id}@{i}");
-        }
-
-        if (singleReactantIds.Count > 0)
-        {
-            Debug.LogWarning(
-                $"[AppManager] {singleReactantIds.Count} single-reactant reaction(s) loaded but not reachable " +
-                $"from the two-reactant mix flow: {string.Join(", ", singleReactantIds)}"
-            );
         }
 
         if (invalidCount > 0)

@@ -55,6 +55,8 @@ namespace ChemLabSimV3.Services
         /// Maps sound IDs to expected Resource paths.
         /// All audio files should be in Assets/_ProjectV3/Resources/Audio/.
         /// </summary>
+        private static readonly Dictionary<string, AudioClip> ClipCache = new Dictionary<string, AudioClip>();
+
         private static readonly Dictionary<string, string> SoundPathMap = new Dictionary<string, string>
         {
             { UiClick, "Audio/sfx_ui_click" },
@@ -65,6 +67,7 @@ namespace ChemLabSimV3.Services
             { UiAchievement, "Audio/sfx_ui_achievement" },
             { LabMix, "Audio/sfx_lab_mix" },
             { LabStir, "Audio/sfx_lab_stir" },
+            { LabGrind, "Audio/sfx_lab_grind" },
             { LabPour, "Audio/sfx_lab_pour" },
             { LabBubble, "Audio/sfx_lab_bubble" },
             { LabFizz, "Audio/sfx_lab_fizz" },
@@ -101,9 +104,19 @@ namespace ChemLabSimV3.Services
         /// </summary>
         public static AudioClip LoadClip(string soundId)
         {
+            if (string.IsNullOrEmpty(soundId)) return null;
+            if (ClipCache.TryGetValue(soundId, out var cached) && cached != null)
+                return cached;
+
             var path = GetPath(soundId);
             if (path == null) return null;
-            return Resources.Load<AudioClip>(path);
+
+            AudioClip clip = Resources.Load<AudioClip>(path);
+            if (clip == null && soundId == LabGrind)
+                clip = GeneratePlaceholderTone(LabGrind, 95f, 0.45f);
+
+            if (clip != null) ClipCache[soundId] = clip;
+            return clip;
         }
 
         /// <summary>
@@ -155,6 +168,13 @@ namespace ChemLabSimV3.Services
                     case LabFizz:
                         samples[i] = (Random.value * 2f - 1f) * Mathf.Exp(-t * 10f) * 0.3f;
                         break;
+                    case LabGrind:
+                    {
+                        float grindEnvelope = Mathf.Clamp01(1f - t / duration);
+                        float grindPulse = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * 18f * t);
+                        samples[i] = (Random.value * 2f - 1f) * grindEnvelope * grindPulse * 0.32f;
+                        break;
+                    }
                     case ReactionExplosion:
                         samples[i] = (Random.value * 2f - 1f) * Mathf.Exp(-t * 3f);
                         break;
