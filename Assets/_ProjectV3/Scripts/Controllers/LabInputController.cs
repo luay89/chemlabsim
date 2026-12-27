@@ -477,7 +477,21 @@ namespace ChemLabSimV3.Controllers
 
             var state = Engine.Chemistry.SubstanceSpec.ParseState(mat.GetState());
             var units = Engine.Chemistry.QuantityConverter.UnitsFor(state).Select(Engine.Chemistry.Quantity.Symbol).ToArray();
-            double start = state == Engine.Chemistry.MatterState.Aqueous ? 25.0
+
+            // Prefer a unit that can be converted with the data actually available for this bottle.
+            // Never default to mL when the required concentration or density is unknown.
+            string preferredUnit = units.Length > 0 ? units[0] : string.Empty;
+            if (state == Engine.Chemistry.MatterState.Aqueous && mat.stockConcentrationM <= 0f)
+                preferredUnit = "mol";
+            else if (state == Engine.Chemistry.MatterState.Liquid && mat.densityGPerMl <= 0f)
+                preferredUnit = "g";
+
+            if (units.Contains(preferredUnit))
+                units = new[] { preferredUnit }.Concat(units.Where(u => u != preferredUnit)).ToArray();
+
+            double start = preferredUnit == "mol" ? 0.05
+                         : preferredUnit == "g" ? 2.0
+                         : state == Engine.Chemistry.MatterState.Aqueous ? 25.0
                          : state == Engine.Chemistry.MatterState.Liquid ? 10.0
                          : state == Engine.Chemistry.MatterState.Gas ? 0.05
                          : 2.0;
@@ -719,6 +733,10 @@ namespace ChemLabSimV3.Controllers
                     return;
                 }
             }
+
+            var audio = ServiceLocator.Get<AudioService>();
+            audio?.PlayUI(AudioLibrary.UiClick);
+            audio?.PlaySFX(AudioLibrary.LabMix);
 
             var request = inputState.ToMixRequest();
             request.Amounts = BuildAmounts();

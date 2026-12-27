@@ -31,10 +31,12 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using ChemLabSimV3.Views.Layout;
 using ChemLabSimV3.Controllers;
+using ChemLabSimV3.Core;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine;
 using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Events;
+using ChemLabSimV3.Services;
 using System.Collections.Generic;
 
 namespace ChemLabSimV3.Views.Bench3D
@@ -1213,6 +1215,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (!e.Active || !e.Supported)
             {
                 if (!heatingShown) return;
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabHeatOff);
                 heatingShown = heatingBoiling = false;
                 if (hotPlate != null) hotPlate.TargetC = benchTemperatureC;
                 if (!reacting && (pourFlask == null || !pourFlask.Busy))
@@ -1226,9 +1229,14 @@ namespace ChemLabSimV3.Views.Bench3D
             }
             if (!heatingShown && !reacting && (pourFlask == null || !pourFlask.Busy))
                 PrepareFreshBeaker();   // heating starts from reagent A alone, not from an earlier mixture
+            if (!heatingShown)
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabHeatOn);
+            bool wasBoiling = heatingBoiling;
             heatingShown = true;
             heatingTempC = (float)e.TemperatureC;
             heatingBoiling = e.Phase == SamplePhase.Boiling;
+            if (heatingBoiling && !wasBoiling)
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabBubble);
             // The plate's ring shows only that the heater is on (its surface temperature is not modelled).
             if (hotPlate != null) hotPlate.TargetC = e.HeaterOn ? 150f : benchTemperatureC;
 
@@ -1402,6 +1410,14 @@ namespace ChemLabSimV3.Views.Bench3D
 
             if (fx.PlaySparks)
                 sparks.Emit(90);
+
+            var audio = ServiceLocator.Get<AudioService>();
+            if (flameOn)
+                audio?.PlaySFX(AudioLibrary.ReactionBurn);
+            else if (precipitateOn)
+                audio?.PlaySFX(AudioLibrary.LabPrecipitate);
+            else if (effervescence > 0)
+                audio?.PlaySFX(AudioLibrary.LabFizz);
         }
 
         // ── Per-frame update ───────────────────────────────────────────
@@ -1417,6 +1433,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 // the reaction starts as the stream reaches the beaker.
                 if (pourFlask != null && pourFlask.Holds != PourFlask.Content.Empty && !pourFlask.Busy)
                 {
+                    ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabPour);
                     PrepareFreshBeaker();
                     pourFlask.Pour(() => { AddPouredReagent(); ApplyFx(fx, reaction); }, null);
                 }

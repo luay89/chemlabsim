@@ -29,7 +29,14 @@ namespace ChemLabSimV3.Views
                 ghsCodesText.text = !string.IsNullOrEmpty(vm.GhsCodes) ? vm.GhsCodes : string.Empty;
 
             if (warningsText != null)
-                warningsText.text = !string.IsNullOrEmpty(vm.WarningsText) ? vm.WarningsText : V3Labels.Get("noSafetyData");
+            {
+                string warningContent = !string.IsNullOrEmpty(vm.WarningsText) ? vm.WarningsText : V3Labels.Get("noSafetyData");
+                // Older generated scenes do not have the optional safetyNotesText child wired.
+                // Keep authored notes visible in those scenes instead of silently dropping them.
+                if (safetyNotesText == null && !string.IsNullOrEmpty(vm.SafetyNotes))
+                    warningContent += "\n" + vm.SafetyNotes;
+                warningsText.text = warningContent;
+            }
 
             if (safetyNotesText != null)
                 safetyNotesText.text = !string.IsNullOrEmpty(vm.SafetyNotes) ? vm.SafetyNotes : string.Empty;
