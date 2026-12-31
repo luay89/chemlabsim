@@ -1,12 +1,15 @@
 name: iOS upload to App Store Connect
 
-# Uploads the .ipa of one finished "iOS App Store build" run. Commit that run's id to
-# .github/ios-upload-run to start it. The build then waits in App Store Connect (TestFlight);
-# sending it to App Review stays a manual step there.
+# Uploads the .ipa from one explicitly selected, completed "iOS App Store build" run.
+# This workflow is manual-only so a normal code push can never submit a build to Apple.
+# The build then waits in App Store Connect (TestFlight); App Review submission stays manual.
 on:
-  push:
-    branches: [claude/project-thread-5lzrgk, claude/release-1.1.0]
-    paths: [.github/ios-upload-run]
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Completed iOS App Store build workflow run ID containing ChemLabSim-ipa"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -24,7 +27,13 @@ jobs:
       - name: Get the .ipa
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$(cat .github/ios-upload-run)" -n ChemLabSim-ipa -D ipa
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          if [[ ! "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "A numeric completed build run ID is required."
+            exit 1
+          fi
+          gh run download "$BUILD_RUN_ID" -n ChemLabSim-ipa -D ipa
 
       - name: Show what is inside
         run: |
