@@ -99,11 +99,14 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ChemLabSim/Info.plist
           plutil -p ChemLabSim/Info.plist
 
-      # Xcode 26, not 27: Unity 2022.3.62 lacks the UIScene support that apps built with the iOS 27 SDK need.
-      - name: Choose Xcode 26
+      # Unity 6000.4.7f1 includes Apple's required UIScene lifecycle and deep-link fixes.
+      - name: Choose Xcode 27
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcode_app="$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+          test -n "$xcode_app" || { echo "Xcode 27 is required for the iOS 27 SDK."; exit 1; }
+          sudo xcode-select -s "$xcode_app"
           xcodebuild -version
+          xcodebuild -showsdks | grep -E 'iOS 27'
 
       # Unsigned here: signing an archive needs a development certificate and a registered device.
       # The export below signs the app for the store.
@@ -114,7 +117,10 @@ jobs:
             -configuration Release -destination generic/platform=iOS \
             -archivePath "$RUNNER_TEMP/ChemLabSim.xcarchive" CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|ARCHIVE|BUILD" || { tail -60 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
-          test -d "$RUNNER_TEMP/ChemLabSim.xcarchive/Products/Applications"
+          app=$(find "$RUNNER_TEMP/ChemLabSim.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$app"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$app/Info.plist" | grep '^15'
+          /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest" "$app/Info.plist" >/dev/null
 
       - name: Sign for App Store Connect
         run: |
