@@ -1,5 +1,5 @@
-// ChemLabSim v3 — Audio Service
-// Centralized runtime playback for reaction, laboratory and UI sound effects.
+// ChemLabSim v3 — centralized one-shot and state-driven loop audio.
+// Loops are keyed by physical state (boiling, simmering, burning), not by UI button presses.
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,6 +10,7 @@ namespace ChemLabSimV3.Services
     {
         private const int InitialPoolSize = 8;
         private readonly List<AudioSource> sources = new List<AudioSource>();
+        private readonly Dictionary<string, AudioSource> loops = new Dictionary<string, AudioSource>();
         private GameObject audioRoot;
         private float masterVolume = 1f;
         private float sfxVolume = 1f;
@@ -28,12 +29,14 @@ namespace ChemLabSimV3.Services
 
         public void Dispose()
         {
+            StopAll();
             if (audioRoot != null)
             {
                 if (UnityEngine.Application.isPlaying) Object.Destroy(audioRoot);
                 else Object.DestroyImmediate(audioRoot);
             }
             sources.Clear();
+            loops.Clear();
             audioRoot = null;
             initialized = false;
         }
@@ -41,10 +44,54 @@ namespace ChemLabSimV3.Services
         public void PlaySFX(string soundId, float volume = 1f) => Play(soundId, volume, sfxVolume);
         public void PlayUI(string uiSoundId) => Play(uiSoundId, 1f, uiVolume);
 
+        /// <summary>Starts or updates a loop while its physical state remains active.</summary>
+        public void PlayLoop(string soundId, float volume = 1f)
+        {
+            if (string.IsNullOrEmpty(soundId)) return;
+            if (!initialized) Initialize();
+            AudioClip clip = AudioLibrary.LoadClip(soundId);
+            if (clip == null) return;
+
+            if (!loops.TryGetValue(soundId, out AudioSource source) || source == null)
+            {
+                source = CreateSource();
+                source.loop = true;
+                source.clip = clip;
+                loops[soundId] = source;
+            }
+            else if (source.clip != clip)
+            {
+                source.Stop();
+                source.clip = clip;
+            }
+
+            source.volume = Mathf.Clamp01(volume) * sfxVolume * masterVolume;
+            if (!source.isPlaying) source.Play();
+        }
+
+        /// <summary>Stops a state loop when the corresponding physical state ends.</summary>
+        public void StopLoop(string soundId)
+        {
+            if (string.IsNullOrEmpty(soundId) || !loops.TryGetValue(soundId, out AudioSource source)) return;
+            if (source != null)
+            {
+                source.Stop();
+                source.loop = false;
+                source.clip = null;
+            }
+            loops.Remove(soundId);
+        }
+
         public void StopAll()
         {
             for (int i = 0; i < sources.Count; i++)
-                if (sources[i] != null) sources[i].Stop();
+            {
+                if (sources[i] == null) continue;
+                sources[i].Stop();
+                sources[i].loop = false;
+                sources[i].clip = null;
+            }
+            loops.Clear();
         }
 
         public void SetMasterVolume(float value) => masterVolume = Mathf.Clamp01(value);
@@ -70,7 +117,11 @@ namespace ChemLabSimV3.Services
         private AudioSource GetAvailableSource()
         {
             for (int i = 0; i < sources.Count; i++)
-                if (sources[i] != null && !sources[i].isPlaying) return sources[i];
+            {
+                AudioSource candidate = sources[i];
+                if (candidate == null || candidate.isPlaying || candidate.loop) continue;
+                return candidate;
+            }
             return CreateSource();
         }
 

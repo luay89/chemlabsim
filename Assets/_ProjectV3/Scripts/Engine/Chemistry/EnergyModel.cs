@@ -203,4 +203,17 @@ namespace ChemLabSimV3.Engine.Chemistry
             return Mathf.Max(eaKJ - reduction, 0f);
         }
     }
+
+    /// <summary>Absolute headspace pressure. Open vessels stay at ambient pressure; sealed vessels accumulate gas pressure.</summary>
+    public static class GasPressureModel
+    {
+        public static float CalculateAtm(ReactionState state)
+        {
+            if (state == null) return 1f;
+            float ambient = state.InitialPressureAtm > 0f ? state.InitialPressureAtm : 1f;
+            if (!state.IsClosedContainer) return ambient;
+            float headspace = Mathf.Max(0.01f, state.HeadspaceVolumeLiters);
+            return ambient + EnergyModel.CalcPressure(state.TotalGasMoles, state.TemperatureK, headspace);
+        }
+    }
 }

@@ -16,6 +16,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using ChemLabSimV3.Core;
+using ChemLabSimV3.Services;
 using static ChemLabSimV3.Views.Bench3D.StationKit;
 
 namespace ChemLabSimV3.Views.Bench3D
@@ -68,11 +70,20 @@ namespace ChemLabSimV3.Views.Bench3D
         private void OnDisable()
         {
             EventBus.Unsubscribe<BurnUpdatedEvent>(OnBurn);
+            if (ServiceLocator.Has<AudioService>())
+                ServiceLocator.Get<AudioService>()?.StopLoop(AudioLibrary.LabFireLoop);
             Layout.LabScreenLayout.HintOff = false;
         }
 
         private void OnBurn(BurnUpdatedEvent e)
         {
+            bool wasBurning = open && shown.State.Phase == BurnPhase.Burning;
+            bool willBurn = e.Open && e.State.Phase == BurnPhase.Burning;
+            var audio = ServiceLocator.Get<AudioService>();
+            if (willBurn && !wasBurning) audio?.PlaySFX(AudioLibrary.LabFireIgnite, 0.7f);
+            if (willBurn) audio?.PlayLoop(AudioLibrary.LabFireLoop, 0.30f);
+            else audio?.StopLoop(AudioLibrary.LabFireLoop);
+
             if (e.Open && station == null) Build();   // nothing is built until the bench is first used
             shown = e;
             if (e.Open != open) SetOpen(e.Open);

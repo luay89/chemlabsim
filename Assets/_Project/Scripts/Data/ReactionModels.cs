@@ -36,6 +36,11 @@ public class ReactionEntry
     // The solvent is always in large excess, so it is never the limiting reactant.
     public int solvent_water;
 
+    // Some polymer / non-stoichiometric mixtures cannot be atom-balanced as a discrete molecular equation.
+    // The source data marks these explicitly; the validator must not silently parse a partial formula.
+    public bool skip_balance;
+    public string skip_balance_reason;
+
     // Starts from a substance that only forms in the beaker (Zn(OH)2, AgCl …): never offered as a reagent.
     public bool in_beaker;
     // Needs concentrated acid; not a side reaction of the dilute bottles (MixSequence).

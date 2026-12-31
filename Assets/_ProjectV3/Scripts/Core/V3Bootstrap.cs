@@ -96,10 +96,8 @@ namespace ChemLabSimV3.Core
             ServiceLocator.Register(languageService);
             ServiceLocator.Register(sceneService);
 
-            // Presentation-layer infrastructure: liquid pour VFX.
-            var pourParticleService = gameObject.GetComponent<UnityPourParticleService>()
-                                      ?? gameObject.AddComponent<UnityPourParticleService>();
-            ServiceLocator.Register<IPourParticleService>(pourParticleService);
+            // LabV3 uses the dedicated PourFlask stream renderer. The legacy
+            // IPourParticleService is not used by this scene and has no assigned prefab.
 
             // Domain event bus
             IDomainEventBus eventBus;

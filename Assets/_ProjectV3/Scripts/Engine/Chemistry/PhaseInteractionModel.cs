@@ -304,17 +304,21 @@ namespace ChemLabSimV3.Engine.Chemistry
             float escapeRate = Mathf.Max(0f, state.GasEscapeRatePerSec);
             if (escapeRate <= 0f) return 0f;
 
+            // First-order venting: fraction = 1 - e^(-k·dt). This remains stable when
+            // the simulation time scale or frame duration changes.
+            float fraction = 1f - Mathf.Exp(-escapeRate * dt);
             float escaped = 0f;
-            escaped += EscapeGasFromArray(state.Reactants, escapeRate, dt);
-            escaped += EscapeGasFromArray(state.Products, escapeRate, dt);
+            escaped += EscapeGasFromArray(state.Reactants, fraction);
+            escaped += EscapeGasFromArray(state.Products, fraction);
 
             if (state.EvaporatedGasMoles > 0f)
             {
-                float vent = Mathf.Min(state.EvaporatedGasMoles, state.EvaporatedGasMoles * escapeRate * dt);
+                float vent = state.EvaporatedGasMoles * fraction;
                 state.EvaporatedGasMoles -= vent;
                 escaped += vent;
             }
 
+            state.EscapedGasMoles += escaped;
             return escaped;
         }
 
@@ -549,9 +553,9 @@ namespace ChemLabSimV3.Engine.Chemistry
             return total;
         }
 
-        private static float EscapeGasFromArray(SpeciesState[] species, float escapeRate, float dt)
+        private static float EscapeGasFromArray(SpeciesState[] species, float fraction)
         {
-            if (species == null || escapeRate <= 0f || dt <= 0f) return 0f;
+            if (species == null || fraction <= 0f) return 0f;
 
             float total = 0f;
             for (int i = 0; i < species.Length; i++)
@@ -560,7 +564,7 @@ namespace ChemLabSimV3.Engine.Chemistry
                 if (s == null || s.Moles <= 0f) continue;
                 if (s.Phase != Phase.Gas) continue;
 
-                float d = Mathf.Min(s.Moles, s.Moles * escapeRate * dt);
+                float d = s.Moles * Mathf.Clamp01(fraction);
                 if (d <= 0f) continue;
 
                 s.Moles -= d;

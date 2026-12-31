@@ -33,6 +33,9 @@ namespace ChemLabSimV3.Data
         /// <summary>Whether DC power runs through the vessel (electrolysis).</summary>
         public bool HasElectricCurrent;
 
+        /// <summary>Whether the simulated vessel is sealed; open is the safe/default lab mode.</summary>
+        public bool IsClosedContainer;
+
         /// <summary>Current set on the power supply in amperes (it flows only while HasElectricCurrent is on).</summary>
         public float CurrentAmps;
 
@@ -53,7 +56,14 @@ namespace ChemLabSimV3.Data
                 Stirring = Stirring,
                 Grinding = Grinding,
                 HasCatalyst = HasCatalyst,
-                HasElectricCurrent = HasElectricCurrent
+                HasElectricCurrent = HasElectricCurrent,
+                PressureAtm = 1f,
+                IsClosedContainer = IsClosedContainer,
+                HeadspaceVolumeLiters = IsClosedContainer ? 0.05f : 1f,
+                SurfaceAreaM2 = 0.02f,
+                HeatTransferCoefficient = 0.05f,
+                GasEscapeRatePerSec = IsClosedContainer ? 0f : 0.5f,
+                MaxPressureAtm = 4f
             };
         }
     }

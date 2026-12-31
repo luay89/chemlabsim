@@ -61,6 +61,7 @@ Shader "ChemLabSim/Liquid"
         _MixColor ("Mixing Cloud Color", Color) = (0.32, 0.52, 0.72, 0.80)
         _MixUniformity ("Mixing Uniformity (1 = even)", Range(0, 1)) = 1
         _MixTime ("Mixing Rate x Time", Float) = 0
+        _MixStir ("Stirring Strength", Range(0, 1)) = 0
         _MixPoint ("Pour Point XZ (WS), Ripple Strength", Vector) = (0, 0, 0, 0)
         _Container ("Container Centre XZ (WS), Inner Radius", Vector) = (0, 0, 0.42, 0)
         _CloudColor ("Suspended Solid Color", Color) = (1, 1, 1, 1)
@@ -153,6 +154,7 @@ Shader "ChemLabSim/Liquid"
                 float4 _Container;
                 half4  _CloudColor;
                 float  _MixTime;
+                half   _MixStir;
                 half   _MixUniformity;
                 half   _CloudAmount;
                 half   _CloudTop;
@@ -243,6 +245,18 @@ Shader "ChemLabSim/Liquid"
                 float invR = 1.0 / max(_Container.z, 1e-3);
                 float3 q = float3(posWS.x - _MixPoint.x, posWS.y - surfaceY, posWS.z - _MixPoint.y) * invR;
                 float t = _MixTime;
+                // Stirring creates a rotating circulation around the beaker, strongest near its centre.
+                // This is a visual flow field, while the concentration/time calculation remains in MixingModel.
+                if (_MixStir > 0.001h)
+                {
+                    float2 radial = (posWS.xz - _Container.xy) * invR;
+                    float radius = length(radial);
+                    float angle = _MixStir * (0.48 + 0.12 * sin(t * 2.1)) * exp(-radius * 0.55);
+                    float sn = sin(angle), cs = cos(angle);
+                    float2 rotated = float2(radial.x * cs - radial.y * sn, radial.x * sn + radial.y * cs);
+                    q.xz = rotated - (_MixPoint.xy - _Container.xy) * invR;
+                    q.xz += _MixStir * 0.055 * float2(sin(q.y * 5.0 + t * 2.8), cos(q.y * 4.3 - t * 2.2));
+                }
                 float n = ValueNoise(q * 3.1 + float3(0.0, t * 1.6, 0.0)) - 0.5;
                 n += 0.5 * (ValueNoise(q * 6.7 + float3(t * 0.9, t * 2.3, 5.0)) - 0.5);
 

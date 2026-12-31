@@ -27,10 +27,14 @@ namespace ChemLabSimV3.Views.Bench3D
         private static readonly Vector3 BurnerPos = new Vector3(0.70f, -HotPlate.Height, 0.05f);
 
         private GameObject burette, burner;
-        private Transform buretteLiquid;
+        private Transform buretteLiquid, sampleOnLoop;
+        private Material sampleMaterial;
+        private double lastBuretteMl;
         private ParticleSystem drops, flame;
         private float flameTimer;   // the test's colour and card last this long, then the flame is plain again
         private Color flameColour = BurnerBlue;
+
+        public bool SampleOnLoopVisible => sampleOnLoop != null && sampleOnLoop.gameObject.activeSelf;
 
         public static LabTestRigs Create(Transform parent, Texture2D soft)
         {
@@ -94,9 +98,20 @@ namespace ChemLabSimV3.Views.Bench3D
             Rod(burner.transform, "Base", new Vector3(0f, 0.02f, 0f), 0.11f, 0.04f, metal);
             Rod(burner.transform, "Barrel", new Vector3(0f, 0.27f, 0f), 0.035f, 0.46f, metal);
             // Wire loop with the sample, held into the flame from the side away from the beaker.
-            var wire = Rod(burner.transform, "Wire", new Vector3(0.17f, 0.62f, 0f), 0.004f, 0.36f,
+            var wire = Rod(burner.transform, "Wire", new Vector3(0.05f, 0.58f, 0f), 0.004f, 0.22f,
                            Bench3DMeshes.Lit(new Color(0.8f, 0.8f, 0.82f), 0.8f, 0.9f));
             wire.transform.localRotation = Quaternion.Euler(0f, 0f, -70f);
+            var sample = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            sample.name = "FlameTestSaltSample";
+            sample.transform.SetParent(burner.transform, false);
+            sample.transform.localPosition = new Vector3(0.15f, 0.62f, 0f);
+            sample.transform.localScale = new Vector3(0.042f, 0.026f, 0.034f);
+            sampleMaterial = Bench3DMeshes.Lit(new Color(0.88f, 0.87f, 0.80f), 0.15f);
+            sample.GetComponent<Renderer>().sharedMaterial = sampleMaterial;
+            sample.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Destroy(sample.GetComponent<Collider>());
+            sampleOnLoop = sample.transform;
+            sampleOnLoop.gameObject.SetActive(false);
 
             flame = LabBench3D.CreateEmitter(burner.transform, "Flame", new Vector3(0f, 0.51f, 0f), 0.025f,
                                              Bench3DMeshes.Particle(soft, true, 3024));
@@ -144,9 +159,13 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             bool show = e.Active && e.Supported;
             if (burette.activeSelf != show) burette.SetActive(show);
-            if (!show) return;
-            SetFill((float)e.Point.AddedMl);
-            if (e.Point.AddedMl > 0) drops.Emit(3);
+            if (!show) { lastBuretteMl = 0; return; }
+            double added = e.Point.AddedMl;
+            SetFill((float)added);
+            // Indicator changes and redraws publish the same titration point; they must not
+            // create a fictitious burette drop. Only a real increase in delivered volume does.
+            if (added > lastBuretteMl + 1e-6) drops.Emit(3);
+            lastBuretteMl = added;
         }
 
         private void OnFlameTest(FlameTestEvent e)
@@ -155,6 +174,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (!flame.isPlaying) flame.Play();   // inactive objects stop their particle systems
             flameTimer = FlameSeconds;
             var r = e.Result;
+            if (sampleOnLoop != null) sampleOnLoop.gameObject.SetActive(r.Status != FlameTestStatus.Unsupported);
             SetFlameColour(r.Status == FlameTestStatus.Characteristic ? new Color(r.Entry.R, r.Entry.G, r.Entry.B) : BurnerBlue);
         }
 
@@ -193,6 +213,7 @@ namespace ChemLabSimV3.Views.Bench3D
                 if (flameTimer <= 0f)
                 {
                     SetFlameColour(BurnerBlue);
+                    if (sampleOnLoop != null) sampleOnLoop.gameObject.SetActive(false);
                     burner.SetActive(false);   // the test is over: the burner is turned off
                 }
             }

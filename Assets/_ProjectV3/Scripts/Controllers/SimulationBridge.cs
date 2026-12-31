@@ -13,6 +13,8 @@ using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine;
 using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Events;
+using ChemLabSimV3.Core;
+using ChemLabSimV3.Services;
 
 namespace ChemLabSimV3.Controllers
 {
@@ -92,6 +94,9 @@ namespace ChemLabSimV3.Controllers
                 CurrentState = finalState;
                 EventBus.Publish(new ChemFxTriggeredEvent { State = finalState });
             }
+
+            if (evt.State != null && evt.State.HasExploded)
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.ReactionExplosion, 0.75f);
 
             IsActive = false;
         }
@@ -183,6 +188,7 @@ namespace ChemLabSimV3.Controllers
                 Found             = true,
                 IsFailure         = rs.StopReason == StopReason.ConditionsFailed
                                   || rs.StopReason == StopReason.OverpressureExplosion,
+                HasExploded       = rs.HasExploded || rs.StopReason == StopReason.OverpressureExplosion,
                 ReactionId        = rs.Reaction?.id ?? string.Empty,
 
                 // Continuous parameters — ALL driven by live ReactionState

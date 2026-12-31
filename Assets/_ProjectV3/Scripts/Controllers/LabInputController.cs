@@ -52,10 +52,12 @@ namespace ChemLabSimV3.Controllers
         [SerializeField] private TemperatureSliderView temperatureSlider;
         [SerializeField] private StirringSliderView stirringSlider;
         [SerializeField] private GrindingSliderView grindingSlider;
+        private float lastGrindingSoundTime = -10f;
         [SerializeField] private CatalystToggleView catalystToggle;
 
         // Built at runtime as a copy of the catalyst row (no scene change needed).
         private CatalystToggleView currentToggle;
+        private CatalystToggleView sealedVesselToggle;
         private ElectricCurrentView currentField;
         private MixIndicatorView indicatorView;
 
@@ -94,6 +96,7 @@ namespace ChemLabSimV3.Controllers
         // -- Read-only -----------------------------------------
         public LabInputViewModel CurrentInput => inputState;
         public IReadOnlyList<string> AvailableReagents => availableReagents;
+        public bool IsClosedContainer => inputState.IsClosedContainer;
 
         /// <summary>The loaded materials (read-only view of this controller's materials.json data).</summary>
         public IEnumerable<ChemicalMaterial> AllMaterials => materialLookup.Values;
@@ -128,6 +131,7 @@ namespace ChemLabSimV3.Controllers
 
             currentToggle = CreateElectricCurrentToggle();
             if (currentToggle != null) currentField = ElectricCurrentView.Attach(currentToggle);
+            sealedVesselToggle = CreateSealedVesselToggle();
             if (mediumDropdown != null) indicatorView = MixIndicatorView.Attach(mediumDropdown.transform);
             CreateAmountRows();
             PopulateReagentOptions();
@@ -330,6 +334,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.SetValue(inputState.Grinding);
             if (catalystToggle != null) catalystToggle.SetValue(inputState.HasCatalyst);
             if (currentToggle != null) currentToggle.SetValue(inputState.HasElectricCurrent);
+            if (sealedVesselToggle != null) sealedVesselToggle.SetValue(inputState.IsClosedContainer);
             if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
         }
 
@@ -347,6 +352,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged += OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged += OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged += OnCurrentChanged;
+            if (sealedVesselToggle != null) sealedVesselToggle.OnValueChanged += OnClosedVesselChanged;
             if (currentField != null) currentField.OnValueChanged += OnAmpsChanged;
             if (indicatorView != null) indicatorView.OnValueChanged += OnIndicatorChanged;
             if (mixButton != null) mixButton.OnMixClicked += OnMix;
@@ -364,6 +370,7 @@ namespace ChemLabSimV3.Controllers
             if (grindingSlider != null) grindingSlider.OnValueChanged -= OnGrindingChanged;
             if (catalystToggle != null) catalystToggle.OnValueChanged -= OnCatalystChanged;
             if (currentToggle != null) currentToggle.OnValueChanged -= OnCurrentChanged;
+            if (sealedVesselToggle != null) sealedVesselToggle.OnValueChanged -= OnClosedVesselChanged;
             if (currentField != null) currentField.OnValueChanged -= OnAmpsChanged;
             if (indicatorView != null) indicatorView.OnValueChanged -= OnIndicatorChanged;
             if (mixButton != null) mixButton.OnMixClicked -= OnMix;
@@ -549,7 +556,18 @@ namespace ChemLabSimV3.Controllers
         private void OnMediumChanged(int index)      { inputState.MediumIndex = index; NotifyInputChanged(); }
         private void OnTemperatureChanged(float val)  { inputState.Temperature = val; NotifyInputChanged(); PublishEnvironment(); }
         private void OnStirringChanged(float val)     { inputState.Stirring = val; NotifyInputChanged(); PublishEnvironment(); }
-        private void OnGrindingChanged(float val)     { inputState.Grinding = val; NotifyInputChanged(); }
+        private void OnGrindingChanged(float val)
+        {
+            bool meaningfulGrindingChange = val > 0.15f && Mathf.Abs(val - inputState.Grinding) >= 0.08f;
+            inputState.Grinding = val;
+            if (meaningfulGrindingChange && Time.unscaledTime - lastGrindingSoundTime >= 1.5f
+                && ServiceLocator.Has<AudioService>())
+            {
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabGrind, 0.28f);
+                lastGrindingSoundTime = Time.unscaledTime;
+            }
+            NotifyInputChanged();
+        }
         private void OnCatalystChanged(bool val)      { inputState.HasCatalyst = val; NotifyInputChanged(); }
         private void OnCurrentChanged(bool val)
         {
@@ -559,6 +577,12 @@ namespace ChemLabSimV3.Controllers
                 inputState.CurrentAmps = (float)Engine.Chemistry.ElectrolysisModel.DefaultAmps;
                 if (currentField != null) currentField.SetValue(inputState.CurrentAmps);
             }
+            NotifyInputChanged();
+        }
+
+        private void OnClosedVesselChanged(bool val)
+        {
+            inputState.IsClosedContainer = val;
             NotifyInputChanged();
         }
 
@@ -582,6 +606,21 @@ namespace ChemLabSimV3.Controllers
             foreach (var text in copy.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
                 if (text.text.IndexOf("Catalyst", StringComparison.OrdinalIgnoreCase) >= 0)
                     text.text = "Electric current (DC)";
+            var view = copy.GetComponent<CatalystToggleView>();
+            if (view != null) view.SetValue(false);
+            return view;
+        }
+
+        /// <summary>Sealed-vessel simulation switch, placed below the DC current row.</summary>
+        private CatalystToggleView CreateSealedVesselToggle()
+        {
+            if (catalystToggle == null || currentToggle == null) return null;
+            var copy = Instantiate(catalystToggle.gameObject, catalystToggle.transform.parent);
+            copy.name = "SealedVesselRow";
+            copy.transform.SetSiblingIndex(currentToggle.transform.GetSiblingIndex() + 1);
+            foreach (var text in copy.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+                if (text.text.IndexOf("Catalyst", StringComparison.OrdinalIgnoreCase) >= 0)
+                    text.text = "Sealed vessel (simulation only)";
             var view = copy.GetComponent<CatalystToggleView>();
             if (view != null) view.SetValue(false);
             return view;
@@ -636,6 +675,32 @@ namespace ChemLabSimV3.Controllers
 
         /// <summary>The selected reagents with their amounts, as the Mix button would send them.</summary>
         public List<ReagentAmountInput> CurrentAmounts() => BuildAmounts();
+
+        /// <summary>Sets a reagent slot through the same dropdown path used by the student.</summary>
+        public bool SetReagent(int slot, string formula)
+        {
+            var rows = new[] { reagentADropdown, reagentBDropdown, reagentCDropdown, reagentDDropdown };
+            if (slot < 0 || slot >= rows.Length || rows[slot] == null || string.IsNullOrWhiteSpace(formula)) return false;
+            rows[slot].SelectFormula(formula.Trim());
+            return true;
+        }
+
+        /// <summary>Sets the optional sealed-vessel simulation mode through its visible toggle.</summary>
+        public void SetClosedContainer(bool closed)
+        {
+            inputState.IsClosedContainer = closed;
+            if (sealedVesselToggle != null) sealedVesselToggle.SetValue(closed);
+            NotifyInputChanged();
+        }
+
+        /// <summary>Sets stirring through the same value path used by the slider.</summary>
+        public void SetStirring(float value)
+        {
+            inputState.Stirring = Mathf.Clamp01(value);
+            if (stirringSlider != null) stirringSlider.SetValue(inputState.Stirring);
+            PublishEnvironment();
+            NotifyInputChanged();
+        }
 
         /// <summary>Sets the amount of reagent slot 0–3 as if typed, in the unit shown.</summary>
         public void SetAmount(int slot, double value)

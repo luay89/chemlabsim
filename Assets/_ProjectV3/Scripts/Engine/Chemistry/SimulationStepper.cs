@@ -338,6 +338,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             s.TemperatureC = request.Temperature;
             s.AmbientTemperatureC = AmbientTempC;
             s.PressureAtm = request.PressureAtm > 0f ? request.PressureAtm : 1f;
+            s.InitialPressureAtm = s.PressureAtm;
             s.VolumeLiters = DefaultVolume;
             s.IsClosedContainer = request.IsClosedContainer;
             s.HeadspaceVolumeLiters = request.HeadspaceVolumeLiters > 0f ? request.HeadspaceVolumeLiters : DefaultVolume;
@@ -616,8 +617,7 @@ namespace ChemLabSimV3.Engine.Chemistry
 
         private static void UpdatePressure(ReactionState s)
         {
-            float volumeL = Mathf.Max(0.01f, s.HeadspaceVolumeLiters);
-            s.PressureAtm = EnergyModel.CalcPressure(s.TotalGasMoles, s.TemperatureK, volumeL);
+            s.PressureAtm = GasPressureModel.CalculateAtm(s);
         }
 
         private void TriggerExplosion(ReactionState s)

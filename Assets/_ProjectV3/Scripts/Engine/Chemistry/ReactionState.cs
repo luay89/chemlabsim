@@ -85,6 +85,12 @@ namespace ChemLabSimV3.Engine.Chemistry
         /// <summary>Current pressure (atm). Changes from gas evolution.</summary>
         public float PressureAtm;
 
+        /// <summary>Starting ambient/headspace pressure (atm), before gas produced by the reaction.</summary>
+        public float InitialPressureAtm;
+
+        /// <summary>Cumulative gas moles that have escaped into the room (not inside the vessel).</summary>
+        public float EscapedGasMoles;
+
         /// <summary>Reaction volume (L). Fixed for now.</summary>
         public float VolumeLiters;
 

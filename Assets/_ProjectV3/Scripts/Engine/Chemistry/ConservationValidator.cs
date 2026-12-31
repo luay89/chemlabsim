@@ -80,9 +80,12 @@ namespace ChemLabSimV3.Engine.Chemistry
                 return report;
             }
 
-            CheckAtomBalance(reaction, report.Issues);
-            CheckMassBalance(reaction, report.Issues);
-            CheckChargeBalance(reaction, report.Issues);
+            if (!reaction.skip_balance)
+            {
+                CheckAtomBalance(reaction, report.Issues);
+                CheckMassBalance(reaction, report.Issues);
+                CheckChargeBalance(reaction, report.Issues);
+            }
 
             bool hasError   = false;
             bool hasWarning = false;
@@ -116,7 +119,7 @@ namespace ChemLabSimV3.Engine.Chemistry
         /// </summary>
         public static void CheckAtomBalance(ReactionEntry reaction, List<ValidationIssue> issues)
         {
-            var reactantAtoms = CountAtoms(reaction.reactants);
+            var reactantAtoms = CountAtoms(ReactantsIncludingSolventWater(reaction));
             var productAtoms  = CountAtoms(reaction.products);
 
             // Compare
@@ -153,11 +156,13 @@ namespace ChemLabSimV3.Engine.Chemistry
         {
             if (reaction.reactants == null || reaction.products == null) return;
 
-            float reactantMass = SumMass(reaction.reactants);
+            var reactants = ReactantsIncludingSolventWater(reaction);
+            float reactantMass = SumMass(reactants);
             float productMass  = SumMass(reaction.products);
 
-            // If either side has no mass data, skip (incomplete data → warning only)
-            bool hasReactantData = HasMassData(reaction.reactants);
+            // Formula-derived molar masses are used when the reaction record has no sourced value.
+            // If any species formula cannot be parsed, skip this check rather than treating its mass as zero.
+            bool hasReactantData = HasMassData(reactants);
             bool hasProductData  = HasMassData(reaction.products);
 
             if (!hasReactantData || !hasProductData)
@@ -217,6 +222,27 @@ namespace ChemLabSimV3.Engine.Chemistry
                     Detail   = $"Net charge: reactants={reactantCharge:+0;-0;0}, products={productCharge:+0;-0;0} (Δ={diff:F0})"
                 });
             }
+        }
+
+        /// <summary>
+        /// Adds the declared solvent water to the reactant side. It is chemically consumed in
+        /// reactions such as aqueous electrolysis, but is not selected as a reagent in the UI.
+        /// </summary>
+        private static List<ReactionChemical> ReactantsIncludingSolventWater(ReactionEntry reaction)
+        {
+            var result = reaction?.reactants != null
+                ? new List<ReactionChemical>(reaction.reactants)
+                : new List<ReactionChemical>();
+            if (reaction != null && reaction.solvent_water > 0)
+            {
+                result.Add(new ReactionChemical
+                {
+                    formula = "H2O",
+                    state = "l",
+                    stoich = reaction.solvent_water
+                });
+            }
+            return result;
         }
 
         // ═══════════════════════════════════════════════════════
@@ -337,7 +363,14 @@ namespace ChemLabSimV3.Engine.Chemistry
                 var c = chemicals[i];
                 if (c == null) continue;
                 float stoich = c.stoich > 0f ? c.stoich : 1f;
-                total += stoich * c.molarMass;
+                float molarMass = c.molarMass;
+                if (molarMass <= 0f)
+                {
+                    var calculated = MolarMass.Of(c.formula);
+                    if (!calculated.Success) return float.NaN;
+                    molarMass = (float)calculated.GramsPerMole;
+                }
+                total += stoich * molarMass;
             }
             return total;
         }
@@ -358,11 +391,15 @@ namespace ChemLabSimV3.Engine.Chemistry
 
         private static bool HasMassData(List<ReactionChemical> chemicals)
         {
-            if (chemicals == null) return false;
-            int nonZero = 0;
+            if (chemicals == null || chemicals.Count == 0) return false;
             for (int i = 0; i < chemicals.Count; i++)
-                if (chemicals[i] != null && chemicals[i].molarMass > 0f) nonZero++;
-            return nonZero >= (chemicals.Count + 1) / 2; // At least half
+            {
+                var chemical = chemicals[i];
+                if (chemical == null || string.IsNullOrWhiteSpace(chemical.formula)) return false;
+                if (chemical.molarMass > 0f) continue;
+                if (!MolarMass.Of(chemical.formula).Success) return false;
+            }
+            return true;
         }
 
         private static bool HasChargeData(List<ReactionChemical> chemicals)

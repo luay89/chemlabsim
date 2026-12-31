@@ -125,6 +125,10 @@ namespace ChemLabSimV3.Views.Bench3D
 
         /// <summary>Temperature of the beaker's contents the effects are drawn for (screenshot checks).</summary>
         public float BeakerTemperatureC { get; private set; } = 25f;
+        /// <summary>Current pressure read-out, empty while the vessel is open.</summary>
+        public string PressureText => pressureTag == null || pressureTag.Hidden ? string.Empty : pressureTag.Value.text;
+        /// <summary>Whether the transparent lid is currently visible.</summary>
+        public bool SealedLidVisible => sealedLid != null && sealedLid.gameObject.activeSelf;
         /// <summary>True when that temperature is the one calculated from the student's amounts.</summary>
         public bool HeatFromAmounts => heatHeld;
         /// <summary>The liquid in the beaker and whether it boils now (screenshot checks).</summary>
@@ -164,6 +168,9 @@ namespace ChemLabSimV3.Views.Bench3D
         private BenchFraming framing;
         private PinnedCards.Card labelA, labelB;
         private Transform beakerRoot;
+        private Transform sealedLid;
+        private PinnedCards.Card pressureTag;
+        private bool sealedVessel, explosionShown;
         private string shownReagentB;
         private Color flameColor = DefaultFlame;
 
@@ -223,6 +230,7 @@ namespace ChemLabSimV3.Views.Bench3D
         {
             // Show the default reagent B as soon as the controllers have set up the inputs.
             labInput = FindObjectOfType<LabInputController>();
+            UpdateVesselMode();
             RefreshBoilingPoint();
             if (labInput != null) ShowReagentB(labInput.CurrentInput.ReagentB);
             if (instruments != null) instruments.BeginExperiment(labInput != null ? labInput.CurrentInput.ReagentA : null);
@@ -242,6 +250,7 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Subscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Subscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Subscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
+            EventBus.Subscribe<ChemFxTriggeredEvent>(OnChemFx);
         }
 
         private void OnDisable()
@@ -257,6 +266,14 @@ namespace ChemLabSimV3.Views.Bench3D
             EventBus.Unsubscribe<MixIndicatorChangedEvent>(OnMixIndicator);
             EventBus.Unsubscribe<HeatingUpdatedEvent>(OnHeating);
             EventBus.Unsubscribe<StoichiometryEvaluatedEvent>(OnStoichiometry);
+            EventBus.Unsubscribe<ChemFxTriggeredEvent>(OnChemFx);
+            var audio = ServiceLocator.Has<AudioService>() ? ServiceLocator.Get<AudioService>() : null;
+            audio?.StopLoop(AudioLibrary.LabBoilingLoop);
+            audio?.StopLoop(AudioLibrary.LabSimmerLoop);
+            audio?.StopLoop(AudioLibrary.LabFireLoop);
+            audio?.StopLoop(AudioLibrary.LabRecordedFizz);
+            audio?.StopLoop(AudioLibrary.LabStir);
+            audio?.StopLoop(AudioLibrary.LabGasRelease);
         }
 
         // ── Scene construction ─────────────────────────────────────────
@@ -384,6 +401,17 @@ namespace ChemLabSimV3.Views.Bench3D
             Bench3DMeshes.AddRing(v, n, uv, t, 0f, OuterRadius, 0f, Segments, up: false);
             glassFrontMat = Bench3DMeshes.Glass(GlassTint, 3010, CullMode.Back);
             AddRenderer(beaker, "GlassOuter", Bench3DMeshes.Build("GlassOuter", v, n, uv, t), glassFrontMat).layer = HotPlate.NoPlateLightLayer;
+
+            // Optional transparent lid: only visible in the explicitly selected sealed-vessel simulation mode.
+            var lid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            lid.name = "SealedVesselLid";
+            lid.transform.SetParent(beaker, false);
+            lid.transform.localPosition = new Vector3(0f, Height + 0.012f, 0f);
+            lid.transform.localScale = new Vector3(OuterRadius * 1.92f, 0.009f, OuterRadius * 1.92f);
+            lid.GetComponent<Renderer>().sharedMaterial = glassFrontMat;
+            Destroy(lid.GetComponent<Collider>());
+            sealedLid = lid.transform;
+            sealedLid.gameObject.SetActive(false);
 
             UseBeaker(GraduatedScale.Beaker100(BeakerMarkHeight));
 
@@ -692,6 +720,7 @@ namespace ChemLabSimV3.Views.Bench3D
             if (labInput == null) labInput = FindObjectOfType<LabInputController>();
             currentOn = labInput != null && labInput.CurrentInput.HasElectricCurrent;
             currentAmps = currentOn ? labInput.CurrentInput.CurrentAmps : 0;
+            UpdateVesselMode();
             electrodes.SetActive(currentOn);
             ShowReagentB(labInput != null ? labInput.CurrentInput.ReagentB : null);
             RefreshLabels();
@@ -704,6 +733,40 @@ namespace ChemLabSimV3.Views.Bench3D
                 PrepareFreshBeaker();
                 if (instruments != null) instruments.BeginExperiment(labInput != null ? labInput.CurrentInput.ReagentA : null);
             }
+        }
+
+        private void UpdateVesselMode()
+        {
+            if (labInput == null) labInput = FindObjectOfType<LabInputController>();
+            sealedVessel = labInput != null && labInput.CurrentInput.IsClosedContainer;
+            if (sealedLid != null) sealedLid.gameObject.SetActive(sealedVessel && !explosionShown);
+            if (pressureTag != null)
+            {
+                pressureTag.Hidden = !sealedVessel;
+                if (sealedVessel && !explosionShown)
+                {
+                    pressureTag.Value.text = "1.00 atm";
+                    pressureTag.Caption.text = "sealed vessel · simulation only · limit 4 atm";
+                }
+            }
+        }
+
+        private void OnChemFx(ChemFxTriggeredEvent evt)
+        {
+            if (!sealedVessel) return;
+            if (pressureTag != null)
+            {
+                pressureTag.Value.text = $"{Mathf.Max(0f, evt.State.PressureAtm):0.00} atm";
+                pressureTag.Caption.text = evt.State.HasExploded
+                    ? "Vessel ruptured · simulation"
+                    : "sealed vessel · simulation only · limit 4 atm";
+            }
+
+            if (!evt.State.HasExploded || explosionShown) return;
+            explosionShown = true;
+            if (sealedLid != null) sealedLid.gameObject.SetActive(false);
+            if (sparks != null) { sparks.Play(); sparks.Emit(100); }
+            if (smoke != null) { smoke.Play(); smoke.Emit(70); }
         }
 
         private string ExperimentSignature()
@@ -738,6 +801,14 @@ namespace ChemLabSimV3.Views.Bench3D
             volumeTag = cards.Add("VolumeTag", string.Empty, new Color(0.03f, 0.07f, 0.12f, 0.88f), beakerRoot,
                                   new Vector3(OuterRadius, LiquidBottom, 0f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), 150f, 17f);
             volumeTag.Hidden = true;
+
+            // Absolute pressure read-out appears only when the student seals the simulated vessel.
+            pressureTag = cards.Add("PressureTag", "PRESSURE", new Color(0.16f, 0.04f, 0.04f, 0.92f), beakerRoot,
+                                   new Vector3(OuterRadius, Height * 0.82f, 0f), new Vector2(0f, 0.5f), new Vector2(12f, 0f), 180f, 16f);
+            pressureTag.Value.text = "1.00 atm";
+            pressureTag.Caption.text = "sealed vessel · simulation only · limit 4 atm";
+            pressureTag.AlwaysOpen = true;
+            pressureTag.Hidden = true;
 
             // What settles on the bottom and how much of it (below the volume tag).
             precipitateTag = cards.Add("PrecipitateTag", string.Empty, new Color(0.03f, 0.07f, 0.12f, 0.88f), beakerRoot,
@@ -993,6 +1064,8 @@ namespace ChemLabSimV3.Views.Bench3D
         /// <summary>A clean beaker holding only reagent A, as at the start of every experiment.</summary>
         private void PrepareFreshBeaker()
         {
+            explosionShown = false;
+            UpdateVesselMode();
             reacting = false;
             precipitateOn = flameOn = glowOn = vapor = smokeOn = foamOn = false;
             effervescence = 0;
@@ -1231,12 +1304,10 @@ namespace ChemLabSimV3.Views.Bench3D
                 PrepareFreshBeaker();   // heating starts from reagent A alone, not from an earlier mixture
             if (!heatingShown)
                 ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabHeatOn);
-            bool wasBoiling = heatingBoiling;
             heatingShown = true;
             heatingTempC = (float)e.TemperatureC;
             heatingBoiling = e.Phase == SamplePhase.Boiling;
-            if (heatingBoiling && !wasBoiling)
-                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabBubble);
+            // Boiling audio is driven by the current physical phase in UpdateStateAudio().
             // The plate's ring shows only that the heater is on (its surface temperature is not modelled).
             if (hotPlate != null) hotPlate.TargetC = e.HeaterOn ? 150f : benchTemperatureC;
 
@@ -1377,7 +1448,10 @@ namespace ChemLabSimV3.Views.Bench3D
                 else SetSolid(null, solidTargetColor);
             }
 
+            bool wasFlameOn = flameOn;
             flameOn = phase != Phase.Solution && Burns(reaction, fx);
+            if (flameOn && !wasFlameOn)
+                ServiceLocator.Get<AudioService>()?.PlaySFX(AudioLibrary.LabFireIgnite, 0.65f);
             if (flameOn) SetFlameColor(FlameColour(reaction));
 
             precipitateOn = fx.PlayPrecipitate && phase == Phase.Solution;
@@ -1411,13 +1485,8 @@ namespace ChemLabSimV3.Views.Bench3D
             if (fx.PlaySparks)
                 sparks.Emit(90);
 
-            var audio = ServiceLocator.Get<AudioService>();
-            if (flameOn)
-                audio?.PlaySFX(AudioLibrary.ReactionBurn);
-            else if (precipitateOn)
-                audio?.PlaySFX(AudioLibrary.LabPrecipitate);
-            else if (effervescence > 0)
-                audio?.PlaySFX(AudioLibrary.LabFizz);
+            // Continuous flame / effervescence sounds are synchronized to the live state below.
+            // Precipitation itself is effectively silent at this scale; do not invent a sound for it.
         }
 
         // ── Per-frame update ───────────────────────────────────────────
@@ -1467,6 +1536,7 @@ namespace ChemLabSimV3.Views.Bench3D
 
             boilLook = BoilingModel.Look(boilingPoint, plateDrivenC);
             if (heatingShown) boilLook.Boil = heatingBoiling ? 0.8 : 0;   // the heating model knows its own phase
+            UpdateStateAudio();
             BoilAway(dt);
             RefreshLiquidColour(temperatureC);
             TintWithIndicator(temperatureC);
@@ -1507,6 +1577,53 @@ namespace ChemLabSimV3.Views.Bench3D
             UpdateCameraFraming(Time.unscaledDeltaTime);
             UpdateParticles(temperatureC);
             UpdateGlassAndGlow(temperatureC, heatFade);
+        }
+
+        // ── Audio follows physical state, never a generic success/fail cue ─────────
+
+        private void UpdateStateAudio()
+        {
+            var audio = ServiceLocator.Get<AudioService>();
+            if (audio == null) return;
+
+            bool boiling = boilLook.Boil > 0.08 && liquidLevel > 0.02f;
+            bool simmering = !boiling && boilLook.Simmer > 0.08 && liquidLevel > 0.02f;
+            if (boiling)
+            {
+                audio.PlayLoop(AudioLibrary.LabBoilingLoop, Mathf.Lerp(0.12f, 0.34f, (float)boilLook.Boil));
+                audio.StopLoop(AudioLibrary.LabSimmerLoop);
+            }
+            else if (simmering)
+            {
+                audio.PlayLoop(AudioLibrary.LabSimmerLoop, Mathf.Lerp(0.06f, 0.18f, (float)boilLook.Simmer));
+                audio.StopLoop(AudioLibrary.LabBoilingLoop);
+            }
+            else
+            {
+                audio.StopLoop(AudioLibrary.LabBoilingLoop);
+                audio.StopLoop(AudioLibrary.LabSimmerLoop);
+            }
+
+            bool burning = flameOn && reacting && reactionTime < 8f;
+            if (burning) audio.PlayLoop(AudioLibrary.LabFireLoop, 0.24f);
+            else audio.StopLoop(AudioLibrary.LabFireLoop);
+
+            bool fizzing = reacting && reactionTime < 10f && effervescence > 0;
+            bool electrolysing = electrolysis && currentOn && reacting && !electrolysisState.Finished;
+            if (fizzing || electrolysing)
+            {
+                float intensity = fizzing ? effervescence / 3f : 0.35f;
+                audio.PlayLoop(AudioLibrary.LabRecordedFizz, Mathf.Lerp(0.07f, 0.22f, intensity));
+            }
+            else audio.StopLoop(AudioLibrary.LabRecordedFizz);
+
+            bool stirringNow = reacting && reactionTime < 10f && stirring > 0.15f;
+            if (stirringNow) audio.PlayLoop(AudioLibrary.LabStir, Mathf.Lerp(0.04f, 0.14f, stirring));
+            else audio.StopLoop(AudioLibrary.LabStir);
+
+            bool releasingVapour = reacting && vapor && reactionTime < 10f;
+            if (releasingVapour) audio.PlayLoop(AudioLibrary.LabGasRelease, 0.09f);
+            else audio.StopLoop(AudioLibrary.LabGasRelease);
         }
 
         // ── Mixing, precipitate, boiling away ──────────────────────────
@@ -1724,6 +1841,7 @@ namespace ChemLabSimV3.Views.Bench3D
             liquidMat.SetFloat("_Layers", mixing ? layersFrom : liquidLayers);
             liquidMat.SetFloat("_MixLayers", targetLayers);
             liquidMat.SetFloat("_MixTime", mixRateTime);
+            liquidMat.SetFloat("_MixStir", mixing ? Mathf.Clamp01(stirring) : 0f);
             liquidMat.SetVector("_MixPoint", new Vector4(mixPoint.x, mixPoint.z, rippleStrength, 0f));
             liquidMat.SetVector("_Container", new Vector4(liquid.position.x, liquid.position.z, InnerRadius - 0.004f, 0f));
             liquidMat.SetColor("_CloudColor", solidColor);

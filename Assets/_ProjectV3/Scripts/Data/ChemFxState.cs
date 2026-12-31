@@ -15,6 +15,7 @@ namespace ChemLabSimV3.Data
         // Identity
         public bool Found;
         public bool IsFailure;
+        public bool HasExploded;
         public string ReactionId;
 
         // Continuous reaction parameters

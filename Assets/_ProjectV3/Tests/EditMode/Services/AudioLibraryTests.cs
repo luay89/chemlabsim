@@ -14,7 +14,7 @@ namespace ChemLabSimV3.Tests.EditMode.Services
         }
 
         [Test]
-        public void MissingGrindingAssetUsesCachedGeneratedFallback()
+        public void RecordedGrindingAssetLoadsAndIsCached()
         {
             AudioClip first = AudioLibrary.LoadClip(AudioLibrary.LabGrind);
             AudioClip second = AudioLibrary.LoadClip(AudioLibrary.LabGrind);
@@ -22,6 +22,30 @@ namespace ChemLabSimV3.Tests.EditMode.Services
             Assert.IsNotNull(first);
             Assert.AreSame(first, second);
             Assert.Greater(first.samples, 0);
+        }
+
+        [Test]
+        public void RecordedPhysicalSoundAssetsAreRegistered()
+        {
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabMix));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabStir));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabGrind));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabPour));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabFizz));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabSizzle));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabGasRelease));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabBoilingLoop));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabSimmerLoop));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabFireLoop));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabGrind));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabHeatOn));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabHeatOff));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabRecordedPour));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabRecordedFizz));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabRecordedGas));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabRecordedStir));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.LabRecordedSizzle));
+            Assert.IsNotNull(AudioLibrary.LoadClip(AudioLibrary.ReactionExplosion));
         }
 
         [Test]
