@@ -90,8 +90,15 @@ namespace ChemLabSimV3.Engine
         /// <summary>Build a canonical, order-independent key from a set of formulas.</summary>
         private static string BuildSortedKey(IEnumerable<string> formulas)
         {
-            var sorted = formulas
-                .Where(x => !string.IsNullOrWhiteSpace(x))
+            if (formulas == null) return string.Empty;
+
+            // A malformed input must never be silently converted into a smaller
+            // reagent set (e.g. HCl + NaOH + "" matching HCl + NaOH).
+            var values = formulas.ToList();
+            if (values.Count == 0 || values.Any(string.IsNullOrWhiteSpace))
+                return string.Empty;
+
+            var sorted = values
                 .Select(x => x.Trim())
                 .OrderBy(x => x);
 

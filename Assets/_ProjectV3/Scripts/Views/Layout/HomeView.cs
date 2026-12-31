@@ -19,8 +19,10 @@ namespace ChemLabSimV3.Views.Layout
         private const float HeaderHeight = 40f, Gap = 12f;
         private const float PhoneWidth = 911f, PhoneHeight = 410f;   // the page is drawn for this size and grows with the screen
 
-        public static readonly Color Ink = new Color(0.114f, 0.204f, 0.278f), SoftInk = new Color(0.29f, 0.38f, 0.45f);
-        private static readonly Color Paper = new Color(0.955f, 0.95f, 0.935f);
+        public static readonly Color Ink = new Color(0.92f, 0.96f, 0.985f), SoftInk = new Color(0.66f, 0.75f, 0.83f);
+        private static readonly Color CardInk = new Color(0.10f, 0.17f, 0.23f);
+        private static readonly Color CardMuted = new Color(0.27f, 0.36f, 0.43f);
+        private static readonly Color Paper = new Color(0.035f, 0.065f, 0.095f);
 
         private LabScreenLayout lab;
         private RectTransform page;
@@ -139,7 +141,7 @@ namespace ChemLabSimV3.Views.Layout
 
             if (!mode.Large)
             {
-                var name = Label(rect, "Name", mode.Title, 17f, Ink, FontStyles.Bold);
+                var name = Label(rect, "Name", mode.Title, 17f, CardInk, FontStyles.Bold);
                 name.alignment = TextAlignmentOptions.Center;
                 name.enableAutoSizing = true;
                 name.fontSizeMin = 11f;
@@ -155,8 +157,8 @@ namespace ChemLabSimV3.Views.Layout
             var wideSpace = texts.gameObject.AddComponent<LayoutElement>();
             wideSpace.flexibleWidth = 1f;
             wideSpace.preferredWidth = 0f;
-            Label(texts, "Name", mode.Title, 25f, Ink, FontStyles.Bold);
-            Label(texts, "Line", mode.Line, 15f, SoftInk, FontStyles.Normal);
+            Label(texts, "Name", mode.Title, 25f, CardInk, FontStyles.Bold);
+            Label(texts, "Line", mode.Line, 15f, CardMuted, FontStyles.Normal);
         }
 
         // ── Direction, opening ─────────────────────────────────────────
@@ -214,7 +216,7 @@ namespace ChemLabSimV3.Views.Layout
         private static void Pale(Button button, float width)
         {
             ((Image)button.targetGraphic).color = Color.white;
-            button.GetComponentInChildren<TextMeshProUGUI>().color = Ink;
+            button.GetComponentInChildren<TextMeshProUGUI>().color = CardInk;
             var element = button.gameObject.AddComponent<LayoutElement>();
             element.minWidth = element.preferredWidth = width;
         }

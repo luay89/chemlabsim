@@ -157,6 +157,22 @@ namespace ChemLabSimV3.DebugTools
                 yield break;
             }
 
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-sealed") >= 0)
+            {
+                yield return SealedVesselTour();
+                Finish();
+                yield break;
+            }
+
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-sections") >= 0)
+            {
+                yield return TitrationTour();
+                yield return FlameTour();
+                yield return HeatingTour();
+                Finish();
+                yield break;
+            }
+
             yield return IndicatorTour();
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-indicator") >= 0)
             {
@@ -234,8 +250,49 @@ namespace ChemLabSimV3.DebugTools
             yield return ScreenTour();
             yield return TypedNumbersTour();
             yield return ArabicTour();
+            yield return SealedVesselTour();
 
             Finish();
+        }
+
+        private IEnumerator SealedVesselTour()
+        {
+            var input = FindObjectOfType<LabInputController>();
+            if (input == null)
+            {
+                Debug.Log("[TourCheck] FAIL sealed_vessel_setup: LabInputController missing");
+                checksFailed++;
+                yield break;
+            }
+
+            input.SetReagent(0, "Zn");
+            input.SetReagent(1, "HCl");
+            yield return new WaitForSeconds(0.6f);
+            input.SetAmount(0, 1.0);   // 1 g zinc
+            input.SetAmount(1, 50.0);  // 50 mL of the lab's 1 M hydrochloric acid
+            input.SetStirring(0.8f);
+            input.SetClosedContainer(true);
+            yield return new WaitForSeconds(0.8f);
+            var bench = FindObjectOfType<LabBench3D>();
+            Verify("sealed_vessel_setup", "ra=Zn;pressure~atm;lid=yes;closed=yes");
+            yield return Capture("sealed_vessel_before_mix");
+
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            var bridge = FindObjectOfType<SimulationBridge>();
+            float elapsed = 0f;
+            while (elapsed < 10f && (bridge == null || !bridge.CurrentState.HasExploded))
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.4f);
+            Verify("sealed_vessel_overpressure", "exploded=yes;pressure~atm");
+            Verify("sealed_vessel_rupture_visual", "lid=no");
+            yield return Capture("sealed_vessel_after_explosion");
+
+            input.SetClosedContainer(false);
+            input.SetStirring(0f);
+            yield return new WaitForSeconds(0.4f);
         }
 
         // Vinegar + sodium hydroxide with each indicator, and a mixture whose pH is not modelled.
@@ -776,10 +833,10 @@ namespace ChemLabSimV3.DebugTools
         {
             foreach (var test in new[]
             {
-                "NaCl|flame~yellow-orange;flame~(Na⁺);tsetup~The reagents or the volume changed",
-                "CuSO4|flame~blue-green;flame~(Cu²⁺)",
-                "LiOH|flame~crimson;flame~(Li⁺)",
-                "KMnO4|flame~Not supported;flame~Mn is not in this flame-test table",
+                "NaCl|flame~yellow-orange;flame~(Na⁺);salt=yes",
+                "CuSO4|flame~blue-green;flame~(Cu²⁺);salt=yes",
+                "LiOH|flame~crimson;flame~(Li⁺);salt=yes",
+                "KMnO4|flame~Not supported;flame~Mn is not in this flame-test table;salt=no",
             })
             {
                 var p = test.Split('|');
@@ -1226,6 +1283,11 @@ namespace ChemLabSimV3.DebugTools
                 case "predict": return FindObjectOfType<PredictView>(true)?.CardText;
                 case "beaker": var bench = FindObjectOfType<LabBench3D>(); return bench == null ? null
                     : bench.BeakerTemperatureC.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + (bench.HeatFromAmounts ? " held" : "");
+                case "pressure": return FindObjectOfType<LabBench3D>()?.PressureText;
+                case "lid": return FindObjectOfType<LabBench3D>()?.SealedLidVisible == true ? "yes" : "no";
+                case "salt": return FindObjectOfType<LabTestRigs>()?.SampleOnLoopVisible == true ? "yes" : "no";
+                case "exploded": var bridge = FindObjectOfType<SimulationBridge>(); return bridge != null && bridge.CurrentState.HasExploded ? "yes" : "no";
+                case "closed": var input = FindObjectOfType<LabInputController>(); return input != null && input.CurrentInput.IsClosedContainer ? "yes" : "no";
                 case "elec":   return FindObjectOfType<LabBench3D>()?.ElectrolysisText;
                 case "input":  var typed = FindObjectOfType<LabInputController>(); return typed == null ? null
                     : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##} °C, {1:0.###} A", typed.CurrentInput.Temperature,

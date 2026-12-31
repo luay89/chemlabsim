@@ -31,15 +31,23 @@ namespace ChemLabSimV3.Services
         public const string LabFizz = "sfx_lab_fizz";
         public const string LabSizzle = "sfx_lab_sizzle";
         public const string LabGasRelease = "sfx_lab_gas_release";
-        public const string LabPrecipitate = "sfx_lab_precipitate";
         public const string LabHeatOn = "sfx_lab_heat_on";
         public const string LabHeatOff = "sfx_lab_heat_off";
+        public const string LabSimmerLoop = "sfx_lab_simmer_loop";
+        public const string LabBoilingLoop = "sfx_lab_boiling_loop";
+        public const string LabFireLoop = "sfx_lab_fire_loop";
+        public const string LabFireIgnite = "sfx_lab_fire_ignite";
+        public const string LabRecordedPour = "sfx_lab_pour_recorded";
+        public const string LabRecordedFizz = "sfx_lab_fizz_recorded";
+        public const string LabRecordedGas = "sfx_lab_gas_release_recorded";
+        public const string LabRecordedStir = "sfx_lab_stir_recorded";
+        public const string LabRecordedSizzle = "sfx_lab_sizzle_recorded";
 
         // ── Reaction Sounds ──
         public const string ReactionSuccess = "sfx_rxn_success";
         public const string ReactionPartial = "sfx_rxn_partial";
         public const string ReactionFail = "sfx_rxn_fail";
-        public const string ReactionExplosion = "sfx_rxn_explosion";
+        public const string ReactionExplosion = "sfx_rxn_explosion_recorded";
         public const string ReactionBurn = "sfx_rxn_burn";
 
         // ── Guided Experiment Sounds ──
@@ -55,6 +63,8 @@ namespace ChemLabSimV3.Services
         /// Maps sound IDs to expected Resource paths.
         /// All audio files should be in Assets/_ProjectV3/Resources/Audio/.
         /// </summary>
+        private static readonly Dictionary<string, AudioClip> ClipCache = new Dictionary<string, AudioClip>();
+
         private static readonly Dictionary<string, string> SoundPathMap = new Dictionary<string, string>
         {
             { UiClick, "Audio/sfx_ui_click" },
@@ -63,21 +73,30 @@ namespace ChemLabSimV3.Services
             { UiSuccess, "Audio/sfx_ui_success" },
             { UiLevelUp, "Audio/sfx_ui_levelup" },
             { UiAchievement, "Audio/sfx_ui_achievement" },
-            { LabMix, "Audio/sfx_lab_mix" },
-            { LabStir, "Audio/sfx_lab_stir" },
-            { LabPour, "Audio/sfx_lab_pour" },
-            { LabBubble, "Audio/sfx_lab_bubble" },
-            { LabFizz, "Audio/sfx_lab_fizz" },
-            { LabSizzle, "Audio/sfx_lab_sizzle" },
-            { LabGasRelease, "Audio/sfx_lab_gas_release" },
-            { LabPrecipitate, "Audio/sfx_lab_precipitate" },
-            { LabHeatOn, "Audio/sfx_lab_heat_on" },
-            { LabHeatOff, "Audio/sfx_lab_heat_off" },
+            { LabMix, "Audio/sfx_lab_mix_recorded" },
+            { LabStir, "Audio/sfx_lab_stir_recorded" },
+            { LabGrind, "Audio/sfx_lab_grind_recorded" },
+            { LabPour, "Audio/sfx_lab_pour_recorded" },
+            { LabBubble, "Audio/sfx_lab_simmer_loop" },
+            { LabFizz, "Audio/sfx_lab_fizz_recorded" },
+            { LabSizzle, "Audio/sfx_lab_sizzle_recorded" },
+            { LabGasRelease, "Audio/sfx_lab_gas_release_recorded" },
+            { LabHeatOn, "Audio/sfx_lab_heat_on_recorded" },
+            { LabHeatOff, "Audio/sfx_lab_heat_off_recorded" },
+            { LabSimmerLoop, "Audio/sfx_lab_simmer_loop" },
+            { LabBoilingLoop, "Audio/sfx_lab_boiling_loop" },
+            { LabFireLoop, "Audio/sfx_lab_fire_loop" },
+            { LabFireIgnite, "Audio/sfx_lab_fire_ignite" },
+            { LabRecordedPour, "Audio/sfx_lab_pour_recorded" },
+            { LabRecordedFizz, "Audio/sfx_lab_fizz_recorded" },
+            { LabRecordedGas, "Audio/sfx_lab_gas_release_recorded" },
+            { LabRecordedStir, "Audio/sfx_lab_stir_recorded" },
+            { LabRecordedSizzle, "Audio/sfx_lab_sizzle_recorded" },
             { ReactionSuccess, "Audio/sfx_rxn_success" },
             { ReactionPartial, "Audio/sfx_rxn_partial" },
             { ReactionFail, "Audio/sfx_rxn_fail" },
-            { ReactionExplosion, "Audio/sfx_rxn_explosion" },
-            { ReactionBurn, "Audio/sfx_rxn_burn" },
+            { ReactionExplosion, "Audio/sfx_rxn_explosion_recorded" },
+            { ReactionBurn, "Audio/sfx_lab_fire_loop" },
             { ExpStepComplete, "Audio/sfx_exp_step_complete" },
             { ExpPerfect, "Audio/sfx_exp_perfect" },
             { ExpPassing, "Audio/sfx_exp_passing" },
@@ -101,9 +120,16 @@ namespace ChemLabSimV3.Services
         /// </summary>
         public static AudioClip LoadClip(string soundId)
         {
+            if (string.IsNullOrEmpty(soundId)) return null;
+            if (ClipCache.TryGetValue(soundId, out var cached) && cached != null)
+                return cached;
+
             var path = GetPath(soundId);
             if (path == null) return null;
-            return Resources.Load<AudioClip>(path);
+
+            AudioClip clip = Resources.Load<AudioClip>(path);
+            if (clip != null) ClipCache[soundId] = clip;
+            return clip;
         }
 
         /// <summary>
@@ -155,6 +181,13 @@ namespace ChemLabSimV3.Services
                     case LabFizz:
                         samples[i] = (Random.value * 2f - 1f) * Mathf.Exp(-t * 10f) * 0.3f;
                         break;
+                    case LabGrind:
+                    {
+                        float grindEnvelope = Mathf.Clamp01(1f - t / duration);
+                        float grindPulse = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * 18f * t);
+                        samples[i] = (Random.value * 2f - 1f) * grindEnvelope * grindPulse * 0.32f;
+                        break;
+                    }
                     case ReactionExplosion:
                         samples[i] = (Random.value * 2f - 1f) * Mathf.Exp(-t * 3f);
                         break;

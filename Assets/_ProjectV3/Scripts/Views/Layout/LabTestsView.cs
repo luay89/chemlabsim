@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ChemLabSimV3.Controllers;
+using ChemLabSimV3.Core;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine.Chemistry;
 using ChemLabSimV3.Events;
@@ -28,7 +29,7 @@ using static ChemLabSimV3.Views.Layout.UiKit;
 
 namespace ChemLabSimV3.Views.Layout
 {
-    public enum LabTest { Burning, Air, Titration, Heating, Flame }
+    public enum LabTest { Burning, Air, Titration, Heating, Flame, Safety }
 
     public class LabTestsView : MonoBehaviour
     {
@@ -133,6 +134,8 @@ namespace ChemLabSimV3.Views.Layout
             view.BuildTitration((RectTransform)go.transform);
             view.BuildHeating((RectTransform)go.transform);
             view.BuildFlameTest((RectTransform)go.transform);
+            var safety = SafetyEmergencyView.Create((RectTransform)go.transform);
+            view.panels[LabTest.Safety] = safety.gameObject;
             view.ClearTitration("Choose an acid as reagent A (with its volume in mL) and a base as reagent B, or the other way round, then press Set up. " +
                                 "Try HCl or vinegar (CH3COOH) with NaOH and compare the curves.");
             view.flameResult.text = "Choose a salt as reagent A, then hold it in the flame.";
@@ -181,6 +184,13 @@ namespace ChemLabSimV3.Views.Layout
         {
             var panel = Panel(parent, "TitrationPanel", "TITRATION  ·  ACID / BASE");
             panels[LabTest.Titration] = panel.gameObject;
+            AddHowTo(panel, "TitrationHowTo", "How to perform a titration",
+                "1. Put the acid in reagent A and set its volume in mL.\n" +
+                "2. Put the known base in reagent B. The bench-stock bottle supplies its concentration.\n" +
+                "3. Press Set up. The beaker is the analyte; the burette is the titrant.\n" +
+                "4. Choose an indicator and add the base in small measured steps (0.1, 1 or 5 mL).\n" +
+                "5. Watch the pH curve. The equivalence point is where the acid and base have reacted in their stoichiometric amounts. Compare the indicator colour change with that point.\n" +
+                "Tip: use smaller additions near the steep part of the curve. A colour change is an endpoint clue, not the definition of equivalence.");
             titrationSetup = Text(panel, "Setup", 14f, LabTheme.TextColor);
 
             var row = Row(panel, "TitrationButtons");
@@ -370,6 +380,13 @@ namespace ChemLabSimV3.Views.Layout
             heating = gameObject.AddComponent<HeatingLabController>();
             var panel = Panel(parent, "HeatingPanel", "HEATING  ·  PHYSICAL CHANGE");
             panels[LabTest.Heating] = panel.gameObject;
+            AddHowTo(panel, "HeatingHowTo", "How to use the heating bench",
+                "1. Choose a supported sample (water or ethanol) as reagent A and set its amount.\n" +
+                "2. Set the starting temperature with the Temperature control.\n" +
+                "3. Press Heat. Follow the temperature–time graph and the sample's phase.\n" +
+                "4. Change Power to compare heating rates. Press Heater off to watch the sample cool.\n" +
+                "5. Press Reset before trying another starting condition.\n" +
+                "What to notice: during melting or boiling, added energy can change the phase while temperature stays near the transition point. This model represents physical heating; it does not claim every substance has measured thermal data.");
             var intro = Text(panel, "Setup", 13f, LabTheme.MutedText);
             intro.text = "Reagent A (its amount) in the beaker on the hot plate, starting at the Temperature slider's value. " +
                          "Works for substances with sourced heat data: water and ethanol.";
@@ -398,7 +415,11 @@ namespace ChemLabSimV3.Views.Layout
             frozenLabel = AddButton(row2, "FrozenButton", "Start frozen: no", LabTheme.ControlColor, () =>
             {
                 heating.StartFrozen = !heating.StartFrozen;
-                frozenLabel.text = "Start frozen: " + (heating.StartFrozen ? "yes (0 °C)" : "no");
+                string frozenAt = string.Empty;
+                if (heating.StartFrozen && input != null && input.TryGetMaterial(input.CurrentInput.ReagentA, out var selected)
+                    && selected?.thermal != null)
+                    frozenAt = $" ({selected.thermal.meltingPointC:0.##} °C)";
+                frozenLabel.text = "Start frozen: " + (heating.StartFrozen ? "yes" + frozenAt : "no");
             }).GetComponentInChildren<TextMeshProUGUI>();
 
             heatingReadout = Text(panel, "HeatingReadout", 15f, LabTheme.TextColor);
@@ -470,6 +491,11 @@ namespace ChemLabSimV3.Views.Layout
         {
             var panel = Panel(parent, "FlameTestPanel", "FLAME TEST");
             panels[LabTest.Flame] = panel.gameObject;
+            AddHowTo(panel, "FlameHowTo", "How to perform a flame test",
+                "1. Select a supported salt as reagent A. The test examines the metal ion, not the whole salt molecule.\n" +
+                "2. Press Hold reagent A in the flame. The result panel shows the characteristic colour and the ion responsible.\n" +
+                "3. Compare different salts and note that sodium's strong yellow emission can mask weaker colours.\n" +
+                "The colour is a clue for identification, not a unique proof on its own. In a real laboratory this test requires a trained supervisor, a clean wire loop and eye protection; never reproduce it at home.");
             var row = Row(panel, "FlameRow");
             AddButton(row, "FlameButton", "Hold reagent A in the flame", LabTheme.Accent, RunFlameTest);
             var swatch = new GameObject("Swatch", typeof(RectTransform), typeof(Image));
@@ -507,6 +533,27 @@ namespace ChemLabSimV3.Views.Layout
                     break;
             }
             EventBus.Publish(new FlameTestEvent { Result = result });
+        }
+
+        // ── Dismissible experiment instructions ───────────────────────
+
+        private static void AddHowTo(RectTransform panel, string name, string heading, string body)
+        {
+            var row = Row(panel, name + "Row");
+            var content = Text(panel, name + "Content", 13f, LabTheme.MutedText);
+            content.text = "<b>" + heading + "</b>\n" + body;
+            content.gameObject.SetActive(false);
+            TextMeshProUGUI buttonLabel = null;
+            var button = AddButton(row, name + "Button", "How to use this experiment", LabTheme.ControlColor, () =>
+            {
+                bool open = !content.gameObject.activeSelf;
+                content.gameObject.SetActive(open);
+                if (buttonLabel != null) buttonLabel.text = open ? "Hide instructions" : "How to use this experiment";
+            });
+            buttonLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+            buttonLabel.fontStyle = FontStyles.Normal;
+            buttonLabel.fontSizeMax = 13f;
+            buttonLabel.color = LabTheme.MutedText;
         }
 
         // ── Building blocks ────────────────────────────────────────────
