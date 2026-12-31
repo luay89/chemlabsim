@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using ChemLabSimV3.Data;
+using ChemLabSimV3.Engine;
 using ChemLabSimV3.Engine.Chemistry;
+using ChemLabSimV3.Views.Layout;
 
 namespace ChemLabSimV3.Tests.EditMode.Domain
 {
@@ -88,16 +90,58 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(PhModel.AfterReaction(HclNaoh(), amounts).Ph, Is.EqualTo(7.0).Within(1e-9));
         }
 
-        [Test]
-        public void WeakAcidWithBase_IsUnsupported()
+        // Henderson–Hasselbalch for the buffers; √(Kw/Ka · c) hydrolysis at equivalence; excess OH− after it.
+        [TestCase(20, 10, 4.757)]     // half neutralised: pH = pKa
+        [TestCase(100, 25, 4.280)]    // 75 mmol acid : 25 mmol acetate
+        [TestCase(100, 100, 9.228)]   // 0.5 M acetate
+        [TestCase(20, 30, 13.301)]    // 10 mmol OH− left in 50 mL
+        public void AceticAcidWithStrongBase(double acidMl, double baseMl, double expected)
         {
             var rxn = new ReactionEntry
             {
                 reactants = new List<ReactionChemical> { C("CH3COOH", "aq", 1), C("NaOH", "aq", 1) },
                 products = new List<ReactionChemical> { C("CH3COONa", "aq", 1), C("H2O", "l", 1) }
             };
-            var amounts = AmountEvaluator.Evaluate(rxn, new[] { Sol("CH3COOH", 20, 1.0), Sol("NaOH", 10, 1.0) });
+            var amounts = AmountEvaluator.Evaluate(rxn, new[] { Sol("CH3COOH", acidMl, 1.0), Sol("NaOH", baseMl, 1.0) });
+            var r = PhModel.AfterReaction(rxn, amounts);
+            Assert.That(r.IsCalculated, Is.True, r.Basis);
+            Assert.That(r.Ph, Is.EqualTo(expected).Within(0.002));
+            Assert.That(r.Approximate, Is.True);
+        }
+
+        [Test]
+        public void AceticAcidWithWeakBase_IsUnsupported()
+        {
+            var rxn = new ReactionEntry
+            {
+                reactants = new List<ReactionChemical> { C("CH3COOH", "aq", 1), C("NH3", "aq", 1) },
+                products = new List<ReactionChemical> { C("CH3COONH4", "aq", 1) }
+            };
+            var amounts = AmountEvaluator.Evaluate(rxn, new[] { Sol("CH3COOH", 20, 1.0), Sol("NH3", 10, 1.0) });
             Assert.That(PhModel.AfterReaction(rxn, amounts).Status, Is.EqualTo(PhStatus.Unsupported));
+        }
+
+        [Test]
+        public void NothingToSee_OnlyWhenEverythingStaysDissolvedAndColourless()
+        {
+            Assert.That(VisibleChange.None(HclNaoh()), Is.True);
+            var silver = HclNaoh();
+            silver.products[0].state = "s";
+            Assert.That(VisibleChange.None(silver), Is.False);
+            var coloured = HclNaoh();
+            coloured.visual_effects = new ReactionVisualEffects { color_change = "#FF0000" };
+            Assert.That(VisibleChange.None(coloured), Is.False);
+        }
+
+        [TestCase(true, false, true, "add an indicator")]
+        [TestCase(true, false, false, "thermometer.")]
+        [TestCase(true, true, true, "")]
+        [TestCase(true, true, false, "indicator's colour is not shown")]
+        [TestCase(false, false, true, "")]
+        public void HeadlineSaysWhenThereIsNothingToSee(bool proceeded, bool indicator, bool phKnown, string expected)
+        {
+            string note = ReactionHeadline.NoteFor(HclNaoh(), proceeded, indicator, phKnown);
+            if (expected.Length == 0) Assert.That(note, Is.Empty); else StringAssert.Contains(expected, note);
         }
 
         [Test]

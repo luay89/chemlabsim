@@ -26,6 +26,7 @@ namespace ChemLabSimV3.Controllers
 
         private void Awake()
         {
+            EventBus.Subscribe<StationOpeningEvent>(OnStation);
             EventBus.Subscribe<ReactionEvaluatedEvent>(OnMix);
             EventBus.Subscribe<ReactionNotFoundEvent>(OnMixNotFound);
             EventBus.Subscribe<TitrationUpdatedEvent>(OnTitration);
@@ -35,6 +36,7 @@ namespace ChemLabSimV3.Controllers
 
         private void OnDestroy()
         {
+            EventBus.Unsubscribe<StationOpeningEvent>(OnStation);
             EventBus.Unsubscribe<ReactionEvaluatedEvent>(OnMix);
             EventBus.Unsubscribe<ReactionNotFoundEvent>(OnMixNotFound);
             EventBus.Unsubscribe<TitrationUpdatedEvent>(OnTitration);
@@ -42,6 +44,7 @@ namespace ChemLabSimV3.Controllers
             EventBus.Unsubscribe<FlameTestEvent>(OnFlameTest);
         }
 
+        private void OnStation(StationOpeningEvent e) { if (!ReferenceEquals(e.Owner, this)) SetOpen(false); }
         private void OnMix(ReactionEvaluatedEvent e) => SetOpen(false);
         private void OnMixNotFound(ReactionNotFoundEvent e) => SetOpen(false);
         private void OnTitration(TitrationUpdatedEvent e) { if (e.Active && e.Supported) SetOpen(false); }
@@ -51,6 +54,7 @@ namespace ChemLabSimV3.Controllers
         public void SetOpen(bool open)
         {
             if (IsOpen == open) return;
+            if (open) EventBus.Publish(new StationOpeningEvent { Owner = this });
             IsOpen = open;
             // Leaving the bench puts the flame out, as in a real lab.
             if (!open) session = new BurnSession(session.Fuel);

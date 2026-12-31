@@ -12,6 +12,7 @@ using System.Linq;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Data;
 using ChemLabSimV3.Engine.Chemistry;
+using ChemLabSimV3.Events;
 using UnityEngine;
 
 namespace ChemLabSimV3.Views.Bench3D
@@ -79,9 +80,44 @@ namespace ChemLabSimV3.Views.Bench3D
             return list;
         }
 
+        /// <summary>Several reactions, or reagents beside the one shown: everything that ran, when it all ran to the end.</summary>
+        private MixOutcome Mixture => mixAmounts.HasValue && mixAmounts.Value.Complete && mixAmounts.Value.Mixture != null
+                                      && mixAmounts.Value.Mixture.NeedsMixtureModel && mixAmounts.Value.Mixture.RanToCompletion
+                                      ? mixAmounts.Value.Mixture : null;
+
+        /// <summary>What the other steps of the mixture add to the picture of the reaction shown.</summary>
+        private void AddMixtureFx(ref FxState fx)
+        {
+            var mixture = Mixture;
+            if (mixture == null) return;
+            fx.PlayPrecipitate = mixture.Solids.Count > 0;
+            if (fx.PlayPrecipitate)
+            {
+                PrecipitateModel.OfMixture(mixture, BeakerTemperatureC, out var from);
+                fx.PrecipitateColorHex = from?.visual_effects?.precipitate_color;
+            }
+            if (mixture.GasesFormed.Count > 0) fx.PlayGas = true;
+            foreach (var step in mixture.Steps)
+            {
+                var v = step.Reaction.visual_effects;
+                if (v == null) continue;
+                fx.EffervescenceLevel = Mathf.Max(fx.EffervescenceLevel, v.effervescence == "violent" ? 3 : v.effervescence == "vigorous" ? 2 : v.effervescence == "mild" ? 1 : 0);
+                fx.PlayFoam |= v.foam;
+                fx.PlayVapor |= v.vapor;
+                fx.PlaySmoke |= v.smoke;
+            }
+        }
+
         /// <summary>The solution a reaction leaves: products, what is left over, and reagents that took no part.</summary>
         private bool SetContentsAfter(ReactionEntry reaction)
         {
+            var mixture = Mixture;
+            if (mixture != null)
+            {
+                foreach (var step in mixture.Steps)     // a dye or starch hides the colour of the ions
+                    if (step.Reaction.visual_effects != null && step.Reaction.visual_effects.color_from_indicator) return SetContents(null);
+                return SetContents(Speciation.OfMixture(mixture));
+            }
             if (reaction == null || reaction.visual_effects != null && reaction.visual_effects.color_from_indicator) return SetContents(null);
             var known = mixAmounts.HasValue && mixAmounts.Value.Complete ? mixAmounts.Value.Evaluation?.Stoichiometry : null;
             var others = known == null ? null
@@ -96,6 +132,36 @@ namespace ChemLabSimV3.Views.Bench3D
             if (contents == null || Mathf.Abs(temperatureC - colourAtC) < 1f) return;
             colourAtC = temperatureC;
             liquidTargetColor = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm, out targetLayers);
+        }
+
+        // ── Indicator in an ordinary mix ───────────────────────────────
+
+        private int mixIndicator = -1;                // index in Indicators.All, −1 = none
+        private bool indicatorTinted;
+
+        private void OnMixIndicator(MixIndicatorChangedEvent e) => mixIndicator = e.Indicator;
+
+        /// <summary>
+        /// A few drops of indicator take the colour of the pH the meter shows. Without a calculated pH,
+        /// or in a liquid whose own colour is not modelled, the indicator is left out rather than guessed.
+        /// </summary>
+        private void TintWithIndicator(float temperatureC)
+        {
+            var ph = instruments != null ? instruments.ShownPh : default;
+            bool on = mixIndicator >= 0 && mixIndicator < Indicators.All.Length && contents != null
+                      && instruments != null && ph.IsCalculated && !titrationShown && !heatingShown;
+            if (!on && !indicatorTinted) return;
+            indicatorTinted = on;
+            if (contents == null) return;             // its authored colour was set again
+            var own = LiquidLook(contents, temperatureC, SolutionColour.BeakerCm);
+            if (!on) { liquidTargetColor = own; return; }
+            var indicator = Indicators.All[mixIndicator];
+            var c = Indicators.ColourAt(indicator, ph.Ph);
+            var tint = new Color(c[0], c[1], c[2], c[3]);
+            // The colourless form leaves the liquid as it is.
+            liquidTargetColor = indicator.AcidColourName != "colourless" ? tint
+                : Color.Lerp(own, new Color(indicator.BaseRgba[0], indicator.BaseRgba[1], indicator.BaseRgba[2], indicator.BaseRgba[3]),
+                             (float)Indicators.BaseFraction(indicator, ph.Ph));
         }
 
         private void ConcentrateContents(double leftMl)
@@ -122,6 +188,7 @@ namespace ChemLabSimV3.Views.Bench3D
             // Amounts are used only when the reaction ran to completion; otherwise the layer is illustrative.
             var known = mixAmounts.HasValue && mixAmounts.Value.Complete ? mixAmounts.Value.Evaluation?.Stoichiometry : null;
             precipitateAtC = celsius;
+            if (Mixture != null) return PrecipitateModel.OfMixture(Mixture, celsius, out _);
             return PrecipitateModel.Of(reaction, known, mixVolume.Known ? mixVolume.Ml : double.NaN, celsius);
         }
 

@@ -152,6 +152,8 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(Indicators.ColourAt(php, 2.0), Is.EqualTo(php.AcidRgba));
             Assert.That(Indicators.ColourAt(php, 13.0), Is.EqualTo(php.BaseRgba));
             Assert.That(Indicators.ColourAt(php, double.NaN), Is.Null);
+            var green = Indicators.ColourAt(System.Array.Find(Indicators.All, i => i.Name == "bromothymol blue"), 6.8);
+            Assert.That(green[1], Is.GreaterThan(1.3f * green[0]).And.GreaterThan(1.3f * green[2]), "bromothymol blue is green in the middle of its range");
 
             var mo = Indicators.All.First(i => i.Name == "methyl orange");
             Assert.That(Indicators.ColourNameAt(mo, 2.0), Is.EqualTo("red"));

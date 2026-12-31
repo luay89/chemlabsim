@@ -69,6 +69,16 @@ namespace ChemLabSimV3.Engine.Chemistry
             return (float)Math.Max(0.25, 1 - 0.3 * decades);
         }
 
+        public static string RegionEn(float nm)
+        {
+            if (nm < 450) return "violet";
+            if (nm < 495) return "blue";
+            if (nm < 570) return "green";
+            if (nm < 590) return "yellow";
+            if (nm < 620) return "orange";
+            return "red";
+        }
+
         /// <summary>Colour region of a wavelength, in Arabic.</summary>
         public static string RegionAr(float nm)
         {

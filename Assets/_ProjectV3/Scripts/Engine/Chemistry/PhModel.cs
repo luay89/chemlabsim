@@ -10,9 +10,11 @@
 //   • acetic acid: Ka = 1.75 × 10⁻⁵ (pKa 4.756), solved exactly (quadratic)
 //   • after a strong acid + strong base neutralisation with known amounts: the excess
 //     H+ or OH− in the total volume (volumes taken as additive; solids add no volume)
+//   • after acetic acid + a strong base with known amounts: the same charge balance as the
+//     titration (buffer, acetate hydrolysis at equivalence, or excess base)
 // Sources: Kw = 1.0 × 10⁻¹⁴ at 25 °C; Ka values from CRC Handbook of Chemistry and Physics,
 // 97th ed., "Dissociation Constants of Inorganic Acids and Bases" / "… of Organic Acids".
-// Anything else (salt hydrolysis, buffers, weak acid + base, redox, non-aqueous mixtures)
+// Anything else (other salt hydrolysis, buffers and weak acids, weak bases, redox, non-aqueous mixtures)
 // returns Unsupported with the reason — never a guessed number.
 
 using System;
@@ -81,7 +83,7 @@ namespace ChemLabSimV3.Engine.Chemistry
         }
 
         /// <summary>
-        /// pH after a strong acid + strong base reaction, from the student's amounts.
+        /// pH after a strong acid, or acetic acid, reacted with a strong base, from the student's amounts.
         /// Needs the volume of every solution (mL), so the total volume is known.
         /// </summary>
         public static PhResult AfterReaction(ReactionEntry reaction, AmountEvaluation amounts)
@@ -89,7 +91,7 @@ namespace ChemLabSimV3.Engine.Chemistry
             if (reaction == null || amounts == null || !amounts.Success)
                 return PhResult.Unsupported("the amounts of the reagents are not complete");
 
-            double totalMl = 0, h = 0, oh = 0;
+            double totalMl = 0, h = 0, oh = 0, weak = 0, ka = double.NaN;
             foreach (var line in amounts.Lines)
             {
                 string f = line.Input.Formula;
@@ -104,10 +106,12 @@ namespace ChemLabSimV3.Engine.Chemistry
                 if (StrongAcids.TryGetValue(f, out int nh)) h += nh * line.Moles.Moles;
                 else if (StrongBases.TryGetValue(f, out int noh)) oh += noh * line.Moles.Moles;
                 else if (f == "H2SO4") h += 2 * line.Moles.Moles;
+                else if (!double.IsNaN(WeakAcidKa(f))) { weak += line.Moles.Moles; ka = WeakAcidKa(f); }
                 else if (f != "H2O")
                     return PhResult.Unsupported($"{f} is not a strong acid or base, so the pH after the reaction is not modelled");
             }
 
+            if (weak > 0) return AfterWeakAcid(weak, ka, h, oh, totalMl);
             if (h <= 0 || oh <= 0)
                 return PhResult.Unsupported("this is not an acid + base neutralisation");
             if (totalMl <= 0)
@@ -130,6 +134,70 @@ namespace ChemLabSimV3.Engine.Chemistry
             }
             double cOH = (oh - h) / litres;
             return FromOH(cOH, Basis, cOH > DiluteLimitM);
+        }
+
+        // Ions that take no H+ and give none; the second row gives a little (hydrolysis), which a strong acid drowns.
+        private static readonly HashSet<string> NeutralIons = new HashSet<string>
+            { "Na+", "K+", "Li+", "Ca+2", "Ba+2", "Mg+2", "Cl-", "Br-", "I-", "NO3-", "S4O6-2" };
+        private static readonly HashSet<string> HardlyAcidIons = new HashSet<string>
+            { "Ag+", "Pb+2", "Zn+2", "Cu+2", "Ni+2", "Mn+2", "Fe+2", "NH4+", "SCN-", "MnO4-" };
+        private static readonly HashSet<string> NeutralMolecules = new HashSet<string>
+            { "C2H5OH", "CH3OH", "CH3COCH3", "C12H22O11", "C6H12O6", "H2O2",
+              "O2", "H2", "N2", "He", "Ne", "Ar", "CH4", "C2H4", "C2H2" };
+
+        /// <summary>
+        /// pH of a mixture of up to four reagents after everything in it has reacted: the strong acid or base left over, or
+        /// acetic acid and acetate, in the whole volume. Anything else that takes or gives H+ makes it unsupported.
+        /// </summary>
+        public static PhResult OfMixture(MixOutcome mixture)
+        {
+            if (mixture == null || !mixture.AmountsKnown || !mixture.Wet || !(mixture.Litres > 0))
+                return PhResult.Unsupported("the amounts of the reagents are not complete");
+            double h = mixture.Molar("H+"), oh = mixture.Molar("OH-"), acetic = mixture.Molar("CH3COOH|aq"), acetate = mixture.Molar("CH3COO-");
+            bool acid = h > 1e-3, basic = oh > 1e-3;
+            foreach (var p in mixture.Pool)
+            {
+                string k = p.Key;
+                if (p.Value / mixture.Litres < 1e-9 || k == "H+" || k == "OH-" || k == "CH3COOH|aq" || k == "CH3COO-" || NeutralIons.Contains(k)) continue;
+                if (k == "SO4-2" && h <= 1e-9) continue;
+                if (k == "SO4-2") return PhResult.Unsupported("excess H2SO4 leaves HSO4− in solution; that mixture is not modelled");
+                int bar = k.IndexOf('|');
+                if (bar > 0 && (k[bar + 1] == 's' || NeutralMolecules.Contains(k.Substring(0, bar)))) continue;
+                if (bar > 0 && k[bar + 1] == 'l') return PhResult.Unsupported($"{k.Substring(0, bar)} is a layer of its own; the water with it is not modelled");
+                if (acid && HardlyAcidIons.Contains(k)) continue;
+                return PhResult.Unsupported($"{(bar > 0 ? k.Substring(0, bar) : Body(k))} in the mixture also takes or gives H+; its share is not modelled");
+            }
+            foreach (string gas in mixture.GasesFormed.Keys)
+                if (gas != "H2" && gas != "O2" && gas != "N2" && gas != "NO" && !(acid && gas == "CO2"))
+                    return PhResult.Unsupported($"some of the {gas} stays dissolved and changes the pH; that is not modelled");
+            const string Basis = "strong acid or base left over in the combined volume (volumes taken as additive)";
+            if (acetic + acetate > 1e-9)
+            {
+                // All acetate counts as acid that was neutralised by strong base: cB = [CH3COO−] + [OH−] − [H+].
+                double cB = acetate + oh - h;
+                if (cB < 0) return PhResult.Unsupported("a mixture of a weak and a strong acid is not modelled");
+                return PhResult.Calculated(PhWeakAcidWithStrongBase(acetic + acetate, KaAceticAcid, cB), "acetic acid and acetate in the combined volume, Ka = 1.75 × 10⁻⁵",
+                                           acetic + acetate > DiluteLimitM || basic && oh > DiluteLimitM);
+            }
+            if (h > oh) return FromH(h - oh, Basis, h > DiluteLimitM);
+            if (oh > h) return FromOH(oh - h, Basis, oh > DiluteLimitM);
+            return PhResult.Calculated(7.0, "only ions that neither take nor give H+ are left");
+        }
+
+        private static string Body(string ion) => NetIonicEquation.Body(ion);
+
+        /// <summary>Acetic acid (mol) and a strong base (mol OH−) in the combined volume.</summary>
+        private static PhResult AfterWeakAcid(double acid, double ka, double strongH, double oh, double totalMl)
+        {
+            if (strongH > 0) return PhResult.Unsupported("a mixture of a weak and a strong acid is not modelled");
+            if (oh <= 0) return PhResult.Unsupported("this is not an acid + base neutralisation");
+            if (totalMl <= 0) return PhResult.Unsupported("the final volume is unknown");
+            double litres = totalMl / 1000.0, cA = acid / litres, cB = oh / litres;
+            string basis = Math.Abs(acid - oh) <= 1e-9 * Math.Max(acid, oh)
+                    ? "exact neutralisation of a weak acid: its anion makes the solution basic"
+                : acid > oh ? "buffer: the weak acid left over and its salt, Ka = 1.75 × 10⁻⁵"
+                : "excess strong base in the combined volume (volumes taken as additive)";
+            return PhResult.Calculated(PhWeakAcidWithStrongBase(cA, ka, cB), basis, Math.Max(cA, cB) > DiluteLimitM);
         }
 
         /// <summary>H+ per formula unit of a strong acid (0 when it is not one of the modelled strong acids).</summary>

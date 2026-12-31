@@ -39,6 +39,7 @@ namespace ChemLabSimV3.Views.Layout
         private ReactionEntry reaction;
         private bool proceeded, evaluated;
         private double riseK = double.NaN;
+        private ChemLabSimV3.Engine.Chemistry.MixOutcome mixture;
 
         /// <summary>The card's text (screenshot checks read it).</summary>
         public string CardText => card != null && card.gameObject.activeSelf ? intro.text + "\n" + result.text : string.Empty;
@@ -232,7 +233,7 @@ namespace ChemLabSimV3.Views.Layout
             waiting = false;
             if (!evaluated) { result.text = "The mix did not give a result. Close and try again."; yield break; }
 
-            var o = Prediction.Outcome(reaction, proceeded, riseK);
+            var o = Prediction.Outcome(reaction, proceeded, riseK, mixture);
             int score = Prediction.Score(answers, o);
             result.text =
                 Line("Heat", answers.Heat == o.Heat, Prediction.Text(answers.Heat), Prediction.Text(o.Heat), o.HeatWhy) +
@@ -278,6 +279,7 @@ namespace ChemLabSimV3.Views.Layout
             if (!waiting) return;
             float start = input != null ? input.CurrentInput.Temperature : 25f;
             riseK = LabInstruments.RiseAfterMix(e, start, out _);
+            mixture = e.Mixture;
         }
     }
 }

@@ -13,6 +13,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "FF5C9E",
    "lampAr": "وردي محمرّ",
+   "originEn": "from Greek \"water-former\", because burning it gives water",
+   "lookEn": "colourless gas",
+   "lampEn": "pinkish red",
    "lines": [
     {
      "nm": 656.285,
@@ -61,6 +64,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "FFB49A",
    "lampAr": "وردي مائل للبرتقالي",
+   "originEn": "from Greek \"helios\", the Sun: its spectral line was first found in sunlight",
+   "lookEn": "colourless gas",
+   "lampEn": "pink-orange",
    "lines": [
     {
      "nm": 587.561,
@@ -169,6 +175,9 @@
    "lookAr": "فلز فضي طري يعتم في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"lithos\", stone, because it was found in a mineral",
+   "lookEn": "soft silvery metal that tarnishes in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 670.793,
@@ -207,6 +216,9 @@
    "lookAr": "فلز رمادي فولاذي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the mineral beryl, from which it was extracted",
+   "lookEn": "steel-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 381.345,
@@ -240,6 +252,9 @@
    "lookAr": "صلب داكن بني إلى أسود",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Arabic \"buraq\" (borax), the salt from which it was extracted",
+   "lookEn": "dark brown to black solid",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -252,6 +267,9 @@
    "lookAr": "صلب أسود رمادي (الغرافيت)",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"carbo\", charcoal",
+   "lookEn": "black-grey solid (graphite)",
+   "lampEn": "",
    "lines": [
     {
      "nm": 538.034,
@@ -275,6 +293,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"nitre-former\" (saltpetre)",
+   "lookEn": "colourless gas",
+   "lampEn": "",
    "lines": [
     {
      "nm": 744.229,
@@ -318,6 +339,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"acid-former\", an old mistaken belief that every acid contains it",
+   "lookEn": "colourless gas",
+   "lampEn": "",
    "lines": [
     {
      "nm": 615.677,
@@ -361,6 +385,9 @@
    "lookAr": "غاز أصفر شاحب شديد التفاعل",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"fluere\", to flow, after the mineral fluorite used as a flux",
+   "lookEn": "pale yellow, very reactive gas",
+   "lampEn": "",
    "lines": [
     {
      "nm": 685.603,
@@ -474,6 +501,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "FF4A1C",
    "lampAr": "أحمر برتقالي",
+   "originEn": "from Greek \"neos\", new",
+   "lookEn": "colourless gas",
+   "lampEn": "orange-red",
    "lines": [
     {
      "nm": 692.947,
@@ -687,6 +717,9 @@
    "lookAr": "فلز فضي طري يُقطع بالسكين",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from soda; the symbol Na is from \"natrium\", after natron",
+   "lookEn": "soft silvery metal, can be cut with a knife",
+   "lampEn": "",
    "lines": [
     {
      "nm": 588.995,
@@ -785,6 +818,9 @@
    "lookAr": "فلز فضي أبيض خفيف",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Magnesia, a region of Greece",
+   "lookEn": "light silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 383.829,
@@ -853,6 +889,9 @@
    "lookAr": "فلز فضي أبيض خفيف",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"alumen\", alum",
+   "lookEn": "light silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 396.152,
@@ -881,6 +920,9 @@
    "lookAr": "صلب بلوري رمادي مزرق لامع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"silex\", flint",
+   "lookEn": "shiny blue-grey crystalline solid",
+   "lampEn": "",
    "lines": [
     {
      "nm": 390.552,
@@ -989,6 +1031,9 @@
    "lookAr": "مسحوق أحمر داكن (الفوسفور الأحمر)",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"light-bearer\", because white phosphorus glows in air",
+   "lookEn": "dark red powder (red phosphorus)",
+   "lampEn": "",
    "lines": [
     {
      "nm": 619.902,
@@ -1007,6 +1052,9 @@
    "lookAr": "بلورات صفراء هشّة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"sulfur\"",
+   "lookEn": "brittle yellow crystals",
+   "lampEn": "",
    "lines": [
     {
      "nm": 469.413,
@@ -1030,6 +1078,9 @@
    "lookAr": "غاز أخضر مصفرّ سام",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"chloros\", yellow-green, its colour",
+   "lookEn": "toxic yellow-green gas",
+   "lampEn": "",
    "lines": [
     {
      "nm": 725.662,
@@ -1053,6 +1104,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "B48CFF",
    "lampAr": "بنفسجي فاتح",
+   "originEn": "from Greek \"argos\", idle",
+   "lookEn": "colourless gas",
+   "lampEn": "pale violet",
    "lines": [
     {
      "nm": 696.543,
@@ -1266,6 +1320,9 @@
    "lookAr": "فلز فضي طري يعتم فوراً في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"potash\"; the symbol K is from \"kalium\", after Arabic \"al-qali\"",
+   "lookEn": "soft silvery metal that tarnishes at once in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 691.108,
@@ -1454,6 +1511,9 @@
    "lookAr": "فلز فضي رمادي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"calx\", lime",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 422.673,
@@ -1632,6 +1692,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Scandinavia, where its minerals were found",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 391.181,
@@ -1845,6 +1908,9 @@
    "lookAr": "فلز فضي رمادي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the Titans, the giants of Greek mythology",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 399.864,
@@ -2058,6 +2124,9 @@
    "lookAr": "فلز فضي رمادي مزرق",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Vanadis\", the Norse goddess of beauty, for its colourful compounds",
+   "lookEn": "blue-grey silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 437.923,
@@ -2271,6 +2340,9 @@
    "lookAr": "فلز فضي شديد اللمعان",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"chroma\", colour, for its many coloured compounds",
+   "lookEn": "very shiny silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 425.433,
@@ -2484,6 +2556,9 @@
    "lookAr": "فلز فضي رمادي هش",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"magnes\", after its black mineral",
+   "lookEn": "brittle silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 403.076,
@@ -2687,6 +2762,9 @@
    "lookAr": "فلز رمادي لامع يصدأ في الهواء الرطب",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "an old English word; the symbol Fe is from Latin \"ferrum\"",
+   "lookEn": "shiny grey metal that rusts in moist air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 382.043,
@@ -2900,6 +2978,9 @@
    "lookAr": "فلز رمادي لامع مائل للزرقة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from German \"Kobold\", goblin, a name given by miners",
+   "lookEn": "shiny bluish-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 389.408,
@@ -2943,6 +3024,9 @@
    "lookAr": "فلز فضي مائل للذهبي قليلاً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from German \"Kupfernickel\", false copper",
+   "lookEn": "silvery metal with a slight golden tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 385.83,
@@ -2966,6 +3050,9 @@
    "lookAr": "فلز برتقالي محمرّ",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"cuprum\", after Cyprus",
+   "lookEn": "reddish-orange metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 521.82,
@@ -3019,6 +3106,9 @@
    "lookAr": "فلز رمادي مزرق",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from German \"Zink\"",
+   "lookEn": "blue-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 481.053,
@@ -3052,6 +3142,9 @@
    "lookAr": "فلز فضي ينصهر في راحة اليد",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Gallia\", the Latin name of France",
+   "lookEn": "silvery metal that melts in the hand",
+   "lampEn": "",
    "lines": [
     {
      "nm": 417.204,
@@ -3085,6 +3178,9 @@
    "lookAr": "صلب رمادي أبيض لامع هش",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Germania\", Latin for Germany",
+   "lookEn": "shiny, brittle grey-white solid",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -3097,6 +3193,9 @@
    "lookAr": "صلب رمادي معدني اللمعان",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Persian \"zarnikh\", a yellow mineral used as a pigment",
+   "lookEn": "grey solid with a metallic shine",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -3109,6 +3208,9 @@
    "lookAr": "صلب رمادي داكن",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"selene\", the Moon",
+   "lookEn": "dark grey solid",
+   "lampEn": "",
    "lines": [
     {
      "nm": 473.078,
@@ -3142,6 +3244,9 @@
    "lookAr": "سائل أحمر بني يتصاعد منه بخار برتقالي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"bromos\", stench",
+   "lookEn": "red-brown liquid giving off orange vapour",
+   "lampEn": "",
    "lines": [
     {
      "nm": 635.073,
@@ -3225,6 +3330,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "DCD6FF",
    "lampAr": "أبيض مائل للبنفسجي",
+   "originEn": "from Greek \"kryptos\", hidden",
+   "lookEn": "colourless gas",
+   "lampEn": "violet-white",
    "lines": [
     {
      "nm": 587.092,
@@ -3378,6 +3486,9 @@
    "lookAr": "فلز فضي طري يشتعل في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"rubidus\", deep red, for its spectral lines",
+   "lookEn": "soft silvery metal that ignites in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 420.18,
@@ -3436,6 +3547,9 @@
    "lookAr": "فلز فضي مائل للصفرة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Strontian, a village in Scotland",
+   "lookEn": "silvery metal with a yellowish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 460.733,
@@ -3604,6 +3718,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Ytterby, a village in Sweden",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 410.236,
@@ -3817,6 +3934,9 @@
    "lookAr": "فلز رمادي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the mineral zircon",
+   "lookEn": "grey-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 386.387,
@@ -4030,6 +4150,9 @@
    "lookAr": "فلز رمادي يزرقّ سطحه عند تأكسده",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Niobe, daughter of Tantalus in Greek mythology",
+   "lookEn": "grey metal whose surface turns blue as it oxidises",
+   "lampEn": "",
    "lines": [
     {
      "nm": 405.894,
@@ -4243,6 +4366,9 @@
    "lookAr": "فلز رمادي فضي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"molybdos\", lead, because their minerals look alike",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 386.41,
@@ -4456,6 +4582,9 @@
    "lookAr": "فلز رمادي فضي مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"technetos\", artificial: the first element to be made artificially",
+   "lookEn": "radioactive silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 403.163,
@@ -4669,6 +4798,9 @@
    "lookAr": "فلز فضي أبيض صلد",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Ruthenia\", a Latin name for the land of the Rus",
+   "lookEn": "hard silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 419.989,
@@ -4882,6 +5014,9 @@
    "lookAr": "فلز فضي أبيض عاكس",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"rhodon\", rose, for the colour of its salts",
+   "lookEn": "reflective silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 385.652,
@@ -5045,6 +5180,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the asteroid Pallas, discovered shortly before it",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 421.295,
@@ -5068,6 +5206,9 @@
    "lookAr": "فلز أبيض شديد اللمعان",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "an old English word; the symbol Ag is from Latin \"argentum\"",
+   "lookEn": "very shiny white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 520.908,
@@ -5141,6 +5282,9 @@
    "lookAr": "فلز فضي مائل للزرقة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"cadmia\", the old name of a zinc ore",
+   "lookEn": "silvery metal with a bluish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 643.847,
@@ -5184,6 +5328,9 @@
    "lookAr": "فلز فضي طري جداً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the colour indigo, for the indigo line in its spectrum",
+   "lookEn": "very soft silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 451.13,
@@ -5217,6 +5364,9 @@
    "lookAr": "فلز فضي أبيض طري",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "an old English word; the symbol Sn is from Latin \"stannum\"",
+   "lookEn": "soft silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 380.101,
@@ -5265,6 +5415,9 @@
    "lookAr": "صلب فضي لامع هش",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "of uncertain origin; the symbol Sb is from Latin \"stibium\", used as eye paint in antiquity",
+   "lookEn": "shiny, brittle silvery solid",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -5277,6 +5430,9 @@
    "lookAr": "صلب فضي أبيض هش",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"tellus\", Earth",
+   "lookEn": "brittle silvery-white solid",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -5289,6 +5445,9 @@
    "lookAr": "بلورات سوداء بنفسجية يتصاعد منها بخار بنفسجي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"ioeides\", violet, for the colour of its vapour",
+   "lookEn": "violet-black crystals giving off violet vapour",
+   "lampEn": "",
    "lines": [
     {
      "nm": 511.929,
@@ -5322,6 +5481,9 @@
    "lookAr": "غاز عديم اللون",
    "lampColour": "9FB4FF",
    "lampAr": "أزرق بنفسجي شاحب",
+   "originEn": "from Greek \"xenos\", stranger",
+   "lookEn": "colourless gas",
+   "lampEn": "pale blue-violet",
    "lines": [
     {
      "nm": 473.415,
@@ -5525,6 +5687,9 @@
    "lookAr": "فلز ذهبي شاحب ينصهر قرب 28 °C",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"caesius\", sky blue, for two blue lines in its spectrum",
+   "lookEn": "pale golden metal that melts near 28 °C",
+   "lampEn": "",
    "lines": [
     {
      "nm": 697.33,
@@ -5658,6 +5823,9 @@
    "lookAr": "فلز فضي مائل للصفرة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"barys\", heavy",
+   "lookEn": "silvery metal with a yellowish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 553.548,
@@ -5761,6 +5929,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"to lie hidden\", because it was found hidden in a cerium mineral",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 521.186,
@@ -5949,6 +6120,9 @@
    "lookAr": "فلز رمادي فضي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the asteroid Ceres",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 569.923,
@@ -6162,6 +6336,9 @@
    "lookAr": "فلز فضي مائل للصفرة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"green twin\", for the colour of its salts",
+   "lookEn": "silvery metal with a yellowish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 495.137,
@@ -6375,6 +6552,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"new twin\"",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 463.424,
@@ -6553,6 +6733,9 @@
    "lookAr": "فلز فضي مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Prometheus, who stole fire in Greek mythology",
+   "lookEn": "radioactive silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 476.257,
@@ -6766,6 +6949,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the mineral samarskite",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 429.674,
@@ -6979,6 +7165,9 @@
    "lookAr": "فلز فضي مائل للصفرة يتأكسد سريعاً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the continent of Europe",
+   "lookEn": "silvery metal with a yellowish tint that oxidises quickly",
+   "lampEn": "",
    "lines": [
     {
      "nm": 459.403,
@@ -7192,6 +7381,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the mineral gadolinite, named after the chemist Gadolin",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 422.585,
@@ -7405,6 +7597,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Ytterby, a village in Sweden",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 432.647,
@@ -7508,6 +7703,9 @@
    "lookAr": "فلز فضي لامع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"hard to get at\"",
+   "lookEn": "shiny silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 421.171,
@@ -7721,6 +7919,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Holmia\", the Latin name of Stockholm",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 410.38,
@@ -7934,6 +8135,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Ytterby, a village in Sweden",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 400.797,
@@ -8147,6 +8351,9 @@
    "lookAr": "فلز فضي رمادي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Thule\", an old name for the far north",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 409.419,
@@ -8330,6 +8537,9 @@
    "lookAr": "فلز فضي مائل للصفرة قليلاً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Ytterby, a village in Sweden",
+   "lookEn": "silvery metal with a slight yellowish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 398.799,
@@ -8513,6 +8723,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Lutetia\", the old name of Paris",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 384.118,
@@ -8596,6 +8809,9 @@
    "lookAr": "فلز فضي رمادي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Hafnia\", the Latin name of Copenhagen",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 382.073,
@@ -8729,6 +8945,9 @@
    "lookAr": "فلز رمادي مزرق",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from King Tantalus of Greek mythology",
+   "lookEn": "blue-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 406.14,
@@ -8817,6 +9036,9 @@
    "lookAr": "فلز رمادي أبيض، صاحب أعلى درجة انصهار بين الفلزات",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Swedish \"heavy stone\"; the symbol W is from \"Wolfram\"",
+   "lookEn": "grey-white metal with the highest melting point of all metals",
+   "lampEn": "",
    "lines": [
     {
      "nm": 400.875,
@@ -8945,6 +9167,9 @@
    "lookAr": "فلز رمادي فضي",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Rhenus\", the Latin name of the Rhine",
+   "lookEn": "silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 422.746,
@@ -9018,6 +9243,9 @@
    "lookAr": "فلز فضي مزرق",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"osme\", smell, for the smell of its oxide",
+   "lookEn": "bluish silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 426.085,
@@ -9131,6 +9359,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Iris\", the rainbow, for its many coloured salts",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 380.012,
@@ -9164,6 +9395,9 @@
    "lookAr": "فلز فضي أبيض",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Spanish \"platina\", little silver",
+   "lookEn": "silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 381.869,
@@ -9377,6 +9611,9 @@
    "lookAr": "فلز أصفر لامع لا يصدأ",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "an old English word; the symbol Au is from Latin \"aurum\"",
+   "lookEn": "shiny yellow metal that does not tarnish",
+   "lampEn": "",
    "lines": [
     {
      "nm": 460.751,
@@ -9460,6 +9697,9 @@
    "lookAr": "فلز سائل فضي لامع",
    "lampColour": "A6CCFF",
    "lampAr": "أبيض مزرق",
+   "originEn": "from the planet Mercury; the symbol Hg is from Greek \"liquid silver\"",
+   "lookEn": "shiny silvery liquid metal",
+   "lampEn": "bluish white",
    "lines": [
     {
      "nm": 435.833,
@@ -9513,6 +9753,9 @@
    "lookAr": "فلز فضي يعتم في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"thallos\", green shoot, for the green line in its spectrum",
+   "lookEn": "silvery metal that tarnishes in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 535.046,
@@ -9531,6 +9774,9 @@
    "lookAr": "فلز رمادي مزرق معتم",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "an old English word; the symbol Pb is from Latin \"plumbum\"",
+   "lookEn": "dull blue-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 405.781,
@@ -9589,6 +9835,9 @@
    "lookAr": "صلب فضي بمسحة وردية",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from German \"Wismut\", of uncertain origin",
+   "lookEn": "silvery solid with a pinkish tint",
+   "lampEn": "",
    "lines": [
     {
      "nm": 472.253,
@@ -9607,6 +9856,9 @@
    "lookAr": "فلز فضي شديد الإشعاع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Poland, homeland of Marie Curie",
+   "lookEn": "highly radioactive silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 417.052,
@@ -9630,6 +9882,9 @@
    "lookAr": "لم تُرَ منه عيّنة مرئية قط",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"astatos\", unstable",
+   "lookEn": "no visible sample has ever been seen",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -9642,6 +9897,9 @@
    "lookAr": "غاز مشع عديم اللون",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from radium, whose decay produces radon",
+   "lookEn": "colourless radioactive gas",
+   "lampEn": "",
    "lines": [
     {
      "nm": 745.0,
@@ -9720,6 +9978,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from France, where it was discovered",
+   "lookEn": "no visible sample has ever been made",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -9732,6 +9993,9 @@
    "lookAr": "فلز فضي أبيض شديد الإشعاع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Latin \"radius\", ray",
+   "lookEn": "highly radioactive silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 482.591,
@@ -9805,6 +10069,9 @@
    "lookAr": "فلز فضي مشع يتوهج بزرقة خافتة في الظلام",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"aktinos\", ray",
+   "lookEn": "radioactive silvery metal with a faint blue glow in the dark",
+   "lampEn": "",
    "lines": [
     {
      "nm": 417.998,
@@ -9903,6 +10170,9 @@
    "lookAr": "فلز فضي مشع يسودّ في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Thor, the Norse god of thunder",
+   "lookEn": "radioactive silvery metal that blackens in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 380.308,
@@ -10116,6 +10386,9 @@
    "lookAr": "فلز فضي لامع مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Greek \"origin of actinium\", because it decays into it",
+   "lookEn": "shiny radioactive silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 398.223,
@@ -10274,6 +10547,9 @@
    "lookAr": "فلز فضي رمادي مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the planet Uranus",
+   "lookEn": "radioactive silver-grey metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 381.199,
@@ -10402,6 +10678,9 @@
    "lookAr": "فلز فضي مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the planet Neptune",
+   "lookEn": "radioactive silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 697.209,
@@ -10440,6 +10719,9 @@
    "lookAr": "فلز فضي مشع يعتم في الهواء",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from Pluto",
+   "lookEn": "radioactive silvery metal that tarnishes in air",
+   "lampEn": "",
    "lines": [
     {
      "nm": 420.648,
@@ -10573,6 +10855,9 @@
    "lookAr": "فلز فضي أبيض مشع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the Americas",
+   "lookEn": "radioactive silvery-white metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 605.464,
@@ -10681,6 +10966,9 @@
    "lookAr": "فلز فضي شديد الإشعاع",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Marie and Pierre Curie",
+   "lookEn": "highly radioactive silvery metal",
+   "lampEn": "",
    "lines": [
     {
      "nm": 381.63,
@@ -10894,6 +11182,9 @@
    "lookAr": "فلز فضي مشع، حُضّر بكميات ضئيلة جداً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the city of Berkeley, California",
+   "lookEn": "radioactive silvery metal, made only in tiny amounts",
+   "lampEn": "",
    "lines": [
     {
      "nm": 380.234,
@@ -11097,6 +11388,9 @@
    "lookAr": "فلز فضي مشع، حُضّر بكميات ضئيلة جداً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the state and the University of California",
+   "lookEn": "radioactive silvery metal, made only in tiny amounts",
+   "lampEn": "",
    "lines": [
     {
      "nm": 403.545,
@@ -11205,6 +11499,9 @@
    "lookAr": "فلز فضي شديد الإشعاع، حُضّر بكميات ضئيلة جداً",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Albert Einstein",
+   "lookEn": "highly radioactive silvery metal, made only in tiny amounts",
+   "lampEn": "",
    "lines": [
     {
      "nm": 380.149,
@@ -11248,6 +11545,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Enrico Fermi",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11260,6 +11560,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Dmitri Mendeleev, who drew up the periodic table",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11272,6 +11575,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Alfred Nobel",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11284,6 +11590,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Ernest Lawrence, inventor of the cyclotron",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11296,6 +11605,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Ernest Rutherford",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11308,6 +11620,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the city of Dubna, Russia",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11320,6 +11635,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Glenn Seaborg",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11332,6 +11650,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Niels Bohr",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11344,6 +11665,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the state of Hesse, Germany",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11356,6 +11680,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Lise Meitner",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11368,6 +11695,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the city of Darmstadt, Germany",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11380,6 +11710,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Wilhelm Röntgen, discoverer of X-rays",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11392,6 +11725,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Nicolaus Copernicus",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11404,6 +11740,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from \"Nihon\", Japan in Japanese",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11416,6 +11755,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the Flerov Laboratory in Dubna",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11428,6 +11770,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the Moscow region",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11440,6 +11785,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the Lawrence Livermore laboratory in California",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11452,6 +11800,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "from the US state of Tennessee",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   },
   {
@@ -11464,6 +11815,9 @@
    "lookAr": "لم تُحضّر منه عيّنة مرئية قط، بل ذرات معدودة",
    "lampColour": "",
    "lampAr": "",
+   "originEn": "in honour of Yuri Oganessian",
+   "lookEn": "no visible sample has ever been made, only single atoms",
+   "lampEn": "",
    "lines": []
   }
  ]

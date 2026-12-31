@@ -16,6 +16,7 @@ namespace ChemLabSimV3.Tests.EditMode.Views
         [TestCase("ينصهر عند 1811 K", "1811 K")]
         [TestCase("خلط HCl + NaOH معاً", "HCl + NaOH")]
         [TestCase("الأيون SO₄²⁻ متفرج", "SO₄²⁻")]
+        [TestCase("على الزجاج: 2.5 mL (0.06 mol)", "2.5 mL (0.06 mol)")]
         [TestCase("الحمض (HCl) قوي", "(HCl)")]
         public void LatinParts_KeepTheirOrder(string text, string expected)
             => StringAssert.Contains(expected, ArabicText.Visual(text));

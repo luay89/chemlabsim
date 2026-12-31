@@ -1,0 +1,52 @@
+name: iOS upload to App Store Connect
+
+# Uploads the .ipa of one finished "iOS App Store build" run. Commit that run's id to
+# .github/ios-upload-run to start it. The build then waits in App Store Connect (TestFlight);
+# sending it to App Review stays a manual step there.
+on:
+  push:
+    branches: [claude/project-thread-5lzrgk]
+    paths: [.github/ios-upload-run]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      - name: Get the .ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$(cat .github/ios-upload-run)" -n ChemLabSim-ipa -D ipa
+
+      - name: Show what is inside
+        run: |
+          unzip -q ipa/ChemLabSim.ipa -d app
+          app=$(ls -d app/Payload/*.app)
+          for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName; do
+            echo "$key: $(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist")"
+          done
+          shasum -a 256 ipa/ChemLabSim.ipa
+          find "$app" -name '*.xcprivacy'
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements - "$app"
+
+      - name: Check and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          keys="$HOME/.appstoreconnect/private_keys"
+          trap 'rm -rf "$keys"' EXIT
+          mkdir -p "$keys"
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$keys/AuthKey_$ASC_KEY_ID.p8")
+          xcrun altool --validate-app -f ipa/ChemLabSim.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          xcrun altool --upload-app -f ipa/ChemLabSim.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

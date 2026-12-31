@@ -136,7 +136,7 @@ namespace ChemLabSimV3.Controllers
             if (db != null && db.reactions != null)
             {
                 mayNeedMore = db.reactions.Any(r =>
-                    r != null &&
+                    r != null && !r.in_beaker &&
                     r.GetReactantFormulas().Count > reagents.Count &&
                     reagents.All(sel => r.GetReactantFormulas().Contains(sel)));
             }

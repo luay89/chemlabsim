@@ -79,7 +79,10 @@ namespace ChemLabSimV3.Data
             foreach (Match m in Placeholder.Matches(english))
             {
                 Literal(english.Substring(at, m.Index - at));
-                pattern.Append("(?<p").Append(m.Groups[1].Value).Append(">.+?)");
+                // Only the last part may run over several lines (it is taken apart itself). Any other part would
+                // swallow the lines before it: "{0} formed: …" would take a whole readout for its {0}.
+                bool lines = m.Index + m.Length == english.Length || english.IndexOf('\n') >= 0;
+                pattern.Append("(?<p").Append(m.Groups[1].Value).Append(lines ? ">.+?)" : @">[^\n]+?)");
                 at = m.Index + m.Length;
             }
             Literal(english.Substring(at));

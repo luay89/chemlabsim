@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 S = 4096                      # supersampled canvas, downsampled at the end
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "Assets/_ProjectV3/Branding/AppIcon.png")
+# Apple rounds the corners itself and refuses an icon with transparency.
+OUT_IOS = os.path.join(os.path.dirname(OUT), "AppIconIOS.png")
 
 
 def lerp(a, b, t):
@@ -81,13 +83,16 @@ def main():
             fill=(255, 255, 255, 120), width=int(S * 0.02))
     img = Image.alpha_composite(img, glass)
 
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    img.convert("RGB").resize((1024, 1024), Image.LANCZOS).save(OUT_IOS)
+    print("wrote", os.path.normpath(OUT_IOS))
+
     # rounded-square app shape
     shape = Image.new("L", (S, S), 0)
     ImageDraw.Draw(shape).rounded_rectangle((0, 0, S - 1, S - 1), radius=int(S * 0.22), fill=255)
     out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     out.paste(img, (0, 0), shape)
     out = out.resize((1024, 1024), Image.LANCZOS)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out.save(OUT)
     print("wrote", os.path.normpath(OUT))
 

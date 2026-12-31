@@ -81,6 +81,27 @@ namespace ChemLabSimV3.Views.Layout
             ArabicText.Set(label, text);
         }
 
+        /// <summary>A long note (assumptions, sources) behind a small button that unfolds it.</summary>
+        public static TextMeshProUGUI Note(RectTransform parent, string name)
+        {
+            TextMeshProUGUI note = null, label = null;
+            var row = Row(parent, name + "Row");
+            row.GetComponent<LayoutElement>().preferredHeight = 34f;
+            var button = AddButton(row, name + "Button", "How is this worked out?", LabTheme.ControlColor, () =>
+            {
+                bool open = !note.gameObject.activeSelf;
+                note.gameObject.SetActive(open);
+                label.text = open ? "Hide the details" : "How is this worked out?";
+            });
+            label = button.GetComponentInChildren<TextMeshProUGUI>();
+            label.fontStyle = FontStyles.Normal;
+            label.fontSizeMax = 13f;
+            label.color = LabTheme.MutedText;
+            note = Text(parent, name, 13f, LabTheme.MutedText);
+            note.gameObject.SetActive(false);
+            return note;
+        }
+
         public static TextMeshProUGUI Text(RectTransform parent, string name, float size, Color colour)
         {
             var go = new GameObject(name, typeof(RectTransform));

@@ -96,7 +96,7 @@ namespace ChemLabSimV3.Controllers
                 string msg = string.IsNullOrWhiteSpace(detailed.Output.Summary)
                     ? BuildNoMatchMessage(request.ReagentNames)
                     : detailed.Output.Summary;
-                EventBus.Publish(new ReactionNotFoundEvent { Message = msg });
+                EventBus.Publish(new ReactionNotFoundEvent { Message = msg, Mixture = detailed.Mixture });
                 return;
             }
 
@@ -118,6 +118,7 @@ namespace ChemLabSimV3.Controllers
             return new StoichiometryEvaluatedEvent
             {
                 Evaluation = detailed.Amounts,
+                Mixture    = detailed.Mixture,
                 Reaction   = detailed.Reaction,
                 Proceeded  = ShouldStartLiveSimulation(result),
                 Complete   = result.IsValid && result.Status == ReactionStatus.Success

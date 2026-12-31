@@ -8,7 +8,7 @@ namespace ChemLabSimV3.Data
 {
     public static class V3Labels
     {
-        /// <summary>Current language index. Always 0 (English) in this build.</summary>
+        /// <summary>Current language index: 0 English, 1 Arabic (set by LanguageService).</summary>
         public static int CurrentLanguage { get; set; } = 0;
 
         private static readonly Dictionary<string, string> Table = new Dictionary<string, string>

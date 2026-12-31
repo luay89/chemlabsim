@@ -69,6 +69,7 @@ namespace ChemLabSimV3.Engine.Assistant
             if (!c.Found)
                 return c.Reagents != null && c.Reagents.Count == 1
                     ? $"{Reagents(c)} on its own does not decompose in this lab. Add a second reagent to react it with something."
+                    : c.NotFoundMessage != null && c.NotFoundMessage.Contains(NoReaction.NoData) ? $"{Reagents(c)}: {c.NotFoundMessage}"
                     : $"{Reagents(c)} do not react with each other in this lab. {c.NotFoundMessage}".Trim();
 
             var r = c.Input.reaction;
@@ -94,6 +95,7 @@ namespace ChemLabSimV3.Engine.Assistant
 
         private static string Why(LabContext c)
         {
+            if (!c.Found && !string.IsNullOrEmpty(c.NotFoundMessage)) return c.NotFoundMessage;
             if (!c.Found)
                 return "There is no reaction between these substances in the lab's database. Some reactions also need a third reagent " +
                        "(an acid, a catalyst or water) — try adding one in slot C.";
@@ -178,7 +180,7 @@ namespace ChemLabSimV3.Engine.Assistant
             string currentType = c.Found ? c.Input.reaction?.reactionType : null;
 
             var picks = c.Database
-                .Where(r => r != null && r.id != currentId && r.reactants != null && r.reactants.Count == 2)
+                .Where(r => r != null && r.id != currentId && r.reactants != null && r.reactants.Count == 2 && !r.in_beaker)
                 .Where(r => r.reactants.Any(x => mine.Contains(x.formula)))
                 .OrderBy(r => r.reactionType == currentType ? 1 : 0)       // prefer a new kind of reaction
                 .ThenBy(r => r.activationTempC)

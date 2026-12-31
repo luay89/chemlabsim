@@ -1,11 +1,11 @@
-// ChemLabSim v3 — the Arabic element card at the top of the periodic table's detail panel
+// ChemLabSim v3 — the element card at the top of the periodic table's detail panel
 //   sample     a glass cube with the element in its real state (ElementSample.shader); an element of
 //              which no visible sample was ever made shows an empty cube and says so
-//   facts      Arabic name, origin of the name, state, position, mass, temperatures in three units
+//   facts      name, origin of the name, state, position, mass, temperatures in three units
 //   orbitals   point cloud of the whole atom or of any orbital (OrbitalModel)
 //   spectrum   visible emission lines (ElementCardData); noble gases, mercury and hydrogen can also be
 //              lit as a discharge lamp, in the colour such a lamp is described to have
-// The sourced English texts stay below the card, unchanged (PeriodicTableView.Describe).
+// Its texts are in both languages (BilingualText). The sourced English texts stay below the card, unchanged (PeriodicTableView.Describe).
 
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,8 +53,9 @@ namespace ChemLabSimV3.Views.Layout
         public bool LampAvailable => lamp != null && lamp.gameObject.activeSelf;
         public int LineCount => spectrum != null ? spectrum.LineCount : 0;
         public int CloudCount => cloud != null ? cloud.PointCount : 0;
-        /// <summary>The Arabic text as written in the data, before shaping (for checks).</summary>
-        public string CardText { get; private set; } = string.Empty;
+        /// <summary>The text in the current language as written in the data, before shaping (for checks).</summary>
+        public string CardText => BilingualText.InArabic ? arabicText : englishText;
+        private string englishText = string.Empty, arabicText = string.Empty;
 
         // ── Construction ───────────────────────────────────────────────
 
@@ -68,7 +69,7 @@ namespace ChemLabSimV3.Views.Layout
 
         private void Build(RectTransform root)
         {
-            // Sample on the left, Arabic heading on the right.
+            // Sample on the left, heading on the right.
             var top = Row("CardTop", root, 210f, 12f);
             var sampleBox = Box("SampleBox", top, new Color(0.035f, 0.055f, 0.09f, 1f));
             Size(sampleBox, 210f, 210f);
@@ -79,9 +80,9 @@ namespace ChemLabSimV3.Views.Layout
 
             var heading = Column("Heading", top, 5f);
             Flexible(heading);
-            symbolText = Text(heading, "Symbol", 30f, Color.white, false);
+            symbolText = Text(heading, "Symbol", 30f, Color.white);
             symbolText.fontStyle = FontStyles.Bold;
-            nameText = Text(heading, "NameAr", 25f, LabTheme.TitleColor);
+            nameText = Text(heading, "Name", 25f, LabTheme.TitleColor);
             nameText.fontStyle = FontStyles.Bold;
             badgesText = Text(heading, "Badges", 15f, LabTheme.TextColor);
             lookText = Text(heading, "Look", 15f, LabTheme.TextColor);
@@ -107,7 +108,7 @@ namespace ChemLabSimV3.Views.Layout
             Flexible(factsText.rectTransform);
 
             // Orbitals.
-            Heading(root, "OrbitalsTitle", "المدارات والسحابة الإلكترونية");
+            Heading(root, "OrbitalsTitle", "Orbitals and electron cloud", "المدارات والسحابة الإلكترونية");
             subshellGrid = NewRect("Subshells", root);
             var grid = subshellGrid.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(58f, 36f);
@@ -117,13 +118,13 @@ namespace ChemLabSimV3.Views.Layout
             cloud = Fill("Cloud", stage, 4f).gameObject.AddComponent<OrbitalCloudGraphic>();
             cloudDrag = cloud.gameObject.AddComponent<DragToTurn>();
             cloudDrag.Turned = d => cloud.Yaw += d;
-            scaleText = Text(stage, "ScaleBar", 12f, LabTheme.TextColor, false);
+            scaleText = Text(stage, "ScaleBar", 12f, LabTheme.TextColor);
             var sr = scaleText.rectTransform;
             sr.anchorMin = sr.anchorMax = sr.pivot = Vector2.zero;
             sr.anchoredPosition = new Vector2(18f, 20f);
             sr.sizeDelta = new Vector2(120f, 18f);
             nextOrbital = AddButton(stage, "NextOrbital", LabTheme.ControlColor, NextOrbital, out var nextLabel);
-            SetArabic(nextLabel, "المدار التالي");
+            BilingualText.Set(nextLabel, "Next orbital", "المدار التالي");
             var nr = (RectTransform)nextOrbital.transform;
             nr.anchorMin = nr.anchorMax = nr.pivot = new Vector2(1f, 0f);
             nr.anchoredPosition = new Vector2(-8f, 8f);
@@ -131,7 +132,7 @@ namespace ChemLabSimV3.Views.Layout
             orbitalText = Text(root, "OrbitalText", 14f, LabTheme.TextColor);
 
             // Emission spectrum.
-            Heading(root, "SpectrumTitle", "طيف الانبعاث المرئي");
+            Heading(root, "SpectrumTitle", "Visible emission spectrum", "طيف الانبعاث المرئي");
             var strip = Box("SpectrumBox", root, Color.black);
             strip.gameObject.AddComponent<LayoutElement>().preferredHeight = 84f;
             var lines = Fill("Spectrum", strip, 0f);
@@ -141,7 +142,7 @@ namespace ChemLabSimV3.Views.Layout
             spectrum.raycastTarget = false;
             foreach (int nm in new[] { 400, 450, 500, 550, 600, 650, 700 })
             {
-                var tick = Text(lines, "Tick" + nm, 11f, LabTheme.MutedText, false);
+                var tick = Text(lines, "Tick" + nm, 11f, LabTheme.MutedText);
                 tick.alignment = TextAlignmentOptions.Top;
                 tick.text = nm == 700 ? "700 nm" : nm.ToString(CultureInfo.InvariantCulture);
                 var r = tick.rectTransform;
@@ -151,8 +152,8 @@ namespace ChemLabSimV3.Views.Layout
                 r.sizeDelta = new Vector2(60f, 16f);
             }
             spectrumText = Text(root, "SpectrumText", 14f, LabTheme.TextColor);
-            sourceText = Text(root, "SpectrumSource", 12f, LabTheme.MutedText, false);
-            Heading(root, "DetailsTitle", "البيانات الكاملة ومصادرها (بالإنجليزية)");
+            sourceText = Text(root, "SpectrumSource", 12f, LabTheme.MutedText);
+            Heading(root, "DetailsTitle", "Full data and sources", "البيانات الكاملة ومصادرها (بالإنجليزية)");
         }
 
         // ── Showing an element ─────────────────────────────────────────
@@ -162,20 +163,20 @@ namespace ChemLabSimV3.Views.Layout
         {
             bool found = data.TryGet(e.z, out card);
             gameObject.SetActive(found);
-            CardText = string.Empty;
+            englishText = arabicText = string.Empty;
             if (!found) return;
             element = e;
 
-            symbolText.text = $"{e.symbol}  <size=55%><color=#9FB3C8>{e.name}</color></size>";
-            string badges = ElementCardText.Category(e.category) + "  ·  " + ElementCardText.State(e.stateAtRoomConditions);
-            Put(nameText, card.nameAr);
-            Put(badgesText, badges);
-            Put(lookText, card.lookAr);
-            Put(originText, "أصل الاسم: " + card.originAr);
+            symbolText.text = $"{e.symbol}  <size=55%><color=#9FB3C8>{e.z}</color></size>";
+            Put(nameText, e.name, $"{card.nameAr}  <size=65%><color=#9FB3C8>{e.name}</color></size>");
+            Put(badgesText, ElementCardText.CategoryEn(e.category) + "  ·  " + ElementCardText.State(e.stateAtRoomConditions, false),
+                            ElementCardText.Category(e.category) + "  ·  " + ElementCardText.State(e.stateAtRoomConditions));
+            Put(lookText, card.lookEn, card.lookAr);
+            Put(originText, "Name: " + card.originEn, "أصل الاسم: " + card.originAr);
             miniTable.Set(table.All, categoryColours, e.z);
 
             if (!ElectronShells.TryParse(e.electronConfiguration.text, e.z, out shells)) shells.Clear();
-            Put(factsText, ElementCardText.Facts(e, shells));
+            Put(factsText, ElementCardText.Facts(e, shells, false), ElementCardText.Facts(e, shells));
 
             ShowSample();
             BuildSubshellButtons();
@@ -184,16 +185,18 @@ namespace ChemLabSimV3.Views.Layout
 
             spectrum.SetLines(card.lines);
             bool any = card.lines.Count > 0;
-            Put(spectrumText, ElementCardText.Spectrum(card) +
-                              (any ? "\n<color=#9FB3C8>" + ElementCardText.SpectrumNote + "</color>" : string.Empty));
+            string Note(string text) => any ? "\n<color=#9FB3C8>" + text + "</color>" : string.Empty;
+            Put(spectrumText, ElementCardText.Spectrum(card, false) + Note(ElementCardText.SpectrumNoteEn),
+                              ElementCardText.Spectrum(card) + Note(ElementCardText.SpectrumNote));
             sourceText.gameObject.SetActive(any);
             sourceText.text = any ? $"Source: {data.LinesSource} — {data.LinesUrl}" : string.Empty;
         }
 
-        private void Put(TextMeshProUGUI label, string text)
+        private void Put(TextMeshProUGUI label, string english, string arabic)
         {
-            CardText += text + "\n";
-            SetArabic(label, text);
+            englishText += english + "\n";
+            arabicText += arabic + "\n";
+            BilingualText.Set(label, english, arabic);
         }
 
         // ── Sample ─────────────────────────────────────────────────────
@@ -235,7 +238,9 @@ namespace ChemLabSimV3.Views.Layout
             LabelLamp();
         }
 
-        private void LabelLamp() => SetArabic(lampLabel, glowTarget > 0f ? $"إطفاء المصباح ({card.lampAr})" : "تشغيل مصباح التفريغ");
+        private void LabelLamp() => BilingualText.Set(lampLabel,
+            glowTarget > 0f ? $"Lamp off ({card.lampEn})" : "Light the discharge lamp",
+            glowTarget > 0f ? $"إطفاء المصباح ({card.lampAr})" : "تشغيل مصباح التفريغ");
 
         // ── Orbitals ───────────────────────────────────────────────────
 
@@ -248,7 +253,7 @@ namespace ChemLabSimV3.Views.Layout
             subshellGrid.gameObject.SetActive(shells.Count > 0);
             if (shells.Count == 0) return;
             var whole = AddButton(subshellGrid, "Subshell_atom", LabTheme.ControlColor, ShowWholeAtom, out var label);
-            SetArabic(label, "الذرة");
+            BilingualText.Set(label, "Atom", "الذرة");
             wholeAtomButton = whole.GetComponent<Image>();
             foreach (var s in shells)
             {
@@ -267,25 +272,26 @@ namespace ChemLabSimV3.Views.Layout
             string name = OrbitalModel.Name(shell.N, shell.L, index);
             cloud.SetPoints(OrbitalModel.SampleOrbital(element.z, shells, shell.N, shell.L, index, CloudPoints));
             bool hydrogen = element.z == 1;
-            Describe(name, ElementCardText.Orbital(name, shell.Electrons, shell.Capacity,
-                                                   OrbitalModel.MeanRadiusPm(element.z, shells, shell.N, shell.L), hydrogen)
-                           + "\n<color=#9FB3C8>" + ElementCardText.OrbitalNote(hydrogen) + "</color>");
+            double radius = OrbitalModel.MeanRadiusPm(element.z, shells, shell.N, shell.L);
+            string Text(bool arabic) => ElementCardText.Orbital(name, shell.Electrons, shell.Capacity, radius, hydrogen, arabic) + "\n<color=#9FB3C8>"
+                                      + (arabic ? ElementCardText.OrbitalNote(hydrogen) : ElementCardText.OrbitalNoteEn(hydrogen)) + "</color>";
+            Describe(name, Text(false), Text(true));
             nextOrbital.gameObject.SetActive(shell.OrbitalCount > 1);
         }
 
         public void ShowWholeAtom()
         {
             cloud.SetPoints(OrbitalModel.SampleAtom(element.z, shells, CloudPoints));
-            Describe("atom", ElementCardText.WholeAtom);
+            Describe("atom", ElementCardText.WholeAtomEn, ElementCardText.WholeAtom);
             nextOrbital.gameObject.SetActive(false);
         }
 
         public void NextOrbital() => ShowOrbital(shown, (orbital + 1) % shown.OrbitalCount);
 
-        private void Describe(string name, string text)
+        private void Describe(string name, string english, string arabic)
         {
             OrbitalShown = name;
-            SetArabic(orbitalText, text);
+            BilingualText.Set(orbitalText, english, arabic);
             scaleText.text = cloud.ScaleBarPm.ToString("0.##", CultureInfo.InvariantCulture) + " pm";
             wholeAtomButton.color = name == "atom" ? LabTheme.Accent : LabTheme.ControlColor;
             foreach (var b in subshellButtons)
@@ -298,7 +304,7 @@ namespace ChemLabSimV3.Views.Layout
             OrbitalShown = string.Empty;
             scaleText.text = string.Empty;
             nextOrbital.gameObject.SetActive(false);
-            SetArabic(orbitalText, "التوزيع الإلكتروني غير متاح لهذا العنصر.");
+            BilingualText.Set(orbitalText, "The electron configuration of this element is not available.", "التوزيع الإلكتروني غير متاح لهذا العنصر.");
         }
 
         // ── Animation ──────────────────────────────────────────────────
@@ -402,10 +408,10 @@ namespace ChemLabSimV3.Views.Layout
             e.flexibleWidth = 1f;
         }
 
-        private static TextMeshProUGUI Text(RectTransform parent, string name, float size, Color colour, bool arabic = true)
+        private static TextMeshProUGUI Text(RectTransform parent, string name, float size, Color colour)
         {
             var t = UiKit.Text(parent, name, size, colour);
-            t.alignment = arabic ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+            t.alignment = TextAlignmentOptions.TopLeft;   // BilingualText moves it to the right in Arabic
             return t;
         }
 
@@ -419,19 +425,12 @@ namespace ChemLabSimV3.Views.Layout
             t.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
         }
 
-        /// <summary>Arabic text in one complete font, so every line has the same height and letter style.</summary>
-        private static void SetArabic(TMP_Text label, string text)
-        {
-            if (SymbolFontFallback.Font != null && label.font != SymbolFontFallback.Font) label.font = SymbolFontFallback.Font;
-            ArabicText.Set(label, text);
-        }
-
-        private static void Heading(RectTransform parent, string name, string text)
+        private static void Heading(RectTransform parent, string name, string english, string arabic)
         {
             var t = Text(parent, name, 17f, LabTheme.TitleColor);
             t.fontStyle = FontStyles.Bold;
             t.margin = new Vector4(0f, 8f, 0f, 0f);
-            SetArabic(t, text);
+            BilingualText.Set(t, english, arabic);
         }
 
         private static Button AddButton(RectTransform parent, string name, Color colour, UnityEngine.Events.UnityAction onClick, out TextMeshProUGUI label)

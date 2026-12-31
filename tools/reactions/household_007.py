@@ -94,6 +94,36 @@ ITEMS = [
 ]
 
 
+# The Arabic notes and warnings in English, by item.
+NOTES_EN = {
+    "vinegar": "A solution of about 5 % acetic acid. Try it with baking soda, eggshell or milk.",
+    "baking_soda": "Fizzes with acids and gives off CO₂, which is what makes dough rise.",
+    "lemon_juice": "Citric acid is its main acid. It is calculated as a citric acid solution only.",
+    "lemon_salt": "Citric acid is a solid; here 10 g of it are dissolved in every 100 mL of solution.",
+    "sugar": "Almost pure sucrose. It dissolves in water as molecules, not ions.",
+    "saline": "As concentrated as medical saline. Try it with silver nitrate to see a white precipitate.",
+    "milk": "A mixture of water, fat, lactose and proteins, not one compound, so no moles are calculated for it. Add an acid to curdle the casein near pH 4.6.",
+    "soap": "Soap is a mixture of fatty acid salts, represented here by sodium stearate. Try it with hard water.",
+    "hard_water": "Water with calcium ions: 300 mg/L calculated as CaCO₃. Represented here by a very dilute CaCl₂ solution.",
+    "limewater": "A saturated solution of calcium hydroxide. It turns cloudy with CO₂.",
+    "peroxide": "Decomposes slowly into water and oxygen, and much faster with a catalyst.",
+    "bleach": "A 5.25 % solution of sodium hypochlorite.",
+    "eggshell": "Mostly calcium carbonate (about 95 %); the lab treats it as pure calcium carbonate.",
+    "washing_soda": "Sodium carbonate, calculated here as anhydrous (without water of crystallisation).",
+    "milk_of_magnesia": "Magnesium hydroxide, the active ingredient of milk of magnesia. It neutralises stomach acid, HCl.",
+    "steel_wool": "Mostly iron. It displaces copper from copper sulfate solution.",
+    "foil": "Aluminium covered by a thin oxide layer that delays its reaction at first.",
+}
+WARNINGS_EN = {
+    "bleach": "Never mix it at home with vinegar or any other acid (toxic chlorine gas) or with ammonia (toxic chloramines).",
+}
+for entry in ITEMS:
+    entry["noteEn"] = NOTES_EN[entry["id"]]
+    entry["warningEn"] = WARNINGS_EN.get(entry["id"], "")
+    if bool(entry["warningEn"]) != bool(entry["warningAr"]):
+        raise SystemExit("%s: the warning is missing in one language" % entry["id"])
+
+
 def main():
     materials = {m["formula"]: m for m in json.load(open(tool.MATERIALS, encoding="utf-8"))}
     for item in ITEMS:

@@ -6,6 +6,9 @@
 // It only runs when the player is started with:   -chemlab-tour <output folder>
 // e.g.  ChemLabSim.x86_64 -screen-width 2400 -screen-height 1080 -chemlab-tour /tmp/shots
 // Adding   -chemlab-tour-substances   runs only the part on colours and heated solids (about 3 minutes).
+// Adding   -chemlab-tour-air   runs only the air bench (about 3 minutes).
+// Adding   -chemlab-tour-home         runs only the home screen, its modes and the first-run guide.
+// Adding   -chemlab-tour-mixtures     runs only the mixtures of up to four substances, in both languages.
 // Without -chemlab-tour it does nothing, so it is safe in every build.
 
 using System;
@@ -14,6 +17,7 @@ using System.IO;
 using System.Linq;
 using ChemLabSimV3.Controllers;
 using ChemLabSimV3.Core;
+using ChemLabSimV3.Data;
 using ChemLabSimV3.Services;
 using ChemLabSimV3.Views;
 using ChemLabSimV3.Views.Bench3D;
@@ -50,13 +54,16 @@ namespace ChemLabSimV3.DebugTools
                 "vol=50 mL;volc~volumes taken as additive|" +
                 // Before mixing (right after the previous experiment's 25 + 25 mL): only reagent A, 20 mL.
                 "vol=20 mL;labelA~20 mL",
+            // Larger amounts take a larger beaker and cylinder.
+            "volume_300|HCl|NaOH|Neutral|25|0.6|0.5|0|0|100|200|vol=300 mL;beakerml=500;cylinderml=250",
+            "volume_1000|H2O|HCl|Neutral|25|0.6|0.5|0|0|500|500|vol=1000 mL;beakerml=1000;cylinderml=500",
             "magnesium_acid_amounts|Mg|HCl|Neutral|25|0.6|0.6|0|0|0.5|10|" +
-                "panel~Limiting reactant: <b>HCl</b>;panel~10.08 mg;phv=--;phc~not supported;labelA~0.5 g;labelB~10 mL;vol=10 mL;" +
+                "panel~Limiting reactant: <b>HCl</b>;panel~10.08 mg;phv=hidden;labelA~0.5 g;labelB~10 mL;vol=10 mL;" +
                 // ΔH° = −467.0 kJ/mol; ξ = 5 mmol in 10 mL → 0.005 × 467 000 / (10 × 4.184) = 55.8 K.
                 "panel~ΔH° = −467 kJ per mol of reaction;panel~2.335 kJ given out;tc~calculated from ΔH° and your amounts;tv=80.8 °C;beaker=80.8 held",
             "silver_chloride|AgNO3|NaCl|Neutral|25|0.6|0.5|0|0|25|25|" +
                 "prec~0.36 g;prec~AgCl;" +
-                "panel~Exact proportions;panel~= 0.358 g;phv=--;phc~AgNO3 is not a strong acid or base;labelA~0.1 M bench stock;vol=50 mL;" +
+                "panel~Exact proportions;panel~= 0.358 g;phv=hidden;labelA~0.1 M bench stock;vol=50 mL;" +
                 // ΔH° = −65.72 kJ/mol; 2.5 mmol in 50 mL → +0.79 K.
                 "panel~ΔH° = −65.72 kJ per mol of reaction;panel~Sources: CODATA Key Values 1989;tc~calculated from ΔH° and your amounts;tv=25.8 °C",
             // Endothermic: the calculated cooling drives the condensation on the beaker.
@@ -70,6 +77,9 @@ namespace ChemLabSimV3.DebugTools
             "water_70C|H2O|NaCl|Neutral|70|0.2|0|0|0|40|||boil=H2O not boiling",
             "water_120C|H2O|NaCl|Neutral|120|0.2|0|0|0|60|||boil=H2O boiling;tv=100.0 °C",
             "zinc_acid|Zn|HCl|Acidic|25|0.6|0.6|0",
+            // Weak acid + strong base: nothing to see, so the readings carry it. 50 mmol in 100 mL → 56.07·0.05/(0.4184) = 6.7 K; 0.5 M acetate → pH 9.23.
+            "vinegar_base|CH3COOH|NaOH|Neutral|25|0.6|0|0|0|50|50|" +
+                "tv=31.7 °C;tc~before mixing: 25.0 °C;phv=9.23;phc~before mixing: 2.38;note~No visible change in reality",
             "vinegar_soda|CH3COOH|NaHCO3|Acidic|25|0.6|0.5|0",
             "iron_copper|Fe|CuSO4|Neutral|25|0.6|0.6|0",
             "iron_copper_acidic_hot|Fe|CuSO4|Acidic|52|0.6|0|0|0",
@@ -81,7 +91,7 @@ namespace ChemLabSimV3.DebugTools
             "water_no_current|H2O||Neutral|25|0.3|0|0|0",
             "water_electrolysis|H2O||Neutral|25|0.3|0|0|1",
             "copper_electrolysis|CuSO4||Acidic|25|0.3|0|0|1",
-            "magnesium_cold|Mg|O2|Neutral|25|0.6|0.6|0|0|||panel~did not proceed;phv=--;phc~did not proceed;tc~set on the hot plate",
+            "magnesium_cold|Mg|O2|Neutral|25|0.6|0.6|0|0|||panel~did not proceed;phv=hidden;tc~set on the hot plate",
         };
 
         private string outDir;
@@ -118,9 +128,38 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.5f);
             yield return Capture("idle");
 
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-air") >= 0)
+            {
+                yield return ExposureTour();
+                Finish();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-substances") >= 0)
             {
                 yield return SubstancesTour();
+                Finish();
+                yield break;
+            }
+
+            yield return HomeTour(string.Empty);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-home") >= 0)
+            {
+                SetArabic(true);
+                yield return HomeTour("ar_");
+                Finish();
+                yield break;
+            }
+
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-mixtures") >= 0)
+            {
+                yield return MixtureTour();
+                Finish();
+                yield break;
+            }
+
+            yield return IndicatorTour();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg + "-indicator") >= 0)
+            {
                 Finish();
                 yield break;
             }
@@ -167,9 +206,11 @@ namespace ChemLabSimV3.DebugTools
             }
 
             yield return SubstancesTour();
+            yield return MixtureTour();
             yield return TitrationTour();
             yield return FlameTour();
             yield return BurnTour();
+            yield return ExposureTour();
             yield return HeatingTour();
             yield return PeriodicTableTour();
             yield return LearnTour();
@@ -197,6 +238,90 @@ namespace ChemLabSimV3.DebugTools
             Finish();
         }
 
+        // Vinegar + sodium hydroxide with each indicator, and a mixture whose pH is not modelled.
+        private IEnumerator IndicatorTour()
+        {
+            var indicator = FindObjectOfType<MixIndicatorView>(true);
+            foreach (string mix in new[] { "CH3COOH|NaOH|50|50", "CH3COOH|NaOH|100|25", "NaHCO3|NaOH|20|20" })
+            {
+                var p = mix.Split('|');
+                do
+                {
+                    string name = indicator.Value < 0 ? "none" : ChemLabSimV3.Engine.Chemistry.Indicators.All[indicator.Value].Name.Replace(' ', '_');
+                    Select("ReagentA", "H2O");   // the same reagent again would keep the last mix in the beaker
+                    yield return null;
+                    SetUp(p[0], p[1], 25f, p[2], p[3]);
+                    yield return new WaitForSeconds(2.5f);
+                    yield return Capture($"indicator_{p[0]}_{p[2]}_{name}_a_before");
+                    string before = ShownText("liq")?.Split(' ')[0];
+                    Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                    yield return new WaitForSeconds(7f);
+                    yield return Capture($"indicator_{p[0]}_{p[2]}_{name}_b_after");
+                    string after = ShownText("liq")?.Split(' ')[0];
+                    bool changes = p[0] == "CH3COOH" && (p[3] == "50" ? indicator.Value >= 0 : name == "methyl_orange");
+                    Expect($"{mix} with {name}: colour {(changes ? "changes" : "stays")}", before != after == changes, before + " → " + after);
+                    Verify($"{mix} with {name}", p[0] == "NaHCO3"
+                        ? indicator.Value < 0 ? "note~follow the thermometer." : "note~not modelled"
+                        : p[3] == "50" ? "phv=9.23;phc~before mixing: 2.38" : "phv=4.28");
+                    indicator.Next();
+                } while (indicator.Value >= 0);
+            }
+            SetArabic(true);
+            indicator.Next();
+            SetUp("CH3COOH", "NaOH", 25f, "50", "50");
+            yield return new WaitForSeconds(2f);
+            yield return Capture("indicator_arabic_a_before");
+            Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+            yield return new WaitForSeconds(7f);
+            yield return Capture("indicator_arabic_b_after");
+            while (indicator.Value >= 0) indicator.Next();
+            yield return new WaitForSeconds(1.5f);
+            yield return Capture("indicator_arabic_c_none");
+            SetArabic(false);
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        // name | formulas and amounts of the four bottles | checks after mixing
+        private static readonly string[] Mixtures =
+        {
+            "base_and_copper|HCl 25,NaOH 50,CuSO4 25|note~Also happens;prec~Cu(OH)",
+            "two_silver_salts|AgNO3 25,NaCl 25,KBr 25|note~Takes no part;prec~AgBr",
+            "sulfate_and_chloride|BaCl2 25,Na2SO4 25,AgNO3 25|note~Also happens;prec~ + ",
+            "three_metals|CuSO4 50,Mg 0.05,Zn 0.5,Fe 0.5|note~Zinc",
+            "ammonia_takes_it_up|CuSO4 25,NaOH 1,NH3 0.05|prec~dissolved again",
+            "aluminium_redissolves|AlCl3 0.3,NaOH 60,HCl 10|prec~dissolved again",
+            "acid_base_only|HCl 25,NaOH 25,NaCl 25|note~No visible change in reality;phv=7.00",
+            "four_salts|NaCl 25,KBr 25,MgSO4 25,NaBr 25|note~NO REACTION",
+            "bleach_and_acid|NaClO 25,HCl 25,NaCl 25|",
+            "copper_in_acid|Cu 1,HCl 50|note~NO REACTION",
+            "not_known|Ag 1,NaClO 50|note~NO DATA",
+        };
+
+        private IEnumerator MixtureTour()
+        {
+            foreach (bool arabic in new[] { false, true })
+            {
+                SetArabic(arabic);
+                foreach (string mixture in Mixtures)
+                {
+                    var p = mixture.Split('|');
+                    var bottles = p[1].Split(',').Select(b => b.Split(' ')).ToList();
+                    SetUp("H2O", null, 25f);     // the same reagents again would keep the last mix in the beaker
+                    yield return null;
+                    for (int i = 0; i < 4; i++) Select("Reagent" + "ABCD"[i], i < bottles.Count ? bottles[i][0] : null);
+                    for (int i = 0; i < bottles.Count; i++) SetAmount($"Reagent{"ABCD"[i]}AmountRow", bottles[i][1]);
+                    yield return new WaitForSeconds(2.5f);
+                    Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                    yield return new WaitForSeconds(p[0] == "aluminium_redissolves" ? 16f : 9f);
+                    yield return Capture($"mixture_{(arabic ? "ar" : "en")}_{p[0]}");
+                    if (!arabic) Verify(p[0], p[2]);
+                    Debug.Log($"[TourMixture] {p[0]}: {ShownText("cont")} || {ShownText("why")}");
+                }
+            }
+            SetArabic(false);
+            yield return new WaitForSeconds(0.5f);
+        }
+
         private void Finish()
         {
             Debug.Log($"[TourCheck] TOTAL passed={checksPassed} failed={checksFailed}");
@@ -218,6 +343,55 @@ namespace ChemLabSimV3.DebugTools
             SetSlider<TemperatureSliderView>(celsius);
             if (amountA != null) SetAmount("ReagentAAmountRow", amountA);
             if (amountB != null) SetAmount("ReagentBAmountRow", amountB);
+        }
+
+        // Home screen, each mode it opens, both looks of the room, and the first-run guide played by
+        // pressing exactly the buttons it lights up.
+        private IEnumerator HomeTour(string tag)
+        {
+            var screen = FindObjectOfType<LabScreenLayout>();
+            screen.OpenHome();
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture(tag + "home");
+            foreach (var mode in HomeModes.All)
+            {
+                screen.OpenHome();
+                yield return new WaitForSeconds(0.3f);
+                Click(GameObject.Find("Mode_" + mode.Id)?.GetComponent<Button>());
+                yield return new WaitForSeconds(1.5f);
+                yield return Capture(tag + "mode_" + mode.Id);
+                Expect("home opens " + mode.Id, screen.HomeOpen == mode.KeepsHome, screen.HomeOpen ? "home" : "lab");
+                FindObjectOfType<PeriodicTableView>(true)?.Close();
+            }
+
+            screen.StartGuide();
+            var guide = FindObjectOfType<FirstRunGuide>();
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture(tag + "guide_welcome");
+            Click(GameObject.Find("GuideNext")?.GetComponent<Button>());
+            for (int i = 0; i < GuideScript.Steps.Count; i++)
+            {
+                yield return new WaitForSeconds(1.2f + GuideScript.Steps[i].Delay);
+                yield return Capture($"{tag}guide_{i + 1:00}");
+                var press = GuideScript.Steps[i].Goal == GuideGoal.Read ? GameObject.Find("GuideNext") : guide.Target != null ? guide.Target.gameObject : null;
+                Expect($"guide step {i + 1} has its button", press != null && guide.StepIndex == i, guide.StepIndex + " " + GuideScript.Steps[i].Target);
+                if (press != null) Click(press.GetComponentInChildren<Button>());
+            }
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture(tag + "guide_done");
+            Expect("guide finished", !guide.Running, guide.ShownText);
+
+            foreach (bool bright in new[] { true, false })
+            {
+                LabLook.SetBright(bright);
+                screen.OpenBench();
+                SetUp("CuSO4", "NaOH", 25f);
+                yield return new WaitForSeconds(1f);
+                Click(FindObjectOfType<MixButtonView>()?.GetComponentInChildren<Button>(true));
+                yield return new WaitForSeconds(6f);
+                yield return Capture(tag + (bright ? "look_classroom" : "look_lab"));
+            }
+            screen.SetOpen(true, false);
         }
 
         // Calculated colours of solutions and gases, solids while they are heated, a precipitate that dissolves when hot.
@@ -385,6 +559,31 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             yield return Capture("screen_controls");
             Verify("screen_controls", "drawers=controls");
+            for (int i = 0; i < TextSize.Steps.Length; i++) Click(GameObject.Find("TextLarger")?.GetComponent<Button>());
+            screen.SetOpen(true, true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_largest");
+            Expect("text largest", !TextSize.CanGrow, TextSize.Scale.ToString());
+            SetArabic(true);
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_largest_arabic");
+            for (int i = 0; i < TextSize.Steps.Length; i++) Click(GameObject.Find("TextSmaller")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("text_smallest_arabic");
+            Expect("text smallest", !TextSize.CanShrink, TextSize.Scale.ToString());
+            SetArabic(false);
+            TextSize.Change(TextSize.DefaultStep - TextSize.Step);
+            var update = FindObjectOfType<UpdateNotice>();
+            update.OnUpdateAvailable("99");
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("update_notice");
+            SetArabic(true);
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("update_notice_arabic");
+            SetArabic(false);
+            Click(GameObject.Find("UpdateLater")?.GetComponent<Button>());
+            yield return null;
+            Expect("update notice closes", !update.Visible, "still there");
             screen.SetOpen(false, true);
             yield return new WaitForSeconds(0.8f);
             yield return Capture("screen_results");
@@ -435,6 +634,10 @@ namespace ChemLabSimV3.DebugTools
             Select("ReagentB", "NaCl");
             yield return new WaitForSeconds(1f);
             yield return Capture("ar_controls");
+            Click(GameObject.Find("Shelf_Household")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("ar_picker");
+            Click(GameObject.Find("ClosePicker")?.GetComponent<Button>());
             Verify("ar_controls", "arabic=yes");
 
             Click(GameObject.Find("PredictButton")?.GetComponent<Button>());
@@ -517,7 +720,11 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
-            Click(GameObject.Find("IndicatorButton")?.GetComponent<Button>());   // phenolphthalein
+            for (int i = 0; i < 4 && !(ShownText("titr") ?? "").Contains("Phenolphthalein"); i++)
+            {
+                Click(GameObject.Find("IndicatorButton")?.GetComponent<Button>());
+                yield return null;
+            }
             yield return new WaitForSeconds(1.5f);
             yield return Capture("titration_a_setup");
             Verify("titration_setup", "tsetup~Equivalence point at <b>20.00 mL</b>;phv=0.00;phc~titration;titr~no titrant added yet");
@@ -562,14 +769,14 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(0.8f);
             Click(GameObject.Find("TitrationSetup")?.GetComponent<Button>());
             yield return new WaitForSeconds(1.2f);
-            Verify("titration_acid_acid", "tsetup~Not supported;tsetup~both solutions are acids;phv=--");
+            Verify("titration_acid_acid", "tsetup~Not supported;tsetup~both solutions are acids;phv=hidden");
         }
 
         private IEnumerator FlameTour()
         {
             foreach (var test in new[]
             {
-                "NaCl|flame~yellow-orange;flame~(Na⁺);tsetup~The reagents or the volume changed;phc~no acid–base model for NaCl",
+                "NaCl|flame~yellow-orange;flame~(Na⁺);tsetup~The reagents or the volume changed",
                 "CuSO4|flame~blue-green;flame~(Cu²⁺)",
                 "LiOH|flame~crimson;flame~(Li⁺)",
                 "KMnO4|flame~Not supported;flame~Mn is not in this flame-test table",
@@ -641,6 +848,78 @@ namespace ChemLabSimV3.DebugTools
             Verify("burn_closed", "burn=closed");
         }
 
+        // ── Air bench (rust, tarnish, water from the air) ──────────────
+
+        private IEnumerator ExposureTour()
+        {
+            Click(GameObject.Find("TestsTab")?.GetComponent<Button>());
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            yield return Capture("air_closed_jar");
+            Verify("air_closed_jar", "air~Fresh from the closed jar");
+
+            // sample | air (empty = the suggested one) | clicks on Faster | seconds to wait, one picture each | checks at the end
+            foreach (var test in new[]
+            {
+                "Fe||0|2,8,12|air~rust;air~FeO(OH) formed",
+                "Fe|Sea|1|3,8|air~crust of rust",
+                "Fe|Room|1|4|air~No rust",
+                "Cu||0|2,14|air~green patina",
+                "Zn||0|6|air~dull grey layer",
+                "Al|Room|0|1|air~no change",
+                "Al||0|8|air~the metal below is sound",
+                "Li||1|2,8|air~hydroxide",
+                "Na||0|1,8|air~Hydrogen given off",
+                "Na||1|3,8|air~No metal is left",
+                "Na||2|4,6|air~dry white crust",
+                "K||0|1,6|air~Hydrogen given off",
+                "K||2|3,6|air~still dissolved in water",
+                "NaOH||0|1,4,12|air~puddle",
+                "CuSO4||0|2,5,14|air~Fully blue",
+                "CuSO4|Dry|1|5|air~too dry for the blue salt",
+            })
+            {
+                var p = test.Split('|');
+                Click(GameObject.Find("Expose_" + p[0])?.GetComponent<Button>());
+                if (p[1].Length > 0) Click(GameObject.Find("Air_" + p[1])?.GetComponent<Button>());
+                for (int i = 0; i < int.Parse(p[2]); i++) Click(GameObject.Find("ExposureFaster")?.GetComponent<Button>());
+                Click(GameObject.Find("ExposureStart")?.GetComponent<Button>());
+                string name = $"air_{p[0]}_{(p[1].Length > 0 ? p[1] : "usual")}_x{p[2]}";
+                int shotNo = 0;
+                foreach (string wait in p[3].Split(','))
+                {
+                    yield return new WaitForSeconds(float.Parse(wait, System.Globalization.CultureInfo.InvariantCulture));
+                    yield return Capture(name + "_" + (char)('a' + shotNo++));
+                }
+                Verify(name, p[4]);
+            }
+
+            SetArabic(true);
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("air_arabic");
+            Click(GameObject.Find("Expose_Fe")?.GetComponent<Button>());
+            Click(GameObject.Find("ExposureStart")?.GetComponent<Button>());
+            yield return new WaitForSeconds(3f);
+            yield return Capture("air_arabic_sheet");
+            Click(GameObject.Find("Expose_NaOH")?.GetComponent<Button>());
+            yield return new WaitForSeconds(2.5f);
+            yield return Capture("air_arabic_closed_dish");
+            SetArabic(false);
+
+            // Only one bench has the camera.
+            Click(GameObject.Find("BurnOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            Verify("air_gives_way_to_burning", "air=closed");
+            Expect("burning is open", (ShownText("burn") ?? "closed") != "closed", ShownText("burn"));   // with the fuel chosen last
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.8f);
+            Verify("burning_gives_way_to_air", "burn=closed;air~Time in air");
+            Click(GameObject.Find("ExposureOpen")?.GetComponent<Button>());
+            yield return new WaitForSeconds(0.6f);
+            yield return Capture("air_bench_left");
+            Verify("air_bench_left", "air=closed");
+        }
+
         // ── Heating lab (physical change) ─────────────────────────────
 
         private IEnumerator HeatingTour()
@@ -665,7 +944,7 @@ namespace ChemLabSimV3.DebugTools
             yield return new WaitForSeconds(2.5f);
             yield return ThermometerSteady();
             yield return Capture("heating_b_boiling");
-            Verify("heating_boiling", "heat~boiling;heat~100.0 °C;heat~latent;tv=100.0 °C;phv=--;phc~25 °C only;volc~liquid left");
+            Verify("heating_boiling", "heat~boiling;heat~100.0 °C;heat~latent;tv=100.0 °C;phv=hidden;volc~liquid left");
 
             Click(GameObject.Find("HeaterOffButton")?.GetComponent<Button>());
             yield return new WaitForSeconds(2f);
@@ -823,7 +1102,7 @@ namespace ChemLabSimV3.DebugTools
             view.SetSearch("26");
             yield return new WaitForSeconds(0.6f);
             yield return Capture("periodic_b_iron");
-            Verify("periodic_iron_card", "eca~حديد;eca~فلز انتقالي;eca~1811 K | 1538 °C | 2800 °F;eco=3dz²;ecl=yes");
+            Verify("periodic_iron_card", "eca~Iron;eca~transition metal;eca~1811 K | 1538 °C | 2800 °F;eco=3dz²;ecl=yes");
             Verify("periodic_iron", "ptn=1;ptd~Iron;ptd~55.845;ptd~1811 K;ptd~IN THIS LAB;ptd~Reactions in the lab");
 
             view.SetSearch("118");
@@ -863,14 +1142,14 @@ namespace ChemLabSimV3.DebugTools
                 yield return new WaitForSeconds(0.6f);
                 yield return Capture("element_card_" + view.Selected.symbol);
             }
-            Verify("card_francium", "eca~لم تُحضّر منه عيّنة مرئية قط");
+            Verify("card_francium", "eca~no visible sample has ever been made");
 
             view.SetSearch("10");
             yield return new WaitForSeconds(0.4f);
             Click(GameObject.Find("DischargeLamp")?.GetComponent<Button>());
             yield return new WaitForSeconds(1f);
             yield return Capture("element_card_Ne_lamp");
-            Verify("card_neon", "eca~نيون;eca~غاز نبيل;ecg=yes;ecl=yes");
+            Verify("card_neon", "eca~Neon;eca~noble gas;ecg=yes;ecl=yes");
 
             view.SetSearch("29");
             yield return new WaitForSeconds(0.4f);
@@ -907,14 +1186,16 @@ namespace ChemLabSimV3.DebugTools
             switch (key)
             {
                 case "panel":  return Texts("StoichiometryPanel", "Body");
-                case "phv":    return CardLine("PhCard", 1);
+                case "phv":    return CardLine("PhCard", 1) ?? "hidden";   // no card without a calculated pH
                 case "phc":    return CardLine("PhCard", 2);
                 case "tc":     return CardLine("TemperatureCard", 2);
                 case "tv":     return CardLine("TemperatureCard", 1);
                 case "labelA": return CardLine("ReagentALabel", 2);
                 case "labelB": return CardLine("ReagentBLabel", 2);
+                case "note":   return Texts("ReactionHeadline", "Status");
                 case "titr":   return FindObjectOfType<LabTestsView>(true)?.TitrationText;
                 case "tsetup": return Texts("TitrationPanel", "Setup");
+                case "air":    return FindObjectOfType<ExposureLabView>(true)?.ShownText;
                 case "burn":   return FindObjectOfType<BurnLabView>(true)?.ShownText;
                 case "flame":  return FindObjectOfType<LabTestsView>(true)?.FlameText;
                 case "vol":    return CardLine("VolumeTag", 1);
@@ -937,6 +1218,8 @@ namespace ChemLabSimV3.DebugTools
                 case "cont":   return FindObjectOfType<ContentsPanelView>(true)?.ContentsText;
                 case "why":    return FindObjectOfType<ContentsPanelView>(true)?.WhyText;
                 case "ionic":  return FindObjectOfType<ContentsPanelView>(true)?.IonicText;
+                case "beakerml":   return FindObjectOfType<LabBench3D>()?.BeakerMl.ToString("0");
+                case "cylinderml": return FindObjectOfType<PourFlask>()?.Scale.CapacityMl.ToString("0");
                 case "pick":   return FindObjectOfType<MaterialPickerView>(true)?.InfoText;
                 case "cards":  return FindObjectOfType<MaterialPickerView>(true)?.CardCount.ToString();
                 case "learnlist": return FindObjectOfType<LearnView>(true)?.ListText;

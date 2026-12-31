@@ -150,7 +150,8 @@ namespace ChemLabSimV3.Views
                 if (s[i] == '(' || s[i] == '[') { stack.Push(i); continue; }
                 if ((s[i] != ')' && s[i] != ']') || stack.Count == 0) continue;
                 int start = stack.Pop();
-                bool touches = start > 0 && ltr[start - 1] || i + 1 < n && ltr[i + 1];
+                bool touches = start > 0 && ltr[start - 1] || i + 1 < n && ltr[i + 1]
+                               || start > 1 && s[start - 1] == ' ' && ltr[start - 2];   // "2.5 mL (0.06 mol)"
                 bool latin = i > start + 1;
                 for (int k = start + 1; k < i && latin; k++) latin = !TextUtils.IsArabicCharacter(s[k]);
                 if (touches && latin) ltr[start] = ltr[i] = true;

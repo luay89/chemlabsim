@@ -39,16 +39,17 @@ namespace ChemLabSimV3.Engine.Chemistry
         private static readonly Dictionary<string, (string Ion, int Count)[]> Table = Build(new Dictionary<string, string>
         {
             { "CuSO4", "Cu" }, { "Cu(NO3)2", "Cu" }, { "CuCl2", "Cu Cl*2" }, { "Cu(CH3COO)2", "Cu" }, { "Cu(NH3)4SO4", "CuAmmine" },
+            { "Cu(NH3)4Cl2", "CuAmmine Cl*2" }, { "Cu(NH3)4(NO3)2", "CuAmmine" }, { "Cu(NH3)4(OH)2", "CuAmmine" }, { "CuBr2", "Cu" },
             { "NiCl2", "Ni Cl*2" }, { "NiSO4", "Ni" },
-            { "FeSO4", "FeII" }, { "FeCl2", "FeII Cl*2" }, { "Fe(NO3)2", "FeII" },
-            { "FeCl3", "FeIII Cl*3" }, { "Fe(NO3)3", "FeIII" }, { "Fe2(SO4)3", "FeIII*2" },
+            { "FeSO4", "FeII" }, { "FeCl2", "FeII Cl*2" }, { "Fe(NO3)2", "FeII" }, { "FeBr2", "FeII" }, { "Fe(CH3COO)2", "FeII" }, { "Ni(NO3)2", "Ni" },
+            { "FeCl3", "FeIII Cl*3" }, { "FeBr3", "FeIII" }, { "Fe(NO3)3", "FeIII" }, { "Fe2(SO4)3", "FeIII*2" },
             { "Fe(SCN)SO4", "FeIII SCN" }, { "Fe(SCN)Cl2", "FeIII SCN Cl*2" }, { "Fe(SCN)3", "FeIII SCN*3" }, { "FeSCN2+", "FeIII SCN" },
             { "KSCN", "SCN" },
-            { "KMnO4", "MnO4" }, { "K2CrO4", "CrO4" }, { "K2Cr2O7", "Cr2O7" },
+            { "KMnO4", "MnO4" }, { "K2CrO4", "CrO4" }, { "Na2CrO4", "CrO4" }, { "K2Cr2O7", "Cr2O7" },
             { "Cr2(SO4)3", "CrIII*2" }, { "CrCl3", "CrIIICl Cl" }, { "CrCl2", "CrII Cl*2" },
-            { "MnSO4", "" }, { "MnCl2", "Cl*2" },        // Mn²⁺: no visible colour at bench concentrations
-            { "I2", "I2" }, { "KI", "I" }, { "NaI", "I" }, { "HI", "I H" }, { "Br2", "Br2" }, { "Cl2", "Cl2" },
-            { "NaClO", "ClO" }, { "KClO", "ClO" }, { "HClO", "" },
+            { "MnSO4", "" }, { "MnCl2", "Cl*2" }, { "Mn(NO3)2", "" }, { "Mn(CH3COO)2", "" },        // Mn²⁺: no visible colour at bench concentrations
+            { "I2", "I2" }, { "KI3", "I2 I" }, { "KI", "I" }, { "NaI", "I" }, { "HI", "I H" }, { "Br2", "Br2" }, { "Cl2", "Cl2" },
+            { "NaClO", "ClO" }, { "KClO", "ClO" }, { "LiClO", "ClO" }, { "Ca(ClO)2", "ClO*2" }, { "HClO", "" },
             { "HCl", "Cl H" }, { "HNO3", "H" }, { "HBr", "H" }, { "H2SO4", "H" },
             { "NaCl", "Cl" }, { "KCl", "Cl" }, { "LiCl", "Cl" }, { "NH4Cl", "Cl" }, { "CaCl2", "Cl*2" }, { "BaCl2", "Cl*2" },
             { "MgCl2", "Cl*2" }, { "ZnCl2", "Cl*2" }, { "AlCl3", "Cl*3" }, { "SnCl2", "Cl*2" },
@@ -165,6 +166,40 @@ namespace ChemLabSimV3.Engine.Chemistry
                 foreach (var ion in rest.Ions) mix.Ions[ion.Key] = (mix.Ions.TryGetValue(ion.Key, out double n) ? n : 0) + ion.Value * scale;
                 mix.UnknownFormula = mix.UnknownFormula ?? rest.UnknownFormula;
             }
+            return mix;
+        }
+
+        // Ions without a colour of their own at bench concentrations.
+        private static readonly HashSet<string> ColourlessIons = new HashSet<string>
+        {
+            "Na+", "K+", "Li+", "NH4+", "Ag+", "Ca+2", "Ba+2", "Mg+2", "Pb+2", "Zn+2", "Sn+2", "Al+3", "Mn+2", "OH-", "Br-", "F-", "NO3-", "NO2-",
+            "SO4-2", "HSO4-", "SO3-2", "S-2", "CO3-2", "HCO3-", "PO4-3", "S2O3-2", "S4O6-2", "CH3COO-", "C6H5O7-3", "AlO2-", "ZnO2-2", "SiO3-2"
+        };
+        private static readonly Dictionary<string, string> ColouredIons = new Dictionary<string, string>
+        {
+            { "Cu+2", "Cu" }, { "Ni+2", "Ni" }, { "Fe+2", "FeII" }, { "Fe+3", "FeIII" }, { "Cr+3", "CrIII" }, { "Cr+2", "CrII" }, { "MnO4-", "MnO4" },
+            { "CrO4-2", "CrO4" }, { "Cr2O7-2", "Cr2O7" }, { "SCN-", "SCN" }, { "I-", "I" }, { "Cl-", "Cl" }, { "H+", "H" }, { "ClO-", "ClO" }
+        };
+
+        /// <summary>The liquid at the end of a mixture of several reactions, from everything still dissolved in it.</summary>
+        public static DissolvedMix OfMixture(MixOutcome mixture)
+        {
+            var mix = new DissolvedMix { Litres = mixture.Litres };
+            foreach (var p in mixture.Pool)
+            {
+                int bar = p.Key.IndexOf('|');
+                if (bar < 0)
+                {
+                    if (ColouredIons.TryGetValue(p.Key, out string ion)) mix.Ions[ion] = (mix.Ions.TryGetValue(ion, out double n) ? n : 0) + p.Value;
+                    else if (!ColourlessIons.Contains(p.Key)) mix.UnknownFormula = mix.UnknownFormula ?? p.Key;
+                    continue;
+                }
+                string f = p.Key.Substring(0, bar), state = p.Key.Substring(bar + 1);
+                if (state == "s" && f == "I2") mix.SolidIodine += p.Value;
+                else if (state == "aq" || state == "l") Add(mix, f, p.Value);
+                else if (state == "g" && f == "Cl2") Add(mix, "Cl2", Math.Min(p.Value, ChlorineWaterMolar * mix.Litres));
+            }
+            if (mixture.GasesFormed.ContainsKey("Cl2")) Add(mix, "Cl2", ChlorineWaterMolar * mix.Litres);
             return mix;
         }
 

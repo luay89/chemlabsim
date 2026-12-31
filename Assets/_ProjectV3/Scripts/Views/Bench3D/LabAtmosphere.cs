@@ -1,7 +1,7 @@
 // ChemLabSim v3 — lab atmosphere for the 3D bench
 // • Post-processing: bloom (flames, glow and sparks really shine), ACES tone mapping,
 //   a light vignette and anti-aliasing.
-// • Background: a wall shelf with reagent bottles, slightly out of focus by being dim,
+// • Background: a wall shelf with reagent bottles, a little paler than the bench,
 //   so the bench reads as a real lab without drawing attention from the beaker.
 // Everything is created in code from materials the build already includes.
 
@@ -21,20 +21,20 @@ namespace ChemLabSimV3.Views.Bench3D
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.85f);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.45f);
             bloom.scatter.Override(0.72f);
 
             var tone = profile.Add<Tonemapping>(true);
-            tone.mode.Override(TonemappingMode.ACES);
+            tone.mode.Override(TonemappingMode.Neutral);
 
             var colour = profile.Add<ColorAdjustments>(true);
-            colour.postExposure.Override(0.45f);   // ACES darkens; bring the scene back up
+            colour.postExposure.Override(0.15f);   // Neutral keeps bright colours (a golden solid) from fading to cream
             colour.contrast.Override(8f);
             colour.saturation.Override(6f);
 
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.28f);
+            vignette.intensity.Override(0.14f);
             vignette.smoothness.Override(0.45f);
             return profile;
         }
@@ -94,10 +94,10 @@ namespace ChemLabSimV3.Views.Bench3D
             board.name = "Board";
             board.transform.SetParent(root, false);
             board.transform.localScale = new Vector3(6f, 0.05f, 0.45f);
-            board.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.16f, 0.12f, 0.09f), 0.35f);
+            board.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.47f, 0.34f, 0.23f), 0.35f);
             Object.Destroy(board.GetComponent<Collider>());
 
-            var glass = Bench3DMeshes.Glass(new Color(0.12f, 0.14f, 0.16f, 0.25f), 2985, CullMode.Back);
+            var glass = Bench3DMeshes.Glass(new Color(0.18f, 0.25f, 0.30f, 0.14f), 2985, CullMode.Back);
             var random = new System.Random(11);
             float x = -2.6f;
             int i = 0;
@@ -112,7 +112,7 @@ namespace ChemLabSimV3.Views.Bench3D
             }
         }
 
-        // Shelf liquids are dimmed so the background stays behind the experiment, and share one
+        // Shelf liquids are a little dimmed so the background stays behind the experiment, and share one
         // material per colour (the shelf repeats its colours).
         private static readonly System.Collections.Generic.Dictionary<Color, Material> shelfLiquids =
             new System.Collections.Generic.Dictionary<Color, Material>();
@@ -120,7 +120,7 @@ namespace ChemLabSimV3.Views.Bench3D
         private static Material ShelfLiquid(Color c)
         {
             if (shelfLiquids.TryGetValue(c, out var m) && m != null) return m;
-            var dim = new Color(c.r * 0.68f, c.g * 0.68f, c.b * 0.68f, c.a);
+            var dim = new Color(c.r * 0.9f, c.g * 0.9f, c.b * 0.9f, c.a);
             return shelfLiquids[c] = Bench3DMeshes.Glass(dim, 2984, CullMode.Back);
         }
 
@@ -148,7 +148,7 @@ namespace ChemLabSimV3.Views.Bench3D
             cap.transform.SetParent(parent, false);
             cap.transform.localScale = new Vector3(radius * 1.1f, 0.025f, radius * 1.1f);
             cap.transform.localPosition = pos + Vector3.up * (height + 0.025f);
-            cap.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.08f, 0.08f, 0.09f), 0.5f);
+            cap.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.20f, 0.25f, 0.30f), 0.5f);
             Object.Destroy(cap.GetComponent<Collider>());
         }
     }

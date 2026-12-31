@@ -25,7 +25,12 @@ namespace ChemLabSimV3.Views.Layout
             return view;
         }
 
-        private void OnEnable() => EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<LanguageChangedEvent>(OnLanguageChanged);
+            if (label != null) Show();   // the language may have changed while it was hidden
+        }
+
         private void OnDisable() => EventBus.Unsubscribe<LanguageChangedEvent>(OnLanguageChanged);
         private void OnLanguageChanged(LanguageChangedEvent e) => Show();
 

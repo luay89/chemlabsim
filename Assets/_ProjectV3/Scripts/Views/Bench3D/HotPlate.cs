@@ -39,9 +39,8 @@ namespace ChemLabSimV3.Views.Bench3D
             body.transform.SetParent(transform, false);
             body.transform.localScale = new Vector3(1.25f, Height - 0.012f, 1.15f);
             body.transform.localPosition = new Vector3(0f, (Height - 0.012f) * 0.5f, 0.05f);
-            // Mid-grey satin casing: a light glossy casing was the brightest thing in view and pulled
-            // the eye away from the beaker.
-            body.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.40f, 0.42f, 0.45f), 0.4f, 0.2f);
+            // Light satin casing, a little darker than the wall, so the beaker stays the clearest thing in view.
+            body.GetComponent<Renderer>().sharedMaterial = Bench3DMeshes.Lit(new Color(0.66f, 0.69f, 0.72f), 0.4f, 0.1f);
             Destroy(body.GetComponent<Collider>());
 
             var top = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

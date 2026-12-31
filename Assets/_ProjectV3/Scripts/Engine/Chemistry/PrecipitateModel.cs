@@ -5,7 +5,7 @@
 //     K_sp = ((a·x + n_M)/V)^a · ((b·x + n_X)/V)^b
 // If everything can dissolve before K_sp is reached, no precipitate forms.
 // K_sp at 25 °C: "Solubility Product Constants for Some Inorganic Compounds at 25 °C", Department of
-// Chemistry, University of Wisconsin–Madison, retrieved 2026-12-22. Ideal solution: activity,
+// Chemistry, University of Wisconsin–Madison, retrieved 2026-12-22; the last group is from the CRC Handbook. Ideal solution: activity,
 // complex ions, hydrolysis and acid effects are not modelled. Other temperatures: van 't Hoff with the heat of
 // dissolving below (kJ/mol, the reverse of the precipitation enthalpy in reactions.json), taken as constant;
 // a salt without one keeps its 25 °C value. Hot water dissolves PbI2 (0.76 g/L at 20 °C, 4.1 g/L at 100 °C),
@@ -35,6 +35,9 @@ namespace ChemLabSimV3.Engine.Chemistry
         public double DissolvedG;          // stays in solution
         public bool FromKsp;               // false: taken as insoluble
         public double LayerMl;             // volume of the settled layer
+
+        public string Names;               // all solids of a mixture; null: only Formula
+        public bool DissolvedAgain;        // it formed, and an excess took it up again
 
         public bool NothingForms => Known && SolidG <= 0;
     }
@@ -90,6 +93,15 @@ namespace ChemLabSimV3.Engine.Chemistry
             { "Ni(OH)2",    S("Ni", 1, 2, 2.8e-16) }, { "NiCO3",      S("Ni", 1, 1, 6.6e-9) },
             { "Zn(OH)2",    S("Zn", 1, 2, 4.5e-17) }, { "ZnCO3",      S("Zn", 1, 1, 1.5e-11) },
             { "Zn3(PO4)2",  S("Zn", 3, 2, 9.1e-33) }, { "MgCO3",      S("Mg", 1, 1, 4.0e-5) },
+            // CRC Handbook of Chemistry and Physics (84th ed. as reprinted by OpenTextBC, 100th ed. by eCampusOntario)
+            { "Ag2SO4",     S("Ag", 2, 1, 1.20e-5) }, { "Mg(OH)2",    S("Mg", 1, 2, 5.61e-12) },
+            { "FeCO3",      S("Fe", 1, 1, 3.13e-11) }, { "MnCO3",     S("Mn", 1, 1, 2.24e-11) },
+            { "Li2CO3",     S("Li", 2, 1, 8.15e-4) }, { "Li3PO4",     S("Li", 3, 1, 2.37e-11) },
+            { "LiF",        S("Li", 1, 1, 1.84e-3) }, { "BaF2",       S("Ba", 1, 2, 1.84e-7) },
+            { "MgF2",       S("Mg", 1, 2, 5.16e-11) }, { "Mg3(PO4)2", S("Mg", 3, 2, 1.04e-24) },
+            { "Cu3(PO4)2",  S("Cu", 3, 2, 1.40e-37) }, { "Ni3(PO4)2", S("Ni", 3, 2, 4.74e-32) },
+            { "AlPO4",      S("Al", 1, 1, 9.84e-21) }, { "FePO4",     S("Fe", 1, 1, 9.91e-16) },
+            { "BaCrO4",     S("Ba", 1, 1, 1.17e-10) },
         };
 
         // Heat of dissolving, kJ/mol. Positive: more soluble when hot.
@@ -104,6 +116,70 @@ namespace ChemLabSimV3.Engine.Chemistry
             if (formula == null || !Salts.TryGetValue(formula, out var salt)) return double.NaN;
             if (double.IsNaN(celsius) || !DissolvingKJ.TryGetValue(formula, out double heat)) return salt.Ksp;
             return Speciation.VantHoff(salt.Ksp, heat, Math.Max(0, Math.Min(110, celsius)));
+        }
+
+        /// <summary>The two ions of a salt with a Ksp, without charge: "Ca3(PO4)2" → Ca ×3, PO4 ×2.</summary>
+        public static bool TryIons(string formula, out string cation, out int cations, out string anion, out int anions)
+        {
+            cation = anion = string.Empty;
+            cations = anions = 0;
+            if (formula == null || !Salts.TryGetValue(formula, out var salt)) return false;
+            cation = salt.Cation;
+            cations = salt.Cations;
+            anions = salt.Anions;
+            anion = formula.Substring(cation.Length + (cations > 1 ? 1 : 0));
+            if (anions > 1) anion = anion.StartsWith("(", StringComparison.Ordinal) ? anion.Substring(1, anion.IndexOf(')') - 1) : anion.Substring(0, anion.Length - 1);
+            return true;
+        }
+
+        /// <summary>
+        /// What is solid at the end of a mixture of several reactions. A solid that a later step dissolved again counts
+        /// as formed but not as left; what stays dissolved follows from Ksp and the ions still in the liquid.
+        /// </summary>
+        public static PrecipitateResult OfMixture(MixOutcome mixture, double celsius, out ReactionEntry from)
+        {
+            var total = new PrecipitateResult { Known = mixture.AmountsKnown };
+            from = null;
+            double largest = -1;
+            foreach (var s in mixture.Solids)
+            {
+                var mass = MolarMass.Of(s.Formula);
+                if (!mass.Success) { from = from ?? s.From; return new PrecipitateResult { Formula = s.Formula, Habit = HabitOf(s.Formula) }; }
+                double dissolved = 0;
+                double whole = s.LeftMol + s.DissolvedMol;
+                bool ksp = TryIons(s.Formula, out string cation, out int a, out string anion, out int b) && s.LeftMol > 0;
+                if (ksp)
+                {
+                    double plus = IonMol(mixture, cation), minus = IonMol(mixture, anion);
+                    double own = Math.Min(s.DissolvedMol, Math.Min(plus / a, minus / b));    // of the ions in the liquid, from this solid
+                    whole = s.LeftMol + own;
+                    dissolved = DissolvedMol(KspAt(s.Formula, celsius), a, b, whole, plus - a * own, minus - b * own, mixture.Litres);
+                }
+                var habit = HabitOf(s.Formula);
+                double solidG = (ksp ? whole - dissolved : s.LeftMol) * mass.GramsPerMole, layer = solidG / LayerGramsPerMl(habit);
+                total.FormedG += s.FormedMol * mass.GramsPerMole;
+                total.SolidG += solidG;
+                total.DissolvedG += dissolved * mass.GramsPerMole;
+                total.LayerMl += layer;
+                if (layer <= largest) continue;
+                largest = layer;
+                total.Formula = s.Formula;
+                total.Habit = habit;
+                total.FromKsp = ksp;
+                from = s.From;
+            }
+            var solids = new List<string>();
+            foreach (var s in mixture.Solids) if (s.LeftMol > 0 && !solids.Contains(s.Formula)) solids.Add(s.Formula);
+            if (solids.Count > 1) total.Names = string.Join(" + ", solids);
+            total.DissolvedAgain = total.Known && total.FormedG > 0 && mixture.Solids.TrueForAll(s => !(s.LeftMol > 0));
+            return total;
+        }
+
+        private static double IonMol(MixOutcome m, string body)
+        {
+            double n = 0;
+            foreach (var p in m.Pool) if (p.Key.IndexOf('|') < 0 && NetIonicEquation.Body(p.Key) == body) n += p.Value;
+            return n;
         }
 
         public static bool HasKsp(string formula) => formula != null && Salts.ContainsKey(formula);

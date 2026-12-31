@@ -1,5 +1,5 @@
 // ChemLabSim v3 — Arabic name, observation and conditions of a reaction, built from its data
-// The authored texts of the 436 reactions are in English. In Arabic the same facts are written
+// The authored texts of the reactions are in English. In Arabic the same facts are written
 // from the structured fields: the reaction type and the substances' Arabic names, the visible
 // effects, and the conditions. They are shorter than the authored English texts.
 
@@ -20,7 +20,7 @@ namespace ChemLabSimV3.Engine.Assistant
             { "Complexation", "تكوين معقد" }, { "Substitution", "استبدال" }, { "Catalytic Decomposition", "تفكك بحفّاز" },
             { "Thermal Decomposition", "تفكك حراري" }, { "Catalytic", "تفاعل محفّز" }, { "Esterification", "أسترة" }, { "Hydrolysis", "تحلل مائي" },
             { "Electrochemistry", "تحليل كهربائي" }, { "Indicator", "تفاعل كاشف" }, { "Elimination", "حذف" }, { "Polymerization", "بلمرة" },
-            { "Dissociation", "تأيّن" }, { "Equilibrium", "اتزان" }
+            { "Dissociation", "تأيّن" }, { "Equilibrium", "اتزان" }, { "Dissolving", "ذوبان" }
         };
 
         public static string Type(string reactionType)

@@ -18,6 +18,9 @@ namespace ChemLabSimV3.Engine
         /// <summary>Moles, limiting reactant and theoretical yield from the student's amounts; null without amounts.</summary>
         public Chemistry.AmountEvaluation Amounts;
 
+        /// <summary>Every reaction of the mixture and what is left at the end; null without amounts.</summary>
+        public Chemistry.MixOutcome Mixture;
+
         public bool Found => Output.Found;
     }
 }

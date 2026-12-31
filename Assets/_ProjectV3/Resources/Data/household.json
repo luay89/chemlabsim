@@ -12,7 +12,9 @@
       "color": "",
       "noteAr": "محلول حمض الأسيتيك بنسبة 5% تقريباً. جرّبه مع بيكربونات الصوديوم أو قشر البيض أو الحليب.",
       "warningAr": "",
-      "source": "FDA CPG 525.825 (vinegar: not below 4 % acid); 5 % is the usual label strength"
+      "source": "FDA CPG 525.825 (vinegar: not below 4 % acid); 5 % is the usual label strength",
+      "noteEn": "A solution of about 5 % acetic acid. Try it with baking soda, eggshell or milk.",
+      "warningEn": ""
     },
     {
       "id": "baking_soda",
@@ -26,7 +28,9 @@
       "color": "",
       "noteAr": "تفور مع الأحماض وتطلق غاز CO₂، ولذلك ينتفخ بها العجين.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Fizzes with acids and gives off CO₂, which is what makes dough rise.",
+      "warningEn": ""
     },
     {
       "id": "lemon_juice",
@@ -40,7 +44,9 @@
       "color": "#F7F3C0",
       "noteAr": "حمض الستريك هو الحمض الرئيسي فيه. الحساب يعدّه محلول حمض ستريك فقط.",
       "warningAr": "",
-      "source": "Penniston et al. 2008, J. Endourol. 22:567, Table 1 (48.0 g/L citric acid)"
+      "source": "Penniston et al. 2008, J. Endourol. 22:567, Table 1 (48.0 g/L citric acid)",
+      "noteEn": "Citric acid is its main acid. It is calculated as a citric acid solution only.",
+      "warningEn": ""
     },
     {
       "id": "lemon_salt",
@@ -54,7 +60,9 @@
       "color": "",
       "noteAr": "ملح الليمون هو حمض الستريك الصلب، وهنا 10 غرامات منه في كل 100 mL من المحلول.",
       "warningAr": "",
-      "source": "10 g per 100 mL, prepared solution"
+      "source": "10 g per 100 mL, prepared solution",
+      "noteEn": "Citric acid is a solid; here 10 g of it are dissolved in every 100 mL of solution.",
+      "warningEn": ""
     },
     {
       "id": "sugar",
@@ -68,7 +76,9 @@
       "color": "",
       "noteAr": "سكروز يكاد يكون نقياً. يذوب في الماء جزيئات لا أيونات.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Almost pure sucrose. It dissolves in water as molecules, not ions.",
+      "warningEn": ""
     },
     {
       "id": "saline",
@@ -82,7 +92,9 @@
       "color": "",
       "noteAr": "تركيزه كتركيز المحلول الملحي الطبي. جرّبه مع نترات الفضة ليظهر راسب أبيض.",
       "warningAr": "",
-      "source": "9 g per litre, the usual isotonic saline strength"
+      "source": "9 g per litre, the usual isotonic saline strength",
+      "noteEn": "As concentrated as medical saline. Try it with silver nitrate to see a white precipitate.",
+      "warningEn": ""
     },
     {
       "id": "milk",
@@ -96,7 +108,9 @@
       "color": "#FBFAF2",
       "noteAr": "خليط من ماء ودهن ولاكتوز وبروتينات، وليس مركّباً واحداً، فلا تُحسب له مولات. أضف حمضاً ليتخثر الكازين قرب pH 4.6.",
       "warningAr": "",
-      "source": "Tetra Pak Dairy Processing Handbook, The chemistry of milk"
+      "source": "Tetra Pak Dairy Processing Handbook, The chemistry of milk",
+      "noteEn": "A mixture of water, fat, lactose and proteins, not one compound, so no moles are calculated for it. Add an acid to curdle the casein near pH 4.6.",
+      "warningEn": ""
     },
     {
       "id": "soap",
@@ -110,7 +124,9 @@
       "color": "#F4F1E4",
       "noteAr": "الصابون خليط أملاح أحماض دهنية، ويمثّله هنا ستيارات الصوديوم. جرّبه مع الماء العسر.",
       "warningAr": "",
-      "source": "10 g per litre, prepared solution; soap taken as sodium stearate"
+      "source": "10 g per litre, prepared solution; soap taken as sodium stearate",
+      "noteEn": "Soap is a mixture of fatty acid salts, represented here by sodium stearate. Try it with hard water.",
+      "warningEn": ""
     },
     {
       "id": "hard_water",
@@ -124,7 +140,9 @@
       "color": "",
       "noteAr": "ماء فيه أيونات كالسيوم: 300 mg/L محسوبة بصيغة CaCO₃. يمثّله هنا محلول CaCl₂ مخفف جداً.",
       "warningAr": "",
-      "source": "300 mg/L as CaCO3 / 100.09 g/mol = 3.0 mmol/L Ca2+, very hard water on the USGS scale"
+      "source": "300 mg/L as CaCO3 / 100.09 g/mol = 3.0 mmol/L Ca2+, very hard water on the USGS scale",
+      "noteEn": "Water with calcium ions: 300 mg/L calculated as CaCO₃. Represented here by a very dilute CaCl₂ solution.",
+      "warningEn": ""
     },
     {
       "id": "limewater",
@@ -138,7 +156,9 @@
       "color": "",
       "noteAr": "محلول مشبع من هيدروكسيد الكالسيوم. يتعكر مع غاز CO₂.",
       "warningAr": "",
-      "source": "CRC Handbook, solubility 1.73 g/L at 20 °C"
+      "source": "CRC Handbook, solubility 1.73 g/L at 20 °C",
+      "noteEn": "A saturated solution of calcium hydroxide. It turns cloudy with CO₂.",
+      "warningEn": ""
     },
     {
       "id": "peroxide",
@@ -152,7 +172,9 @@
       "color": "",
       "noteAr": "يتفكك ببطء إلى ماء وأكسجين، ويسرع التفكك كثيراً مع حفّاز.",
       "warningAr": "",
-      "source": "3 g per 100 mL, the pharmacy label strength"
+      "source": "3 g per 100 mL, the pharmacy label strength",
+      "noteEn": "Decomposes slowly into water and oxygen, and much faster with a catalyst.",
+      "warningEn": ""
     },
     {
       "id": "bleach",
@@ -166,7 +188,9 @@
       "color": "#FFF9C4",
       "noteAr": "محلول هيبوكلوريت الصوديوم بنسبة 5.25%.",
       "warningAr": "لا تخلطه في البيت أبداً مع الخل أو أي حمض (غاز الكلور السام) ولا مع الأمونيا (الكلورامين السام).",
-      "source": "Stanford EHS (many household bleaches: 5.25 % sodium hypochlorite); mixing: Washington State Dept. of Health"
+      "source": "Stanford EHS (many household bleaches: 5.25 % sodium hypochlorite); mixing: Washington State Dept. of Health",
+      "noteEn": "A 5.25 % solution of sodium hypochlorite.",
+      "warningEn": "Never mix it at home with vinegar or any other acid (toxic chlorine gas) or with ammonia (toxic chloramines)."
     },
     {
       "id": "eggshell",
@@ -180,7 +204,9 @@
       "color": "#F6EBDD",
       "noteAr": "معظمه كربونات كالسيوم (نحو 95%)، ويحسبه المختبر كربونات كالسيوم نقية.",
       "warningAr": "",
-      "source": "Eggshell is about 95 % calcium carbonate; taken as pure CaCO3"
+      "source": "Eggshell is about 95 % calcium carbonate; taken as pure CaCO3",
+      "noteEn": "Mostly calcium carbonate (about 95 %); the lab treats it as pure calcium carbonate.",
+      "warningEn": ""
     },
     {
       "id": "washing_soda",
@@ -194,7 +220,9 @@
       "color": "",
       "noteAr": "كربونات الصوديوم. محسوبة هنا لا مائية، أي بلا ماء التبلور.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Sodium carbonate, calculated here as anhydrous (without water of crystallisation).",
+      "warningEn": ""
     },
     {
       "id": "milk_of_magnesia",
@@ -208,7 +236,9 @@
       "color": "",
       "noteAr": "هيدروكسيد المغنيسيوم، المادة الفعالة في حليب المغنيسيا. يعادل حمض المعدة HCl.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Magnesium hydroxide, the active ingredient of milk of magnesia. It neutralises stomach acid, HCl.",
+      "warningEn": ""
     },
     {
       "id": "steel_wool",
@@ -222,7 +252,9 @@
       "color": "",
       "noteAr": "معظمه حديد. يستبدل النحاس من محلول كبريتات النحاس.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Mostly iron. It displaces copper from copper sulfate solution.",
+      "warningEn": ""
     },
     {
       "id": "foil",
@@ -236,7 +268,9 @@
       "color": "",
       "noteAr": "ألمنيوم تغطيه طبقة أكسيد رقيقة تؤخر تفاعله في البداية.",
       "warningAr": "",
-      "source": "The product is taken as the pure compound"
+      "source": "The product is taken as the pure compound",
+      "noteEn": "Aluminium covered by a thin oxide layer that delays its reaction at first.",
+      "warningEn": ""
     }
   ]
 }

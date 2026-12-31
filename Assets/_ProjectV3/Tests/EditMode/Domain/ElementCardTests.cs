@@ -243,6 +243,22 @@ namespace ChemLabSimV3.Tests.EditMode.Domain
             Assert.That(cards.All.Select(c => c.nameAr).Distinct().Count(), Is.EqualTo(118));
         }
 
+        private static bool HasArabic(string text) => text.Any(c => c >= 0x0600 && c <= 0x06FF);
+
+        [Test]
+        public void EveryElement_HasAnEnglishCard_WithoutArabic()
+        {
+            foreach (var card in cards.All)
+            {
+                table.TryGet(card.z, out var e);
+                string facts = ElementCardText.Facts(e, Shells(card.symbol), false);
+                foreach (var text in new[] { card.originEn, card.lookEn, facts, ElementCardText.CategoryEn(e.category),
+                                             ElementCardText.State(e.stateAtRoomConditions, false), ElementCardText.Spectrum(card, false) })
+                    Assert.That(!string.IsNullOrEmpty(text) && !HasArabic(text), Is.True, card.symbol + ": " + text);
+                Assert.That(string.IsNullOrEmpty(card.lampEn), Is.EqualTo(!card.HasLamp), card.symbol);
+            }
+        }
+
         [Test]
         public void Samples_MatchTheStateInTheTable()
         {

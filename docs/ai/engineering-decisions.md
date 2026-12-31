@@ -198,6 +198,17 @@ Status: accepted (open to review)
 - **Colours beyond the screen's range** are darkened and mixed with grey of the same luminance, which keeps the hue. A solution too dark to see through is drawn as the thickest layer that still lets light through, as at the edge of the glass.
 - **Pale is shown pale.** 0.1 M iron(II) and manganese(II) solutions look like water; the green and pink of textbooks are those of crystals and strong solutions.
 
+### 2026-12-24: Air bench: standards where they exist, diffusion limits where no rate was found
+
+Status: accepted (open to review)
+
+- **Sheets (Fe, Cu, Zn, Al):** the dose-response functions of ISO 9223:2012 and the mean exponents of ISO 9224:2012, both read from published reproductions, not from the standards themselves. They are fitted to yearly averages outdoors; using them at a constant humidity and for days is an approximation, said on screen.
+- **Below 70 % humidity** (Vernon's critical humidity) Fe, Zn and Al do not change. The ISO formula would still give a few µm a year there, because a yearly average of 50 % includes wet nights.
+- **Copper indoors:** parabolic Cu2O growth from one measurement on thin films (arXiv:2512.24180).
+- **Li:** the measured square-root law of the LiOH layer at 50 % humidity; proportional to the humidity by the authors' own equation. Beyond some minutes it is an extrapolation.
+- **Na, K, NaOH, CuSO4:** no published rate for room air was found, so water vapour and CO2 arrive by diffusion through 1 cm of still air and all of it is taken up. Equilibrium (deliquescence, amount of water, hydrates) is thermodynamic. Not modelled: bicarbonate and mixed carbonates, peroxides, the heat given off, ignition.
+- **Left out:** magnesium and calcium, because no usable rate at room temperature was found.
+
 ## Decision Update Rules
 
 - Add a new dated entry when a meaningful architectural or process choice changes.

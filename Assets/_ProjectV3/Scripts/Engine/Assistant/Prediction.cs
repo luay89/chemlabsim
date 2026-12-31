@@ -42,7 +42,7 @@ namespace ChemLabSimV3.Engine.Assistant
         public const double HardlyAnyObservedC = 2.0;
 
         /// <summary>What happened, from the reaction the engine ran (null = none found).</summary>
-        public static PredictionOutcome Outcome(ReactionEntry reaction, bool proceeded, double calculatedRiseK)
+        public static PredictionOutcome Outcome(ReactionEntry reaction, bool proceeded, double calculatedRiseK, MixOutcome mixture = null)
         {
             if (reaction == null || !proceeded)
             {
@@ -76,6 +76,16 @@ namespace ChemLabSimV3.Engine.Assistant
                 o.Heat = Math.Abs(dt) < HardlyAnyObservedC ? HeatAnswer.HardlyAny
                        : dt > 0 ? HeatAnswer.GivesOut : HeatAnswer.TakesIn;
                 o.HeatWhy = "observed change about " + Signed(dt) + " °C";
+            }
+
+            if (mixture != null && mixture.NeedsMixtureModel)     // everything that ran, not only the reaction shown
+            {
+                var solids = mixture.Solids.Where(s => s.LeftMol > 0).Select(s => s.Formula).Distinct().ToList();
+                o.Solid = solids.Count > 0;
+                o.SolidWhy = o.Solid ? "solid product: " + string.Join(", ", solids) : "no product is a solid";
+                o.Gas = mixture.GasesFormed.Count > 0;
+                o.GasWhy = o.Gas ? "gas given off: " + string.Join(", ", mixture.GasesFormed.Keys) : "no product is a gas";
+                return o;
             }
 
             var solid = reaction.products?.Where(p => p != null && p.state == "s").Select(p => p.formula).ToList();

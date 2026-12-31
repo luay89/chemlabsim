@@ -18,7 +18,7 @@ namespace ChemLabSimV3.Engine.Assistant
     {
         Dissolving, Electrolysis, AcidBase, Precipitation, AcidCarbonate, MetalAcid, MetalWater, GasFromIons,
         MetalDisplacement, HalogenDisplacement, Combustion, ThermalDecomposition, CatalyticDecomposition,
-        MilkCurdling, OxideAcid, OxideWater, OxideOxide, ActsAsAcid, AmmoniaTakesProton, AmmoniaInWater, WeakAcidForms, WeakAcidIonises,
+        MilkCurdling, OxideAcid, CarbonicAcid, OxideWater, OxideOxide, ActsAsAcid, AmmoniaTakesProton, AmmoniaInWater, WeakAcidForms, WeakAcidIonises,
         SlightlySoluble, Dilution, IndicatorColour, VolatileAcid, Dehydration, ThiosulfateBreaks,
         Addition, Substitution, Esterification, Saponification, Complex, ElectronTransfer, Other
     }
@@ -44,6 +44,8 @@ namespace ChemLabSimV3.Engine.Assistant
             if (left.Any(c => c.formula == "Na2S2O3") && right.Any(c => c.formula == "S")) return DrivingForce.ThiosulfateBreaks;
             if (left.Any(c => c.formula == "C12H22O11") && left.Any(c => c.formula == "H2SO4") && right.Any(c => c.formula == "C")) return DrivingForce.Dehydration;
 
+            if (left.Any(c => c.formula == "CO2") && left.Any(c => c.formula == "H2O") && left.Any(c => c.formula.Contains("CO3"))) return DrivingForce.CarbonicAcid;
+
             var net = NetIonicEquation.Of(r);
             bool acid = net.Left.Any(t => t.Species == "H+") || left.Any(c => WeakAcids.Contains(c.formula));
             bool hydroxide = net.Left.Any(t => t.Species == "OH-");
@@ -53,6 +55,7 @@ namespace ChemLabSimV3.Engine.Assistant
             var metal = left.FirstOrDefault(c => c.state == "s" && IsElement(c.formula) && Metals.Contains(c.formula));
 
             if (left.Any(c => c.formula == "O2") && (r.reactionType == "Combustion" || r.activationTempC > 100f)) return DrivingForce.Combustion;
+            if (metal == null && hydroxide && gas != null && gas.formula == "H2") return DrivingForce.ElectronTransfer;   // Si in a base
             if (left.Count == 1) return r.requiresCatalyst ? DrivingForce.CatalyticDecomposition
                                       : r.activationTempC > 60f ? DrivingForce.ThermalDecomposition : DrivingForce.Other;
             if (r.reactionType == "Catalytic Decomposition") return DrivingForce.CatalyticDecomposition;
@@ -62,11 +65,12 @@ namespace ChemLabSimV3.Engine.Assistant
                 return DrivingForce.MetalDisplacement;
             if (left.Any(c => Halogens.Contains(c.formula)) && right.Any(c => Halogens.Contains(c.formula))) return DrivingForce.HalogenDisplacement;
             if (acid && gas != null && gas.formula == "CO2" && left.Any(c => c.formula.Contains("CO3"))) return DrivingForce.AcidCarbonate;
-            if (acid && water && gas == null && !newSolid && left.Any(c => IsMetalOxide(c.formula))) return DrivingForce.OxideAcid;
+            if (acid && water && gas == null && left.Any(c => IsMetalOxide(c.formula))) return DrivingForce.OxideAcid;
             if (left.Any(c => IsAmmonium(c.formula)) && right.Any(c => c.formula == "NH3")) return DrivingForce.GasFromIons;
             if (left.Any(c => c.formula == "NH3") && right.Count == 1 && IsAmmonium(right[0].formula)) return DrivingForce.AmmoniaTakesProton;
             if (water && left.Any(c => ActsAsAcid(c.formula) && left.Any(b => b != c && IsBase(b)))) return DrivingForce.ActsAsAcid;
             if (left.Any(IsBase) && water && r.reactionType == "Neutralization") return DrivingForce.AcidBase;
+            if (acid && gas == null && right.Any(c => c.formula == "HClO") && left.Any(c => c.formula == "NaClO")) return DrivingForce.WeakAcidForms;
             if (acid && right.Any(c => WeakAcids.Contains(c.formula)) && r.reactionType == "Neutralization") return DrivingForce.WeakAcidForms;
             if (left.Any(c => c.formula == "H2SO4") && gas != null && r.reactionType == "Gas Evolution") return DrivingForce.VolatileAcid;
             if (newSolid && r.reactionType == "Precipitation") return DrivingForce.Precipitation;
@@ -139,9 +143,9 @@ namespace ChemLabSimV3.Engine.Assistant
                          + (solid.Length > 0 ? $" ويترسب أيضاً {solid} لأنه قليل الذوبان." : string.Empty);
                 case DrivingForce.Precipitation:
                     return left.Any(c => c.formula == "C18H35O2Na")
-                        ? (left.Any(c => c.formula == "HCl" || c.formula == "CH3COOH")
+                        ? (right.Any(c => c.formula == "C18H36O2")
                             ? "يمنح الحمض بروتوناً لأيون الستيارات فيتحول إلى حمض دهني بلا شحنة، لا يذوب في الماء فينفصل. لذلك يفقد الصابون مفعوله في وسط حمضي."
-                            : $"ترتبط أيونات الكالسيوم أو المغنيسيوم بأيونات الصابون فتكوّن {solid}، وهو لا يذوب في الماء. هذه هي الطبقة البيضاء التي يتركها الصابون في الماء العسر.")
+                            : $"ترتبط أيونات الفلز بأيونات الصابون فتكوّن {solid}، وهو لا يذوب في الماء. الطبقة البيضاء التي يتركها الصابون في الماء العسر تتكوّن هكذا من الكالسيوم والمغنيسيوم.")
                         : $"تلتقي في المحلول أيونات تجاذبها أقوى من قدرة الماء على إبقائها ذائبة، فتتحد ويترسب {solid} الذي يكاد لا يذوب.";
                 case DrivingForce.AcidCarbonate:
                     return "يمنح الحمض بروتونات للكربونات فيتكوّن حمض الكربونيك، وهو غير ثابت ويتفكك فوراً إلى ماء وغاز CO₂. خروج الغاز يمنع التفاعل من الرجوع."
@@ -170,7 +174,10 @@ namespace ChemLabSimV3.Engine.Assistant
                 case DrivingForce.MilkCurdling:
                     return "جسيمات الكازين في الحليب سالبة الشحنة فيتنافر بعضها مع بعض وتبقى معلقة. يضيف الحمض أيونات H⁺ تعادل الشحنة، فتتجمع قرب pH 4.6 وتنفصل كتلاً بيضاء.";
                 case DrivingForce.OxideAcid:
-                    return "أكسيد الفلز قاعدي: يأخذ أيون الأكسيد بروتونات الحمض ويكوّن ماء، وتذوب أيونات الفلز في المحلول.";
+                    return "أكسيد الفلز قاعدي: يأخذ أيون الأكسيد بروتونات الحمض ويكوّن ماء، وتنطلق أيونات الفلز في المحلول."
+                         + (solid.Length > 0 ? $" ثم يترسب {solid} لأنه قليل الذوبان." : string.Empty);
+                case DrivingForce.CarbonicAcid:
+                    return "يكوّن CO₂ مع الماء حمض الكربونيك، فيمنح بروتوناً لأيون الكربونات CO₃²⁻ ويصبح كلاهما أيونات HCO₃⁻، وأملاحها أكثر ذوباناً.";
                 case DrivingForce.OxideWater:
                     return right.Any(c => c.formula.EndsWith("OH") || c.formula.Contains("(OH)"))
                         ? "أكسيد الفلز قاعدي: يتحد أيون الأكسيد مع الماء فيعطي هيدروكسيداً."
