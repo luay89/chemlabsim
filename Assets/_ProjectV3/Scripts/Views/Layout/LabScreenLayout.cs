@@ -70,7 +70,7 @@ namespace ChemLabSimV3.Views.Layout
         private CanvasGroup controlsGroup, columnGroup, mixGroup, speedGroup, pickerGroup, hintGroup, controlsHandleGroup, resultsHandleGroup, fullHandleGroup, homeHandleGroup;
         private bool leftOpen, rightOpen, fullView;
         private float leftSlide, rightSlide;     // 0 = off the screen, 1 = open
-        private const int LearnTab = 0, ResultTab = 1, ProgressTab = 2, AssistantTab = 3, TestsTab = 4;
+        private const int LearnTab = 0, ResultTab = 1, ProgressTab = 2, ResearchTab = 3, TestsTab = 4;
         private ScrollRect[] scrolls;
         private Image[] tabImages;
         private int activeTab;
@@ -147,7 +147,7 @@ namespace ChemLabSimV3.Views.Layout
                 CreateTab(tabs, "Learn",     () => OpenTab(LearnTab)),
                 CreateTab(tabs, "Result",    () => OpenTab(ResultTab)),
                 CreateTab(tabs, "Progress",  () => OpenTab(ProgressTab)),
-                CreateTab(tabs, "Assistant", () => OpenTab(AssistantTab)),
+                CreateTab(tabs, "Research",  () => OpenTab(ResearchTab)),
                 CreateTab(tabs, "Tests",     () => { tests.ShowOnly(null); OpenTab(TestsTab); }),
             };
             scrolls = new[]
@@ -155,7 +155,7 @@ namespace ChemLabSimV3.Views.Layout
                 CreateScrollList("LearnScroll", column),
                 CreateScrollList("ResultsScroll", column),
                 CreateScrollList("ProgressScroll", column),
-                CreateScrollList("AssistantScroll", column),
+                CreateScrollList("ResearchScroll", column),
                 CreateScrollList("TestsScroll", column),
             };
 
@@ -170,7 +170,8 @@ namespace ChemLabSimV3.Views.Layout
             var molecules = MoleculeLauncher.Create(scrolls[ResultTab].content, MoleculeView.Create(overlayHost));
             molecules.transform.SetSiblingIndex(2);
             ContentsPanelView.Create(scrolls[ResultTab].content).transform.SetSiblingIndex(0);   // the beaker, live
-            assistantView = LabAssistantView.Create(scrolls[AssistantTab].content);
+            assistantView = LabAssistantView.Create(scrolls[ResearchTab].content);
+            ResearchStudioView.Create(scrolls[ResearchTab].content);
             tests = LabTestsView.Create(scrolls[TestsTab].content);
             LearnView.Create(scrolls[LearnTab].content);
             BuildControlsDrawer();
@@ -261,7 +262,7 @@ namespace ChemLabSimV3.Views.Layout
         private void OnReactionNotFound(ReactionNotFoundEvent e) => OnNewExperiment();
         private void OnNewExperiment()
         {
-            ShowTab(activeTab == AssistantTab || activeTab == LearnTab ? activeTab : ResultTab);
+            ShowTab(activeTab == ResearchTab || activeTab == LearnTab ? activeTab : ResultTab);
             if (!Metrics.Compact) return;
             // Show the reaction, unless the answer to a prediction is being read …
             if (predictCard == null || !predictCard.gameObject.activeSelf) leftOpen = false;
