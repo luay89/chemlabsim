@@ -5,7 +5,7 @@ name: iOS upload to App Store Connect
 # sending it to App Review stays a manual step there.
 on:
   push:
-    branches: [claude/project-thread-5lzrgk]
+    branches: [claude/project-thread-5lzrgk, claude/release-1.1.0]
     paths: [.github/ios-upload-run]
 
 permissions:

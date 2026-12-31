@@ -65,3 +65,12 @@ The current branch is ahead of origin by three commits (previously recorded); th
 - dotnet build Assembly-CSharp.csproj --no-restore: PASS, 0 warnings, 0 errors.
 - Unity Editor log tail after the compilation cycle shows a successful Tundra compile and no recent C# compiler or shader errors in the inspected tail.
 - Unity EditMode/PlayMode test execution remains pending; compilation of the test assembly is not a substitute for running the tests.
+
+## Follow-up — 2026-12-31
+
+- PR #30 was merged into `main` (merge commit `b8b427d1`) and integrated into `claude/release-1.1.0` (merge commit `4db9cb72`).
+- Pre-existing local improvements were committed as `fab9b09d`; they include pressure-boundary modelling and tests, chemistry conservation fixes, physical audio and its CC0 provenance, stirring shader feedback, and an isolated MIT Fluid-Sim experiment.
+- All four generated .NET compilation projects passed after those changes: V3 runtime, V3 editor, legacy `Assembly-CSharp`, and V3 EditMode test assembly; 0 warnings / 0 errors. Unity test execution and full runtime tours remain unverified in this follow-up.
+- `reactions.json` parses to 817 entries. Only `rxn_122` differs semantically from the preceding committed JSON: `skip_balance` is now a boolean and `skip_balance_reason` explains the polymer exception. The encrypted blob's byte length and SHA-256 match its manifest.
+- PR #30's historical iOS workflow run passed export, Xcode compile/sign, and its upload job. This does not certify the new local release commit; a new iOS workflow run against `claude/release-1.1.0` is still pending.
+- The iOS workflows now include the release branch in their push triggers. The build workflow produces an IPA artifact; the separate upload workflow is not triggered by a normal code push.

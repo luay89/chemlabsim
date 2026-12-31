@@ -10,16 +10,16 @@ namespace ChemLabSimV3.Views.Layout
 {
     public static class LabTheme
     {
-        public static readonly Color PanelColor  = new Color(0.085f, 0.15f, 0.215f, 0.94f);
-        public static readonly Color ControlColor = new Color(0.16f, 0.24f, 0.33f, 1f);
-        public static readonly Color Accent      = new Color(0.25f, 0.58f, 1f, 1f);
-        public static readonly Color TitleColor  = new Color(0.50f, 0.74f, 1f, 1f);
-        public static readonly Color TextColor   = new Color(0.88f, 0.92f, 0.97f, 1f);
-        public static readonly Color MutedText   = new Color(0.62f, 0.70f, 0.80f, 1f);
+        public static readonly Color PanelColor  = new Color(0.067f, 0.118f, 0.169f, 0.96f);
+        public static readonly Color ControlColor = new Color(0.125f, 0.204f, 0.278f, 1f);
+        public static readonly Color Accent      = new Color(0.12f, 0.69f, 0.64f, 1f);
+        public static readonly Color TitleColor  = new Color(0.55f, 0.89f, 0.85f, 1f);
+        public static readonly Color TextColor   = new Color(0.95f, 0.97f, 0.985f, 1f);
+        public static readonly Color MutedText   = new Color(0.66f, 0.73f, 0.80f, 1f);
 
-        public static readonly Color Success = new Color(0.30f, 0.85f, 0.50f);
-        public static readonly Color Partial = new Color(1.00f, 0.74f, 0.28f);
-        public static readonly Color Fail    = new Color(1.00f, 0.42f, 0.42f);
+        public static readonly Color Success = new Color(0.20f, 0.78f, 0.55f);
+        public static readonly Color Partial = new Color(0.96f, 0.72f, 0.30f);
+        public static readonly Color Fail    = new Color(0.95f, 0.40f, 0.46f);
 
         private const int SpriteSize = 64;
         private const int Radius = 16;

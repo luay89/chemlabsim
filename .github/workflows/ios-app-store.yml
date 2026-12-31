@@ -9,7 +9,7 @@ name: iOS App Store build
 on:
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-5lzrgk]
+    branches: [claude/project-thread-5lzrgk, claude/release-1.1.0]
     paths-ignore: [.github/ios-upload-run, .github/workflows/ios-upload.yml]
 
 permissions:
