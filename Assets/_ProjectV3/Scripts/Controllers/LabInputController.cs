@@ -787,6 +787,9 @@ namespace ChemLabSimV3.Controllers
 
         // -- Mix Action ----------------------------------------
 
+        /// <summary>Runs the current reagent selection through the same pipeline as the Mix button.</summary>
+        public void RunCurrentMix() => OnMix();
+
         private void OnMix()
         {
             if (reactionController == null)

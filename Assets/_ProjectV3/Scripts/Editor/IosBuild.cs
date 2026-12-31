@@ -20,7 +20,7 @@ namespace ChemLabSimV3.Editor
         private const string OutputPath    = "Builds/iOS/ChemLabSim";
         private const string IconPath      = "Assets/_ProjectV3/Branding/AppIconIOS.png";   // drawn by tools/branding/make_icon.py
         private const string BundleId      = "com.chemlabsim.app";
-        private const string MinimumIos    = "13.0";   // App Store Connect's minimum since 2026-09-09
+        private const string MinimumIos    = "15.0";   // Apple's April 2027 minimum for iOS 27 SDK submissions
 
         [MenuItem("ChemLabSim V3/Export Xcode Project (iOS)")]
         public static void ExportXcodeProject()
