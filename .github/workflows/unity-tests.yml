@@ -45,7 +45,6 @@ jobs:
           artifactsPath: artifacts/editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: ChemLabSim EditMode Tests
-          coverageEnabled: false
 
       - name: Upload Unity test results
         if: always()
